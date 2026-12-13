@@ -9,6 +9,8 @@
 | 2026-12-13 | Spring search: no stock 1.15 N/mm spring is short enough with enough stretch (energy limit ~0.9 J). Re-rigged for the stock Century 80622 (0.89 N/mm): guide at 22.9 mm, 12 mm bore, 3 mm pin, 70% balance. Links 140/125 mm, reach 414 mm, shoulder 15.9 of 16.2 kg·cm. |
 | 2026-12-13 | Ordered 3 × Century Spring 80622 (1 for the shoulder, 2 spares / pick the best-balancing one). |
 | 2026-12-13 | Servo driver (ADR-014): pure-Python STS3215 protocol, mock bus, joint-level safety layer (limits, gear ratio, single-turn guard, 30% torque), `aether servo` CLI. Tested on the mock; hardware bring-up when the servos arrive. |
+| 2026-12-13 | Calipers, hand and power tools on hand in CA; all filament on hand. Structure must be PETG-CF (or plain PETG), not PLA: constant spring and clamp loads creep PLA. Hardened nozzle on the X2D for CF; dry CF first. Weigh printed parts to re-run the torque check. |
+| 2026-12-13 | Integration ladder rung 2: `aether viewer` exports an interactive three.js model from the CAD (orbit, articulate, range sweep, pick-and-place demo, table/base warning). Kinematics checked: shoulder forward limit -53 deg with a straight arm, -87 deg with the elbow folded; forearm folds past the upper arm freely. Development and integration plan written (docs/integration-plan.md). |
 
 ## Measurements to record on day 1
 
