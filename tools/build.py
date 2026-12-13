@@ -35,6 +35,8 @@ PLATES = {
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
     "p2s_day4_base_deck": ["base_deck"],
+    "x2d_day4_pod": ["pod_shell"],
+    "p2s_day4_pod_lid": ["pod_lid"],
     "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "sled_base"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
     "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],

@@ -44,7 +44,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
 | forearm, wrist_bracket | X2D, day6_forearm_wrist | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts; 4 M2 horn screws |
 | gripper_base, rack, pinion | P2S, day6_gripper | PETG, black | 0.16 mm for teeth, 4 walls, tree supports | horn screws, 1 M3 |
-| pod_shell | X2D, day4_pod | PETG-CF, black | 0.2 mm, 4 walls, 20% gyroid, supports only under the side windows | 8 M3 inserts (4 attach, 4 lid); 4 M2.5 × 6 for the Pi |
+| pod_shell | X2D, day4_pod | PETG-CF, black | feet down, 0.2 mm, 4 walls, 20% gyroid, tree supports under the floor and windows | 8 M3 inserts (4 attach, 4 lid); 4 M2.5 × 6 for the Pi |
 | pod_lid | P2S, day4_pod_lid | PLA, brass | dome up, 0.2 mm, 3 walls, 15%, tree supports inside the dome | 4 M3 × 8; the e-stop's own panel nut |
 
 Bought for the spring: one Century Spring 80622 extension spring (MW Components 80622CS; 0.89 N/mm, 10.67 mm OD, 44.45 mm long) and 1.5 mm braided Dyneema or fishing cord.
