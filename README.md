@@ -39,3 +39,7 @@ pytest -q
 ## Status
 
 Sprint 0 (Dec 2026). Parts ordered; first print plates ready: tolerance coupons, servo gauges, gear test rig.
+
+Sprint 2 (in review): arm v0 CAD with 19 printed parts on 7 plates for break days 4 to 6. See `docs/guides/arm-v0-assembly.md` and ADR-010.
+
+![Arm v0](docs/images/arm_v0_assembly.png)

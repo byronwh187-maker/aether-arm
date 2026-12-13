@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from build123d import Mesher, Pos, export_step, export_stl
 
-from cad import coupons, rig
+from cad import arm, coupons, rig
 from cad.params import P
 
 OUT = ROOT / "out"
@@ -31,7 +31,18 @@ PLATES = {
     "p2s_day1_servo_gauges": ["gauge_servo_0p2", "gauge_servo_0p3", "gauge_servo_0p4",
                               "rig_shim_0p5", "rig_shim_1p0", "rig_shim_2p0"],
     "x2d_day2_gear_rig": ["rig_base_plate", "rig_servo_sled", "rig_hub", "rig_clamp_ring"],
+    # Arm v0 (break days 4 to 6). Structural parts on the X2D in PETG-CF; supports on for base_housing feet.
+    "x2d_day4_base_housing": ["base_housing"],
+    "p2s_day4_base_deck": ["base_deck"],
+    "x2d_day4_turntable": ["platter", "base_coupler_tube", "hub_base", "sled_base"],
+    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
+    "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],
+    "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
+    "p2s_day6_gripper": ["gripper_base", "gripper_rack", "gripper_pinion"],
 }
+
+# Print orientation: rotate so the best flat face sits on the bed.
+PRINT_ROT: dict = {}  # name -> Rot(...) when a part prints better turned; native orientation is best for v0
 
 
 def bbox_size(part):
@@ -59,7 +70,8 @@ def pack(names, parts, bed):
 
 
 def main() -> int:
-    parts = {**coupons.all_parts(), **rig.all_parts()}
+    parts = {**coupons.all_parts(), **rig.all_parts(), **arm.all_parts()}
+    parts = {n: (PRINT_ROT[n] * p if n in PRINT_ROT else p) for n, p in parts.items()}
     for sub in ("stl", "step", "plates", "renders"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
 

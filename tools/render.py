@@ -14,12 +14,20 @@ import matplotlib.pyplot as plt
 import numpy as np
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-from cad import coupons, rig
+from cad import arm, coupons, rig
 
 COLORS = {  # brass, aluminum, servo black, printed purple/bronze
     "pinion40": "#C9A23A", "wheel80": "#B8BEC6", "servo": "#2B2B2B", "bearing": "#8C9198",
     "hub": "#7A5BC7", "clamp_ring": "#7A5BC7", "sled": "#9C6B3C", "base_plate": "#5E4A2F",
+    "housing": "#3B3F46", "deck": "#9C6B3C", "platter": "#C9A23A", "upright": "#3B3F46",
+    "upper_arm": "#3B3F46", "forearm": "#3B3F46", "coupler": "#9C6B3C", "rack": "#C9A23A",
 }
+
+
+def color_for(name: str) -> str:
+    """Match the longest key that the part name ends with (arm parts carry a joint prefix)."""
+    hits = [k for k in COLORS if name == k or name.endswith(k) or name.startswith(k)]
+    return COLORS[max(hits, key=len)] if hits else "#7A5BC7"
 LIGHT = np.array([0.4, -0.5, 0.75]) / np.linalg.norm([0.4, -0.5, 0.75])
 
 
@@ -29,8 +37,8 @@ def tris(part, tol=0.1):
     return v[np.array(faces)]
 
 
-def shaded(part, color):
-    t = tris(part)
+def shaded(part, color, tol=0.1):
+    t = tris(part, tol)
     n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
     n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
     shade = 0.35 + 0.65 * np.abs(n @ LIGHT)
@@ -38,10 +46,10 @@ def shaded(part, color):
     return t, np.clip(rgb[None, :] * shade[:, None], 0, 1)
 
 
-def render(parts: dict, path: Path, title: str, elev=32, azim=-120):
+def render(parts: dict, path: Path, title: str, elev=32, azim=-120, tol=0.1):
     fig = plt.figure(figsize=(9, 7), dpi=120)
     ax = fig.add_subplot(projection="3d")
-    ts, fcs = zip(*(shaded(p, COLORS.get(n, "#7A5BC7")) for n, p in parts.items()))
+    ts, fcs = zip(*(shaded(p, color_for(n), tol) for n, p in parts.items()))
     t, fc = np.concatenate(ts), np.concatenate(fcs)
     ax.add_collection3d(Poly3DCollection(t, facecolors=fc, edgecolors="none"))  # one collection = depth-sorted together
     pts = t.reshape(-1, 3)
@@ -58,6 +66,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     render(rig.assembly(), out / "gear_rig_assembly.png", "Gear test rig: STS3215 + brass 40T driving aluminum 80T (2:1)")
     render(coupons.all_parts() | {}, out / "coupons_overlay.png", "Day-1 coupons (overlaid)")
+    asm = arm.assembly()
+    render(asm, out / "arm_v0_assembly.png", "Aether Arm v0: geared base, shoulder and elbow, wrist, rack gripper",
+           elev=22, azim=-60, tol=0.4)
+    render(asm, out / "arm_v0_side.png", "Arm v0 side view", elev=4, azim=-90, tol=0.4)
     print("renders written to", out)
 
 

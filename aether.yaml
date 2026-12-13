@@ -73,8 +73,8 @@ joints:                # name, drive, gear ratio, limits in degrees
 
 arm:                   # proposed geometry, refined in Sprint 2
   reach: 300
-  upper_arm: 150
-  forearm: 130
+  upper_arm: 120
+  forearm: 100
   wrist_to_tool: 70
   payload_g: 300
 
@@ -87,3 +87,47 @@ test_rig:              # gear-mesh test rig for break day 2
   sled_floor: 2.0
   sled_wall_height: 15
   slot_length: 12
+
+# ---- Arm v0 structure (Sprint 2, printed over Christmas break days 4 to 6) ----
+module:                # one geared joint module, reused for base, shoulder and elbow
+  plate_thickness: 6.0
+  tower_od: 52.0
+  sled_floor: 6.0
+  pinion_gap: 0.5
+  coupler_od: 46.0
+  coupler_thickness: 6.0
+  link_bolt_circle: 36.0     # link-to-coupler bolts (M3 into inserts in the coupler)
+
+lazy_susan:            # Woodpeckers 4 inch (B0996XVFN1); verify on arrival
+  size: 101.6
+  thickness: 8.0
+  center_hole: 54.0
+
+base:
+  footprint: 150.0
+  wall: 3.0
+  feet_height: 8.0
+  platter_d: 130.0
+  platter_thickness: 6.0
+  shoulder_height: 70.0      # shoulder axis above platter top
+
+links:
+  width: 46.0
+  thickness: 6.0
+  rib: 8.0
+
+horn:                  # STS3215 included disc horn; verify bolt circle on arrival
+  od: 24.0
+  bolt_circle: 14.0
+  bolts: 4
+
+wrist:
+  bracket_reach: 45.0
+
+gripper:
+  pinion_teeth: 20
+  pinion_module: 1.0
+  rack_travel: 25.0          # per jaw, so 0 to 100 mm opening with 25 mm finger offset
+  jaw_length: 45.0
+  jaw_width: 18.0
+  plate: [70, 90, 5]
