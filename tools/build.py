@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from build123d import Mesher, Pos, export_step, export_stl
+from build123d import Mesher, Pos, Rot, export_step, export_stl
 
 from cad import arm, coupons, rig
 from cad.params import P
@@ -31,18 +31,25 @@ PLATES = {
     "p2s_day1_servo_gauges": ["gauge_servo_0p2", "gauge_servo_0p3", "gauge_servo_0p4",
                               "rig_shim_0p5", "rig_shim_1p0", "rig_shim_2p0"],
     "x2d_day2_gear_rig": ["rig_base_plate", "rig_servo_sled", "rig_hub", "rig_clamp_ring"],
-    # Arm v0 (break days 4 to 6). Structural parts on the X2D in PETG-CF; supports on for base_housing feet.
+    # Arm v0 (break days 4 to 6). Two-tone plan (ADR-013): black PETG-CF structure on the X2D,
+    # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
     "p2s_day4_base_deck": ["base_deck"],
-    "x2d_day4_turntable": ["platter", "base_coupler_tube", "hub_base", "sled_base"],
+    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "sled_base"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
     "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],
-    "x2d_day6_forearm_wrist": ["forearm", "forearm_cover", "wrist_bracket"],
+    "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow",
+                            "upper_arm_cover", "forearm_cover"],
+    "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
     "p2s_day6_gripper": ["gripper_base", "gripper_rack", "gripper_pinion"],
 }
 
 # Print orientation: rotate so the best flat face sits on the bed.
-PRINT_ROT: dict = {}  # name -> Rot(...) when a part prints better turned; native orientation is best for v0
+PRINT_ROT = {
+    "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
+    "guard_shoulder": Rot(180, 0, 0),  # lid down, posts up
+    "guard_elbow": Rot(180, 0, 0),
+}
 
 
 def bbox_size(part):

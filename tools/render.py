@@ -20,7 +20,8 @@ COLORS = {  # brass, aluminum, servo black, printed purple/bronze
     "pinion40": "#C9A23A", "wheel80": "#B8BEC6", "servo": "#2B2B2B", "bearing": "#8C9198",
     "hub": "#7A5BC7", "clamp_ring": "#7A5BC7", "sled": "#9C6B3C", "base_plate": "#5E4A2F",
     "housing": "#3B3F46", "deck": "#9C6B3C", "platter": "#C9A23A", "upright": "#3B3F46",
-    "upper_arm": "#3B3F46", "forearm": "#3B3F46", "forearm_cover": "#C9A23A", "coupler": "#9C6B3C", "rack": "#C9A23A",
+    "upper_arm": "#3B3F46", "forearm": "#3B3F46", "forearm_cover": "#C9A23A", "upper_arm_cover": "#C9A23A",
+    "guard": "#B8862F", "medallion": "#D4AF37", "spring_mast": "#3B3F46", "coupler": "#9C6B3C", "rack": "#C9A23A",
 }
 
 
@@ -70,7 +71,7 @@ def main():
     render(asm, out / "arm_v0_assembly.png", "Aether Arm v0: geared base, shoulder and elbow, wrist, rack gripper",
            elev=22, azim=-60, tol=0.4)
     render(asm, out / "arm_v0_side.png", "Arm v0 side view", elev=4, azim=-90, tol=0.4)
-    for name in ("upper_arm", "forearm", "gripper_base", "shoulder_upright"):
+    for name in ("upper_arm", "forearm", "gripper_base", "shoulder_upright", "gear_guard", "medallion", "spring_mast"):
         part = getattr(arm, name)()
         render({name: part}, out / f"part_{name}.png", name.replace("_", " "), elev=55, azim=-70, tol=0.25)
     print("renders written to", out)

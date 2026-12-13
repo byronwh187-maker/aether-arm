@@ -17,6 +17,7 @@ from build123d import (
     Align,
     Box,
     Circle,
+    Cone,
     Cylinder,
     Location,
     Part,
@@ -61,8 +62,10 @@ def _slot(length, width, depth):
     return extrude(SlotCenterToCenter(length - width, width), amount=depth)
 
 
-def module_features(plate: Part) -> Part:
-    """Add tower, bearing pocket, wire bore and sled slots to a plate whose bottom face is z = 0."""
+def module_features(plate: Part, cable_window: bool = False, back_features: bool = True) -> Part:
+    """Add tower, bearing pocket, wire bore and sled slots to a plate whose bottom face is z = 0.
+    cable_window: a slot in the tower wall (toward the servo) so cables leave the hollow joint inside the link.
+    back_features: clearance holes for the gear-guard posts and insert holes for the medallion on the back face."""
     t = M.plate_thickness
     tower = Pos(0, 0, t) * Cylinder(M.tower_od / 2, Z_BEARING_TOP - t, align=BOT)
     part = plate + tower
@@ -70,7 +73,78 @@ def module_features(plate: Part) -> Part:
     part -= Cylinder((B6.id + 4) / 2, Z_BEARING_TOP, align=BOT)
     for y in (-SOFF - BOLT_DY, -SOFF + BOLT_DY):
         part -= Pos(CD, y, 0) * _slot(P.test_rig.slot_length, F.m3_clearance, t)
+    if cable_window:
+        part -= Pos(21, 0, t + 2) * Box(14, 10, 10, align=BOT)
+    if back_features:
+        for x, y in _guard_posts():
+            part -= Pos(x, y, 0) * Cylinder(F.m3_clearance / 2, t, align=BOT)
+        for x, y in _medallion_screws():
+            part -= Pos(x, y, 0) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
     return part
+
+
+# ---------------- gear guard and medallion (ADR-013) ----------------
+GD = P.guard
+MD = P.medallion
+Z_GUARD = Z_GEAR - GD.skirt_below_gear
+Z_LID = Z_GEAR_TOP + 0.8
+
+
+def _guard_posts():
+    return [(GD.post_circle * math.cos(math.radians(a)), GD.post_circle * math.sin(math.radians(a))) for a in (90, 180, 270)]
+
+
+def _medallion_screws():
+    r = MD.screw_circle_r
+    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (60, 180, 300)]
+
+
+def _guard_inner():
+    tip_w = G.module * (G.wheel.teeth + 2) / 2 + GD.clearance
+    tip_p = G.module * (G.pinion.teeth + 2) / 2 + GD.clearance
+    return og.smooth(Circle(tip_w) + Pos(CD, 0) * Circle(tip_p), concave=10, convex=0)
+
+
+def guard_lobes():
+    """Plate lobes under the guard posts (added to a module plate's outline)."""
+    out = None
+    for x, y in _guard_posts():
+        c = Pos(x, y) * Circle(GD.post_r + 3)
+        out = c if out is None else out + c
+    return out
+
+
+def gear_guard() -> Part:
+    """Gear guard drum: skirt + lid ring around the 80T gear and pinion mesh (the pinch point), carried by three
+    posts from the module plate. Printed lid-down; M3 screws come up through the plate into inserts in the posts."""
+    t = M.plate_thickness
+    inner = _guard_inner()
+    outer = og.offset(inner, GD.wall)
+    g = Pos(0, 0, Z_GUARD) * extrude(outer - inner, amount=Z_LID - Z_GUARD)
+    g += Pos(0, 0, Z_LID) * extrude(outer - Circle(M.coupler_od / 2 + 1.2), amount=GD.lid)
+    for x, y in _guard_posts():
+        g += Pos(x, y, t) * Cylinder(GD.post_r, Z_GUARD - t, align=BOT)              # ends at the skirt, below the gear
+        g -= Pos(x, y, t) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+    return g
+
+
+def medallion(cable_notch: bool = False) -> Part:
+    """Brass end cap with a gear motif of our own: toothed rim, six spoke windows, raised hub ring.
+    Covers the hollow joint bore on the back of a module plate (3 x M3 into inserts)."""
+    t = MD.thickness
+    m = Pos(0, 0, t / 2) * SpurGear(module=MD.module, tooth_count=MD.teeth, pressure_angle=20, thickness=t)
+    m += Cylinder(9, t + 1, align=BOT) - Cylinder(6, t + 1, align=BOT)
+    for i in range(6):
+        a0, a1 = math.radians(60 * i + 8), math.radians(60 * i + 52)
+        pts = [(10 * math.cos(a0 + (a1 - a0) * k / 4), 10 * math.sin(a0 + (a1 - a0) * k / 4)) for k in range(5)]
+        pts += [(17 * math.cos(a1 - (a1 - a0) * k / 4), 17 * math.sin(a1 - (a1 - a0) * k / 4)) for k in range(5)]
+        m -= Pos(0, 0, -1) * extrude(og.smooth(make_face(Polyline(*pts, close=True)), 0, 1.5), amount=t + 3)
+    for x, y in _medallion_screws():
+        m -= Pos(x, y, 0) * Cylinder(F.m3_clearance / 2, t, align=BOT)
+        m -= Pos(x, y, t - 1.5) * Cylinder(3.1, 1.5, align=BOT)
+    if cable_notch:
+        m -= Pos(21, 0, 0) * Box(18, 10, t + 2, align=BOT)
+    return m
 
 
 def coupler(tube_height: float = 0.0) -> Part:
@@ -166,6 +240,10 @@ def platter() -> Part:
     # spoked wheel: kidney windows between 6 spokes, skipping the sector under the upright foot
     fx0, fx1, fy0, fy1 = UPRIGHT_FOOT
     foot = Pos((fx0 + fx1) / 2, (fy0 + fy1) / 2) * Rectangle(fx1 - fx0 + 12, fy1 - fy0 + 12)
+    foot += Pos(0, P.spring.mast_y) * Rectangle(64, 30)                          # spring mast foot
+    for x in MAST_SCREWS_X:   # mast screws come up from under the platter into inserts in the mast
+        p -= Pos(x, P.spring.mast_y, 0) * Cylinder(F.m3_clearance / 2, BASE.platter_thickness, align=BOT)
+        p -= Pos(x, P.spring.mast_y, 0) * Cylinder(3.1, 2.5, align=BOT)
     r0, r1 = 27.0, BASE.platter_d / 2 - 8
     for i in range(6):
         a0, a1 = math.radians(60 * i + 8), math.radians(60 * i + 52)
@@ -176,6 +254,9 @@ def platter() -> Part:
             continue
         p -= Pos(0, 0, -1) * extrude(kidney, amount=BASE.platter_thickness + 2)
     return p
+
+
+MAST_SCREWS_X = (-14.0, 14.0)
 
 
 # ---------------- shoulder upright ----------------
@@ -208,7 +289,7 @@ def shoulder_upright() -> Part:
     def depth(x):  # x = local distance from the shoulder axis toward the foot (root at SH_H)
         return og.moment_depth(SH_H - x, SH_H, fx1 - fx0, 56, tip_moment=0.55)
 
-    outline = og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope()
+    outline = og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope() + guard_lobes()
                         + og.beam_outline(0, SH_H, depth, lambda x: centre * x / SH_H), concave=10, convex=4)
     part = module_features(og.plate(outline, t))
     part += og.tapered_rim(outline, LK.rim_width, t, lambda x: LK.rim_height * (0.6 + 0.4 * x / SH_H),
@@ -247,24 +328,64 @@ def _upper_arm_centre(x: float) -> float:
 
 
 def upper_arm_outline():
-    return og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope()
+    return og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope() + guard_lobes()
                      + og.beam_outline(CD, A.upper_arm, _upper_arm_depth, _upper_arm_centre)
                      + Pos(A.upper_arm, 0) * Circle(28), concave=12, convex=4)
 
 
+SP = P.spring
+UA_SHELL_X0 = SLED_ENV[1] + 2          # the upper arm shell runs from the servo sled to past the shoulder boss
+
+
+def _upper_arm_strip():
+    return Pos(UA_SHELL_X0 + 60, 0) * Rectangle(120, 200)
+
+
+def _ua_screws():
+    x = UA_SHELL_X0 + 5
+    off = _upper_arm_depth(x) / 2 - LK.shell_skin - 2.4
+    c = _upper_arm_centre(x)
+    return [(x, c + off), (x, c - off), (A.upper_arm + 21, 0.0)]
+
+
+def _eyelet_z() -> float:
+    """Local z of the spring cord on the upper arm: the mast's centre plane, measured from the plate bottom."""
+    return (UPRIGHT_Y0 - Z_COUPLER_TOP) - SP.mast_y
+
+
 def upper_arm() -> Part:
-    """Flanged bone: plate deepens toward the shoulder, edge flange (channel section), window under the sled,
-    Warren-truss web between the sled and the shoulder boss."""
-    t = LK.skin
+    """Semi-monocoque upper arm: module plate deepening toward the shoulder, edge flange around the joint, a closed
+    shell (walls + bolt-on cover) from the servo sled to the shoulder, Warren-truss skin, and the spring eyelet post.
+    Cables leave the elbow through a tower window and run inside the shell to the shoulder bore."""
+    t, sk, h = LK.skin, LK.shell_skin, LK.shell_height
     outline = upper_arm_outline()
-    part = module_features(og.plate(outline, t))
+    part = module_features(og.plate(outline, t), cable_window=True)
     part -= Pos(CD, -SOFF, -1) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t + 2)
     tw = og.truss_windows(outline, SLED_ENV[1] + 2, A.upper_arm - 25, bays=1, member=LK.truss_member, chord=7, depth=t)
     if tw is not None:
         part -= tw
-    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: LK.rim_height * (0.6 + 0.4 * x / A.upper_arm),
+    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: min(LK.rim_height * (0.6 + 0.4 * x / A.upper_arm), h - t),
                            (-40, A.upper_arm + 40), keep_out=[_sled_keepout(t)])
+    part += extrude((outline - og.offset(outline, -sk)) & _upper_arm_strip(), amount=h)
+    for x, y in _ua_screws():
+        part += Pos(x, y, t) * Cylinder(3.2, h - t, align=BOT)
+        part -= Pos(x, y, h - 8) * Cylinder(F.m2_tap / 2, 8, align=BOT)
+    ex, ez = A.upper_arm - SP.arm_eyelet, _eyelet_z()
+    part += Pos(ex, 0, t) * Cone(6.0, 4.5, ez + 3 - t, align=BOT)
+    part -= Pos(ex, 0, ez) * Rot(0, 90, 0) * Cylinder(1.5, 20)                   # cord hole, along the cord
     return _link_holes(part, A.upper_arm)
+
+
+def upper_arm_cover() -> Part:
+    """Closes the upper arm shell (torsion box). Holes for the eyelet post, elbow-side bolt access and 3 x M2."""
+    c = og.plate(upper_arm_outline() & _upper_arm_strip(), LK.cover)
+    for x, y in _ua_screws():
+        c -= Pos(x, y, 0) * Cylinder(1.2, LK.cover, align=BOT)
+    c -= Pos(A.upper_arm - SP.arm_eyelet, 0, 0) * Cylinder(6.5, LK.cover, align=BOT)
+    for i in range(4):
+        loc = Location((A.upper_arm, 0, 0), (0, 0, 45 + 90 * i))
+        c -= loc * Pos(M.link_bolt_circle / 2, 0, 0) * Cylinder(3.3, LK.cover, align=BOT)
+    return c
 
 
 def _upper_arm_location(shoulder_out: Location) -> Location:
@@ -475,6 +596,37 @@ def gripper_pinion() -> Part:
     return p
 
 
+# ---------------- spring mast (zero-length shoulder counterbalance, ADR-013) ----------------
+def mast_height() -> float:
+    return SH_H + P.spring.anchor_above_axis + 4.0
+
+
+def spring_mast() -> Part:
+    """Cantilever from the platter: profile deepens toward the root (moment), hollow for the extension spring.
+    The cord leaves through a rounded guide 'anchor_above_axis' above the shoulder axis: the zero-length anchor.
+    Local frame: platter top at z = 0, centre plane y = 0, x along the arm's swing plane."""
+    sp = P.spring
+    hgt = mast_height()
+
+    def depth(z):
+        return og.moment_depth(z, hgt, sp.mast_root_depth, sp.mast_tip_depth, tip_moment=0.3)
+
+    col = og.beam_outline(0, hgt, depth)                      # built along x, turned upright below
+    prof = og.smooth(Rot(0, 0, 90) * col + Pos(0, 3) * Rectangle(60, 6), concave=10, convex=3)
+    mast = extrude(Plane.XZ * prof, amount=sp.mast_thickness / 2, both=True)
+    r = sp.bore_d / 2
+    bore = Circle(r) + make_face(Polyline((-r * 0.707, r * 0.707), (0, r * 1.414), (r * 0.707, r * 0.707), close=True))
+    bore &= Pos(0, -10 + (sp.mast_thickness / 2 - 2)) * Rectangle(40, 20)    # teardrop clipped: 2 mm wall
+    mast -= Pos(0, 0, 4) * extrude(bore, amount=hgt - 10)
+    mast -= Pos(0, 0, hgt - 7) * Cylinder(2.0, 8, align=BOT)                  # cord guide
+    mast -= Pos(0, 0, hgt - 1.5) * Cone(2.0, 3.5, 1.6, align=BOT)            # rounded mouth
+    for z in sp.pin_heights:
+        mast -= Pos(0, 0, z) * Rot(90, 0, 0) * Cylinder(F.m3_clearance / 2, 40)
+    for x in MAST_SCREWS_X:
+        mast -= Pos(x, 0, 0) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+    return mast
+
+
 # ---------------- assembly ----------------
 def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts: dict[str, Part] = {}
@@ -500,6 +652,10 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["shoulder_upright"] = up * shoulder_upright()
     module_stack("shoulder", up)
     parts["shoulder_coupler"] = up * Pos(0, 0, Z_GEAR_TOP) * coupler()
+    parts["shoulder_guard"] = up * gear_guard()
+    parts["shoulder_medallion"] = up * Rot(180, 0, 0) * medallion(cable_notch=True)
+    z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
+    parts["spring_mast"] = Pos(0, P.spring.mast_y, z_plat) * spring_mast()
     shoulder_out = up * Location((0, 0, Z_COUPLER_TOP))
 
     # upper arm + elbow
@@ -507,6 +663,9 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["upper_arm"] = ua * upper_arm()
     module_stack("elbow", ua)
     parts["elbow_coupler"] = ua * Pos(0, 0, Z_GEAR_TOP) * coupler()
+    parts["elbow_guard"] = ua * gear_guard()
+    parts["elbow_medallion"] = ua * Rot(180, 0, 0) * medallion()
+    parts["upper_arm_cover"] = ua * Pos(0, 0, LK.shell_height) * upper_arm_cover()
     elbow_out = ua * Location((0, 0, Z_COUPLER_TOP))
 
     # forearm + wrist pitch servo
@@ -541,12 +700,16 @@ def all_parts() -> dict[str, Part]:
         "platter": platter(),
         "shoulder_upright": shoulder_upright(),
         "upper_arm": upper_arm(),
+        "upper_arm_cover": upper_arm_cover(),
         "forearm": forearm(),
         "forearm_cover": forearm_cover(),
         "joint_coupler_shoulder": coupler(),
         "joint_coupler_elbow": coupler(),
         "hub_base": hub(), "hub_shoulder": hub(), "hub_elbow": hub(),
         "sled_base": servo_sled(), "sled_shoulder": servo_sled(), "sled_elbow": servo_sled(),
+        "guard_shoulder": gear_guard(), "guard_elbow": gear_guard(),
+        "medallion_shoulder": medallion(cable_notch=True), "medallion_elbow": medallion(),
+        "spring_mast": spring_mast(),
         "wrist_bracket": wrist_bracket(),
         "gripper_base": gripper_base(),
         "gripper_rack": gripper_rack(),

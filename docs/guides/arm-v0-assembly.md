@@ -9,6 +9,8 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 - **Pinch points:** the brass pinion and aluminum gear mesh at every geared joint. The rack and pinion in the gripper can also pinch. Keep fingers out of gear meshes and jaws whenever the 12 V supply is plugged in. Only an adult plugs in power.
 - **Hot parts:** the nozzle (up to 300 °C) and the bed (up to 100 °C) stay hot after a print ends. Wait for the bed to cool below 40 °C before removing plates. Heat-set inserts go in with a soldering iron at about 230 °C, so this is an adult job; kids can place the inserts on the holes first.
 - **Truss windows** in the gripper and arm are finger-sized: keep fingers out of them while the arm moves.
+- **The shoulder spring stores energy.** Only an adult hooks, tensions or unhooks it, with the arm resting horizontal on a support. Never let go of a tensioned cord, and keep faces away from the mast top while rigging. Replace the cord at the first frayed strand.
+- **Gear guards stay on.** The brass guards cover the gear meshes. Don't power the arm with a guard removed.
 - **Sharp carbon-fiber edges:** PETG-CF leaves sharp edges and fine dust when trimmed or sanded. Adults do the deburring, with gloves and a mask, then wipe the parts. Throw supports away rather than snapping them by hand near the face.
 - **Servos can move suddenly** on power-up. Start every test with the arm clear of hands and the e-stop (pull the 12 V plug) within reach.
 - Steps marked **(kids)** are safe for kids with an adult nearby.
@@ -27,6 +29,24 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 
 Use the X2D's second nozzle for brass-colored PLA accents if you want the steampunk look. Structure stays PETG-CF.
 
+## Kit table: every printed part
+
+| Part | Printer, plate | Material, colour | Settings | Hardware |
+| --- | --- | --- | --- | --- |
+| base_housing | X2D, day4_base_housing | PETG-CF, black | 0.2 mm, 4 walls, 20% gyroid, tree supports for the arches | 4 M3 inserts, 4 feet pads |
+| base_deck | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | 4 M3 × 10 |
+| platter | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | 4 M3 inserts; 4" lazy-Susan bearing |
+| spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 10 from under the platter, 1 M3 × 20 pin |
+| shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 10 per guard; 3 M3 inserts per medallion |
+| hubs, couplers, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | 6 M3 × 10 per joint clamp, 2 M3 × 12 per sled |
+| guard_shoulder, guard_elbow | P2S, day5_brass_trim | PLA, brass | lid down, 0.2 mm, 3 walls, 20% | 3 M3 inserts in the posts |
+| medallion_shoulder, medallion_elbow | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 8 countersunk each |
+| upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
+| forearm, wrist_bracket | X2D, day6_forearm_wrist | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts; 4 M2 horn screws |
+| gripper_base, rack, pinion | P2S, day6_gripper | PETG, black | 0.16 mm for teeth, 4 walls, tree supports | horn screws, 1 M3 |
+
+Bought for the spring: one extension spring to the ADR-013 spec (1.15 N/mm, about 14 N initial tension, at most 44 mm free length, at least 33 mm safe extension, at most 10.5 mm OD) and 1.5 mm braided Dyneema or fishing cord.
+
 ## Day 4: base and turntable (about 5 h of printing)
 
 1. Print the housing, deck and turntable plates. **(kids)** Check each print against `out/renders/arm_v0_side.png`.
@@ -35,13 +55,21 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 4. **(kids)** Slide the base servo sled into the housing slots, with the brass pinion on the spline. Set the mesh with a business card of play, then tighten 2 M3 × 12.
 5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess, then bolt the platter to the coupler tube.
 6. Spin it by hand. It should turn freely with a small, even click of gear backlash.
+7. Screw the spring mast to the platter from underneath (2 M3 × 10 into its inserts). Leave the spring out until day 5.
 
 ## Day 5: shoulder and upper arm (about 6 h of printing)
 
 1. Print the shoulder and upper-arm plates. Adult sets the inserts.
 2. **(kids)** Build the shoulder gear joint into the upright (bearing, hub, gear, coupler) and fit its servo sled. Bolt the upright foot to the platter with 4 M3 × 10.
 3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Bolt the bottom of the upper arm to the shoulder coupler (4 M3 × 10).
-4. Before fitting each pinion, set the servo's ID and move it to its center position (2048) with Feetech's FD debug tool over the driver board's USB, following the `bringup-servo` skill. Then fit the pinion with the arm upright, so the zero pose is upright. (An `aether servo` command replaces this step in Sprint 3.)
+4. Fit each brass gear guard after its gear mesh is set: three M3 × 10 screws come up through the plate into the guard posts. Screw the brass medallions onto the back of the shoulder and elbow (the shoulder one has its cable notch pointing down).
+5. **Rig the spring (adult).** With the arm resting level on a support:
+   - Hook the spring onto the lower pin in the mast.
+   - Tie the cord to the spring and feed it up through the guide.
+   - Tie it to the eyelet post with the spring just starting to stretch when the arm is upright. That rigging makes the spring act as if it had zero free length.
+   - Check: lift the arm level and let go gently. It should sink slowly, not drop and not spring up.
+6. Close the upper arm with the brass cover (3 M2 × 8).
+7. Before fitting each pinion, set the servo's ID and move it to its center position (2048) with Feetech's FD debug tool over the driver board's USB, following the `bringup-servo` skill. Then fit the pinion with the arm upright, so the zero pose is upright. (An `aether servo` command replaces this step in Sprint 3.)
 
 ## Day 6: forearm, wrist and gripper (about 4 h of printing)
 
@@ -53,5 +81,5 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 
 ## Limits for v0
 
-- Payload: up to 300 g with the elbow bent or the arm near vertical. At full stretch (394 mm), keep it at or under 180 g until the shoulder spring is fitted in v0.1 (ADR-012).
+- Payload: 300 g anywhere in reach (428 mm) with the spring rigged (ADR-013). Without the spring, keep loads at or under about 100 g at full stretch.
 - Measure and record each joint's backlash and the max load lifted in `docs/build-log.md`.
