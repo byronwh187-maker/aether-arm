@@ -1,0 +1,89 @@
+# Aether Arm - single source of truth.
+# Every CAD part, model, budget and doc reads from this file. Never hard-code a dimension elsewhere.
+# Values marked "verify" are estimates until measured with calipers on day 1 of the build.
+
+project:
+  name: Aether Arm
+  version: 0.1.0
+  units: mm
+
+printers:
+  x2d:
+    bed: [256, 256, 260]
+    nozzles: 2
+    role: structural parts (PETG-CF / PA6-CF), two-material parts with support interface
+  p2s:
+    bed: [256, 256, 256]
+    nozzles: 1
+    role: decorative shells, jigs, coupons (PLA / PETG / TPU)
+
+tolerances:            # tuned per printer from the tolerance coupons (W2 step 6)
+  hole_clearance: 0.20   # added to diameter of clearance holes
+  slip_fit: 0.30         # added to pockets that parts slide into
+  bearing_pocket: 0.10   # added to bearing OD for a light press fit (verify with coupon)
+  axle_on_bearing: -0.05 # added to bearing ID for printed axles (verify with coupon)
+
+fasteners:
+  m3_clearance: 3.4
+  m3_insert_hole: 4.2    # verify with coupon: insert kit B0GSVNSV27
+  m3_insert_depth: 5.5
+  m2_tap: 1.7
+
+servo:                 # Feetech STS3215 12 V (C018/C047), all six arm joints
+  model: STS3215
+  body: [24.7, 45.2, 35.0]   # x (width), y (length), z (height); datasheet
+  spline_teeth: 25
+  spline_od: 5.9
+  spline_offset_y: 10.6      # verify: spline axis distance from body center along length
+  stall_torque_kgcm: 30
+  rated_torque_kgcm: 10
+  stall_current_a: 2.7
+  no_load_s_per_60deg: 0.222
+
+gears:                 # ServoCity MOD 0.8, 2:1 stage on base, shoulder, elbow (ADR-009)
+  module: 0.8
+  pinion: {sku: 2305-0025-0040, teeth: 40, material: brass}
+  wheel:  {sku: 2302-0032-0080, teeth: 80, bore: 32.0, material: aluminum}
+  center_distance: 48.0
+  thickness_estimate: 5.0    # verify: measure both gears on arrival
+  ratio: 2.0
+
+bearings:
+  b608:  {id: 8,  od: 22, width: 7}
+  b6806: {id: 30, od: 42, width: 7}
+
+hub:                   # printed hollow hub that clamps the 80T gear by friction (no hole pattern needed)
+  axle_length: 14.0
+  boss_od: 31.8              # fits inside the 32 mm gear bore
+  wire_bore: 14.0
+  flange_od: 46.0
+  flange_thickness: 4.0
+  clamp_ring_od: 46.0
+  clamp_ring_thickness: 4.0
+  clamp_bolts: 6
+  clamp_bolt_circle: 22.0
+
+joints:                # name, drive, gear ratio, limits in degrees
+  - {name: base_pan,    servo_id: 1, ratio: 2.0, min: -150, max: 150}
+  - {name: shoulder,    servo_id: 2, ratio: 2.0, min: -90,  max: 90, spring: true}
+  - {name: elbow,       servo_id: 3, ratio: 2.0, min: -135, max: 135}
+  - {name: wrist_pitch, servo_id: 4, ratio: 1.0, min: -100, max: 100}
+  - {name: wrist_roll,  servo_id: 5, ratio: 1.0, min: -180, max: 180}
+  - {name: gripper,     servo_id: 6, ratio: 1.0, min: 0,    max: 100}
+
+arm:                   # proposed geometry, refined in Sprint 2
+  reach: 300
+  upper_arm: 150
+  forearm: 130
+  wrist_to_tool: 70
+  payload_g: 300
+
+test_rig:              # gear-mesh test rig for break day 2
+  plate: [130, 80, 5]
+  tower_od: 54
+  tower_height: 30
+  feet_height: 8
+  sled_wall: 3.0
+  sled_floor: 2.0
+  sled_wall_height: 15
+  slot_length: 12

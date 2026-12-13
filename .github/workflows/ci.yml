@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e ".[cad,dev]"
+      - run: ruff check .
+      - run: python tools/check.py
+      - run: pytest -q
+      - run: python tools/build.py && python tools/render.py
+      - uses: actions/upload-artifact@v4
+        with: {name: print-files, path: out/}

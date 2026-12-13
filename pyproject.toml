@@ -1,0 +1,20 @@
+[project]
+name = "aether-arm"
+version = "0.1.0"
+description = "Aether Arm: a steampunk, AI-ready DIY desktop robot arm on Raspberry Pi 5"
+requires-python = ">=3.11"
+dependencies = ["pyyaml>=6", "pydantic>=2", "numpy>=1.26"]
+
+[project.optional-dependencies]
+cad = ["build123d>=0.9", "matplotlib>=3.8"]
+pi = ["pyserial>=3.5", "pyzmq>=25"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+aether = "aether.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
