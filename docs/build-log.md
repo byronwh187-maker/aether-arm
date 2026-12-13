@@ -33,3 +33,9 @@
 - T1 statics match the hand calc (shoulder 16.5 vs 15.9 kg·cm). T4 pick-and-place lifts and places the 300 g box (1 mm error). Sustained shoulder torque is 14.3/18 kg·cm.
 - Fix on the way: a single convex hull over the gripper filled the jaw gap, so the first pick test pushed the box away instead of grasping it.
 - Assumptions listed in docs/sim/assumptions.md; the biggest is that unpowered servos free-wheel (worst case).
+
+## 2026-12-13 Rear electronics pod, single plug (ADR-017)
+- New `cad/pod.py`: pod shell (PETG-CF) and domed brass lid. The base gains a pass-through, attach holes and INA219 card guides. Footprint 236 × 150 mm.
+- Single 12 V plug through a GX16 inlet; 5 A servo fuse + 2 A Pi fuse; buck into the Fusion HAT+. The CanaKit wall wart is retired.
+- INA219 per chain: 44% / 75% of range at peak. Same stock cables as before: only the red wire of W1 and W3 is looped through a sensor.
+- `check.py`, harness, the sim gates (T3 78% free) and 14 tests pass. Viewer republished with the pod.
