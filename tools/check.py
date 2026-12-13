@@ -1,9 +1,10 @@
 """aether check: fast design checks that run in CI. Exits non-zero on any failure.
 
-1. Every printed part fits its printer's bed.
+1. Every printed part fits its printer's bed and has clean geometry (no degenerate edges).
 2. No unexpected interference in the gear test rig or the arm v0 assembly.
 3. Gear geometry: center distance equals module * (z1 + z2) / 2.
-4. Shoulder and elbow torque, from CAD masses with the arm stretched out level, stay under the geared rating.
+4. Shoulder and elbow torque, from CAD masses with the arm stretched out level, stay under the margin limit;
+   mass beyond the shoulder stays under its budget (ADR-011, ADR-012).
 """
 from __future__ import annotations
 
@@ -39,6 +40,8 @@ def check_bed_fit():
         size = sorted([bb.max.X - bb.min.X, bb.max.Y - bb.min.Y, bb.max.Z - bb.min.Z])
         if size[1] > bed:
             fails.append(f"{name} is too large for the beds: {[round(s) for s in size]}")
+        if not part.is_valid or min(e.length for e in part.edges()) < 1e-3:
+            fails.append(f"{name} has invalid or degenerate geometry (often two shapes exactly tangent)")
 
 
 def check_interference(asm: dict, label: str):
@@ -89,14 +92,18 @@ def check_torque(asm: dict):
     need_s = (m_s - 0.6 * self_s) / 10000      # g*mm -> kg*cm, spring cancels 60% of self weight
     need_e = m_e / 10000
     have = P.servo.rated_torque_kgcm * 2.0 * 0.9
+    limit = have * P.arm.torque_margin
     mass = sum(_mass_g(n, asm[n]) for n in beyond_shoulder)
-    print(f"arm mass beyond shoulder: {mass:.0f} g; reach to gripper tip: {upper + tip:.0f} mm")
-    print(f"shoulder torque (stretched level, spring on): need {need_s:.1f} kg*cm, geared rating {have:.1f}")
-    print(f"elbow torque (stretched level): need {need_e:.1f} kg*cm, geared rating {have:.1f}")
-    if need_s > have:
-        fails.append(f"shoulder torque {need_s:.1f} exceeds {have:.1f}")
-    if need_e > have:
-        fails.append(f"elbow torque {need_e:.1f} exceeds {have:.1f}")
+    print(f"arm mass beyond shoulder: {mass:.0f} g (budget {P.arm.mass_budget_g}); reach to gripper tip: {upper + tip:.0f} mm")
+    print(f"shoulder torque (stretched level, spring on): need {need_s:.1f} kg*cm, limit {limit:.1f} (rating {have:.1f})")
+    print(f"elbow torque (stretched level): need {need_e:.1f} kg*cm, limit {limit:.1f} (rating {have:.1f})")
+    print(f"shoulder without spring: {(m_s / 10000):.1f} kg*cm with {P.arm.payload_g} g payload")
+    if need_s > limit:
+        fails.append(f"shoulder torque {need_s:.1f} exceeds {limit:.1f}")
+    if need_e > limit:
+        fails.append(f"elbow torque {need_e:.1f} exceeds {limit:.1f}")
+    if mass > P.arm.mass_budget_g:
+        fails.append(f"mass beyond shoulder {mass:.0f} g exceeds budget {P.arm.mass_budget_g} g")
 
 
 def main() -> int:

@@ -13,8 +13,26 @@ from __future__ import annotations
 import math
 
 from bd_warehouse.gear import SpurGear
-from build123d import Align, Box, Cylinder, Location, Part, Plane, Polyline, Pos, Rot, extrude, make_face
+from build123d import (
+    Align,
+    Box,
+    Circle,
+    Cylinder,
+    Location,
+    Part,
+    Plane,
+    Polyline,
+    Pos,
+    Rectangle,
+    RectangleRounded,
+    Rot,
+    SlotCenterToCenter,
+    extrude,
+    make_face,
+    mirror,
+)
 
+from . import organic as og
 from .params import P
 from .rig import clamp_ring, hub, servo_sled
 from .vitamins import bearing, pinion40, sts3215, wheel80
@@ -101,31 +119,39 @@ Z_PLATTER = Z_LS + LS.thickness
 BASE_TUBE = Z_PLATTER - Z_COUPLER_TOP
 
 
+POST = BASE.footprint / 2 - 11        # corner post centres, inside the rounded corners
+CORNER_R = 20.0
+
+
 def base_housing() -> Part:
+    """Rounded drum: thin wall in compression, arched display windows, floor lightened outside the gear stack."""
     s, w = BASE.footprint, BASE.wall
-    plate = Box(s, s, M.plate_thickness, align=BOT)
-    part = module_features(plate)
-    walls = Pos(0, 0, M.plate_thickness) * (Box(s, s, Z_DECK - M.plate_thickness, align=BOT)
-                                            - Box(s - 2 * w, s - 2 * w, Z_DECK - M.plate_thickness, align=BOT))
-    part += walls
-    for sy in (-1, 1):   # windows so the gears are on show
-        part -= Pos(0, sy * (s / 2 - w / 2), 16) * Box(70, w + 1, Z_DECK - 26, align=BOT)
+    outline = RectangleRounded(s, s, CORNER_R)
+    floor = extrude(outline, amount=M.plate_thickness)
+    # floor windows outside the bearing tower and servo sled: the floor only carries the module and the feet
+    for sx, sy in ((-1, -1), (-1, 1)):
+        floor -= Pos(sx * 44, sy * 40, -1) * extrude(RectangleRounded(30, 34, 8), amount=M.plate_thickness + 2)
+    part = module_features(floor)
+    h = Z_DECK - M.plate_thickness
+    part += Pos(0, 0, M.plate_thickness) * extrude(outline - RectangleRounded(s - 2 * w, s - 2 * w, CORNER_R - w), amount=h)
+    for sy in (-1, 1):   # arched windows so the gears are on show
+        part -= Pos(0, sy * (s / 2 - w / 2), 15 + (Z_DECK - 30) / 2) * Rot(90, 0, 0) * extrude(
+            SlotCenterToCenter(46, Z_DECK - 30), amount=w + 2, both=True)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            part += Pos(sx * (s / 2 - 7), sy * (s / 2 - 7), -BASE.feet_height) * Cylinder(5, BASE.feet_height, align=BOT)
-            post = Pos(sx * (s / 2 - 7), sy * (s / 2 - 7), M.plate_thickness) * Cylinder(5, Z_DECK - M.plate_thickness, align=BOT)
-            part += post
-            part -= Pos(sx * (s / 2 - 7), sy * (s / 2 - 7), Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+            part += Pos(sx * POST, sy * POST, -BASE.feet_height) * Cylinder(6, BASE.feet_height, align=BOT)
+            part += Pos(sx * POST, sy * POST, M.plate_thickness) * Cylinder(5, h, align=BOT)
+            part -= Pos(sx * POST, sy * POST, Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
     return part
 
 
 def base_deck() -> Part:
     s = BASE.footprint
-    d = Box(s, s, 4, align=BOT) - Cylinder(30, 4, align=BOT)
+    d = extrude(RectangleRounded(s, s, CORNER_R), amount=4) - Cylinder(30, 4, align=BOT)
     d -= Box(LS.size + 0.6, LS.size + 0.6, 1.2, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, 4)))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            d -= Pos(sx * (s / 2 - 7), sy * (s / 2 - 7), 0) * Cylinder(F.m3_clearance / 2, 4, align=BOT)
+            d -= Pos(sx * POST, sy * POST, 0) * Cylinder(F.m3_clearance / 2, 4, align=BOT)
     return d
 
 
@@ -137,6 +163,18 @@ def platter() -> Part:
         p -= loc * Pos(15, 0, 0) * Cylinder(F.m3_clearance / 2, BASE.platter_thickness, align=BOT)
     for x, y in UPRIGHT_FOOT_BOLTS:
         p -= Pos(x, y, 0) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, BASE.platter_thickness)))
+    # spoked wheel: kidney windows between 6 spokes, skipping the sector under the upright foot
+    fx0, fx1, fy0, fy1 = UPRIGHT_FOOT
+    foot = Pos((fx0 + fx1) / 2, (fy0 + fy1) / 2) * Rectangle(fx1 - fx0 + 12, fy1 - fy0 + 12)
+    r0, r1 = 27.0, BASE.platter_d / 2 - 8
+    for i in range(6):
+        a0, a1 = math.radians(60 * i + 8), math.radians(60 * i + 52)
+        pts = [(r0 * math.cos(a0 + (a1 - a0) * k / 6), r0 * math.sin(a0 + (a1 - a0) * k / 6)) for k in range(7)]
+        pts += [(r1 * math.cos(a1 - (a1 - a0) * k / 6), r1 * math.sin(a1 - (a1 - a0) * k / 6)) for k in range(7)]
+        kidney = og.smooth(make_face(Polyline(*pts, close=True)), 0, 4)
+        if (kidney & foot).area > 1:
+            continue
+        p -= Pos(0, 0, -1) * extrude(kidney, amount=BASE.platter_thickness + 2)
     return p
 
 
@@ -148,16 +186,42 @@ UPRIGHT_FOOT_BOLTS = [(-38.0, 11.0), (-38.0, 23.0), (22.0, 11.0), (22.0, 23.0)]
 UPRIGHT_Y0 = 30.0                          # world y of the plate's back face
 
 
+SLED_ENV = (CD - SLED_W / 2 - 4, CD + SLED_W / 2 + 4, -SOFF - SLED_L / 2 - 4, -SOFF + SLED_L / 2 + 4)  # x0 x1 y0 y1
+
+
+def _sled_envelope() -> Rectangle:
+    x0, x1, y0, y1 = SLED_ENV
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0)
+
+
+def _sled_keepout(z0: float) -> Part:
+    x0, x1, y0, y1 = SLED_ENV
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 4, y1 - y0 - 4, 60, align=BOT)
+
+
 def shoulder_upright() -> Part:
-    """Module plate standing on the platter. Built in module frame; foot added in module frame too."""
-    t = M.plate_thickness
-    x0, x1 = -M.tower_od / 2 - 3, SH_H              # local x from above the axis down to the platter
-    plate = Pos((x0 + x1) / 2, -SOFF / 2 - 2, 0) * Box(x1 - x0, 80, t, align=BOT)
-    part = module_features(plate)
-    # foot: at local x = SH_H (the platter), spanning local z from -(foot back) to + (foot front)
+    """Cantilever from the foot: outline flares toward the foot (moment root), flanged edge, curved gussets."""
+    t = LK.skin
     fx0, fx1, fy0, fy1 = UPRIGHT_FOOT
+    centre = (fx0 + fx1) / 2
+
+    def depth(x):  # x = local distance from the shoulder axis toward the foot (root at SH_H)
+        return og.moment_depth(SH_H - x, SH_H, fx1 - fx0, 56, tip_moment=0.55)
+
+    outline = og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope()
+                        + og.beam_outline(0, SH_H, depth, lambda x: centre * x / SH_H), concave=10, convex=4)
+    part = module_features(og.plate(outline, t))
+    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: LK.rim_height * (0.6 + 0.4 * x / SH_H),
+                           (-40, SH_H + 1), keep_out=[_sled_keepout(t)])
+    # foot: at local x = SH_H (the platter), spanning local z from the back face to the front
     z_back, z_front = UPRIGHT_Y0 - fy1, UPRIGHT_Y0 - fy0          # world y -> local z = y0 - y
-    foot = Pos(SH_H - 3, (fx0 + fx1) / 2, (z_back + z_front) / 2) * Box(6, fx1 - fx0, z_front - z_back)  # z >= 0: prints flat
+    foot = Pos(SH_H - 3, (fx0 + fx1) / 2, (z_back + z_front) / 2) * Box(6, fx1 - fx0, z_front - z_back)
+    # curved gussets (quarter-ellipse webs) tie the plate to the foot outside the sled
+    for y in (fx0 + 3, fx1 - 3):
+        g = make_face(Polyline((SH_H - 3, t), (SH_H - 3, z_front - 2), *[
+            (SH_H - 3 - 22 * (1 - math.cos(a)), t + (z_front - 2 - t) * (1 - math.sin(a)))
+            for a in [math.radians(k * 15) for k in range(1, 6)]], (SH_H - 25, t), close=True))
+        foot += Pos(0, y, 0) * extrude(Plane.XZ * g, amount=2, both=True)
     for x, y in UPRIGHT_FOOT_BOLTS:
         foot -= Pos(SH_H - 3, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, 6)
     return part + foot
@@ -173,11 +237,33 @@ A = P.arm
 LK = P.links
 
 
+def _upper_arm_depth(x: float) -> float:
+    """Upper arm: tip at the elbow (x = 0), moment root at the shoulder (x = upper_arm)."""
+    return og.moment_depth(A.upper_arm - x, A.upper_arm, 66.0, 50.0, tip_moment=0.45)
+
+
+def _upper_arm_centre(x: float) -> float:
+    return -SOFF * max(0.0, 1 - (x - CD) / (A.upper_arm - CD)) if x > CD else -SOFF
+
+
+def upper_arm_outline():
+    return og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope()
+                     + og.beam_outline(CD, A.upper_arm, _upper_arm_depth, _upper_arm_centre)
+                     + Pos(A.upper_arm, 0) * Circle(28), concave=12, convex=4)
+
+
 def upper_arm() -> Part:
-    t = LK.thickness
-    x0, x1 = -M.tower_od / 2 - 3, A.upper_arm + LK.width / 2
-    plate = Pos((x0 + x1) / 2, -8.5, 0) * Box(x1 - x0, 63, t, align=BOT)
-    part = module_features(plate)
+    """Flanged bone: plate deepens toward the shoulder, edge flange (channel section), window under the sled,
+    Warren-truss web between the sled and the shoulder boss."""
+    t = LK.skin
+    outline = upper_arm_outline()
+    part = module_features(og.plate(outline, t))
+    part -= Pos(CD, -SOFF, -1) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t + 2)
+    tw = og.truss_windows(outline, SLED_ENV[1] + 2, A.upper_arm - 25, bays=1, member=LK.truss_member, chord=7, depth=t)
+    if tw is not None:
+        part -= tw
+    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: LK.rim_height * (0.6 + 0.4 * x / A.upper_arm),
+                           (-40, A.upper_arm + 40), keep_out=[_sled_keepout(t)])
     return _link_holes(part, A.upper_arm)
 
 
@@ -187,12 +273,70 @@ def _upper_arm_location(shoulder_out: Location) -> Location:
 
 
 # ---------------- forearm (with wrist-pitch cradle) ----------------
+def _forearm_depth(x: float) -> float:
+    """Forearm: moment root at the elbow (x = 0), tip load from the wrist and gripper at x = forearm."""
+    return og.moment_depth(x, A.forearm, 54.0, 30.0, tip_moment=0.35)
+
+
+def _forearm_centre(x: float) -> float:
+    return -SOFF * (x / A.forearm) ** 2
+
+
+CRADLE = (A.forearm - (SW + T.slip_fit) / 2 - 3, A.forearm + (SW + T.slip_fit) / 2 + 3,
+          -SOFF - (SL + T.slip_fit) / 2 - 3, -SOFF + (SL + T.slip_fit) / 2 + 3)
+SHELL_END = CRADLE[0]                    # the shell (and its cover) runs from the root to the cradle
+FOREARM_SCREWS = None                    # filled by _forearm_screws()
+
+
+def forearm_outline():
+    x0, x1, y0, y1 = CRADLE
+    return og.smooth(Circle(29) + og.beam_outline(0, A.forearm, _forearm_depth, _forearm_centre)  # r29: not tangent to the 54 mm root
+                     + Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0), concave=14, convex=4)
+
+
+def _forearm_screws():
+    xe = SHELL_END - 6
+    off = _forearm_depth(xe) / 2 - LK.shell_skin - 2.4          # boss overlaps the wall (no tangent fuse)
+    return [(-20.5, 0.0), (xe, _forearm_centre(xe) + off), (xe, _forearm_centre(xe) - off)]
+
+
+def _shell_strip():
+    return Pos((SHELL_END - 60) / 2, 0) * Rectangle(SHELL_END + 60, 200)
+
+
 def forearm() -> Part:
-    t = LK.thickness
-    x0, x1 = -LK.width / 2, A.forearm + SW / 2 + 6
-    plate = Pos((x0 + x1) / 2, -8.5, 0) * Box(x1 - x0, 63, t, align=BOT)
-    plate = _link_holes(plate, 0)
-    return plate + _cradle(A.forearm, -SOFF, t, 20)
+    """Semi-monocoque: 2.4 mm skin, perimeter wall, Warren-truss frames inside, closed by forearm_cover.
+    Solid root boss for the elbow bolts; the wrist-pitch cradle forms the tip. Servo wires run inside."""
+    t, sk, h = LK.thickness, LK.shell_skin, LK.shell_height
+    outline = forearm_outline()
+    x0, x1, _, _ = CRADLE
+    part = og.plate(outline, sk)
+    part += Cylinder(25, t, align=BOT)                                                   # root boss
+    part += extrude(outline & (Pos(x1, 0) * Rectangle(2 * (x1 - x0), 200)), amount=t)       # cradle floor
+    wall = outline - og.offset(outline, -sk)
+    part += extrude(wall & _shell_strip(), amount=h)
+    inner = og.offset(outline, -sk)
+    part += og.truss_ribs(inner, 26, SHELL_END - 2, bays=2, member=1.8, z0=sk, height=h - sk)
+    for x, y in _forearm_screws():
+        part += Pos(x, y, sk) * Cylinder(3.2, h - sk, align=BOT)
+        part -= Pos(x, y, h - 8) * Cylinder(F.m2_tap / 2, 8, align=BOT)
+    part = _link_holes(part, 0)
+    part += _cradle(A.forearm, -SOFF, t, 20)
+    # servo pocket stays clear; cable passes from the cradle into the shell
+    part -= Pos(A.forearm, -SOFF, t) * Box(SW + T.slip_fit, SL + T.slip_fit, 60, align=BOT)
+    part -= Pos(SHELL_END, -SOFF, t) * Box(8, 12, 8, align=BOT)
+    return part
+
+
+def forearm_cover() -> Part:
+    """Bolt-on cover that closes the forearm shell into a torsion box (3 x M2 self-tapping screws)."""
+    c = og.plate(forearm_outline() & _shell_strip(), LK.cover)
+    for x, y in _forearm_screws():
+        c -= Pos(x, y, 0) * Cylinder(1.2, LK.cover, align=BOT)
+    for i in range(4):   # bolt-head access over the elbow bolts
+        loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
+        c -= loc * Pos(M.link_bolt_circle / 2, 0, 0) * Cylinder(3.3, LK.cover, align=BOT)
+    return c
 
 
 def _forearm_location(elbow_out: Location) -> Location:
@@ -217,7 +361,7 @@ def wrist_bracket() -> Part:
     """Bolts to the pitch servo horn (origin, +Z out). Carries the roll servo, spline along +X."""
     t = 5.0
     reach = WR.bracket_reach
-    plate = Cylinder(17, t, align=BOT) + Pos((reach - 6) / 2, -10, 0) * Box(reach + 4, 56, t, align=BOT)
+    plate = og.plate(og.smooth(Circle(17) + Pos((reach - 6) / 2, -10) * Rectangle(reach + 4, 56), concave=10, convex=5), t)
     plate = _horn_holes(plate, t)
     # roll servo lies on the plate, spline pointing +X; servo height runs x = reach-35 .. reach
     l = SL + T.slip_fit
@@ -236,27 +380,66 @@ RACK_X = (X_TEETH - 0.5, X_TEETH + 6.5)
 Z_PITCH = PD / 2
 
 
+def _finger(x0: float, x1: float, z0: float, z1: float, root_x: float, z_tip: float, grip_y: float, outward: int) -> Part:
+    """Gripper finger: depth tapers from its root to the tip on a sqrt curve (cantilever moment), with a 3 mm skin
+    on the grip face and Warren-truss pockets behind it (semi-monocoque finger). Grip face at y = grip_y; the
+    finger body extends `outward` (+1 or -1) in Y for jaw_width."""
+    curve = [(root_x + (x1 - root_x) * k / 8, z0 + (z_tip - z0) * (1 - math.sqrt(1 - k / 8))) for k in range(9)]
+    prof = og.smooth(make_face(Polyline((x0, z1), (x1, z1), *reversed(curve), (x0, z0), close=True)), concave=6, convex=3)
+    jw = GR.jaw_width
+    body = Plane.XZ * extrude(prof, amount=jw)                    # spans y = 0 .. -jw
+    skin = 3.0
+    bays = max(2, round((x1 - x0) / 24))
+    win = og.truss_windows(prof, x0 + 4, x1 - 6, bays=bays, member=3.5, chord=4, depth=jw - skin - 2, z0=0)
+    if win is not None:
+        body -= Pos(0, -skin, 0) * (Plane.XZ * win)                # pockets open on the outer face
+    if outward > 0:
+        body = mirror(body, about=Plane.XZ)                         # spans y = 0 .. +jw instead
+    return Pos(0, grip_y, 0) * body
+
+
 def gripper_base() -> Part:
-    """Base plate (bolts to roll horn) + fixed jaw + rail bar + gripper-servo cradle."""
+    """Base plate trimmed to its load paths (horn -> servo cradle, rail, fixed jaw) with a Warren-truss web,
+    plus the cradle, the rail bar and a tapered fixed jaw."""
     t = GR.plate[2]
-    y0, y1, z0, z1 = -55.0, 85.0, -40.0, 34.0
-    base = Pos(0, (y0 + y1) / 2, (z0 + z1) / 2) * Box(t, y1 - y0, z1 - z0, align=(Align.MIN, Align.CENTER, Align.CENTER))
+    y0, y1 = -55.0, 85.0
+    rail_z0 = Z_PITCH + 9.0
+    cy = PIN_Y - SOFF
+    w, l = SW + T.slip_fit, SL + T.slip_fit
+    jaw_top = rail_z0 + 10
+    regions = (Circle(20) + Pos(cy, 0) * Rectangle(l + 6, w + 6)
+               + Pos((y0 + y1) / 2, (rail_z0 - 5 + jaw_top) / 2) * Rectangle(y1 - y0, jaw_top - rail_z0 + 5)
+               + Pos(y0 + GR.jaw_width / 2, (jaw_top - 15) / 2) * Rectangle(GR.jaw_width, jaw_top + 15)
+               + og.beam_outline(y0 + GR.jaw_width, cy - l / 2, lambda u: 34.0, lambda u: 4.0))
+    outline = og.smooth(regions, concave=10, convex=3)
+    web = og.truss_windows(outline, y0 + GR.jaw_width + 3, cy - l / 2 - 5, bays=2, member=LK.truss_member, chord=5, depth=t)
+    plate = og.plate(outline, t)
+    if web is not None:
+        plate -= web
+    base = Plane.YZ * plate
     for i in range(HORN.bolts):   # horn bolts through the base plate (horn on the back, at origin)
         a = math.radians(45 + 360 / HORN.bolts * i)
         base -= Pos(0, HORN.bolt_circle / 2 * math.cos(a), HORN.bolt_circle / 2 * math.sin(a)) * Rot(0, 90, 0) * Cylinder(1.3, 20, align=BOT)
     base -= Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, 20, align=BOT)
-    # gripper servo cradle on the front face: spline +X at (y=PIN_Y, z=0); servo length runs along Z
-    w, l = SW + T.slip_fit, SL + T.slip_fit
-    cradle = Pos(t, PIN_Y - SOFF, 0) * (Box(18, l + 6, w + 6, align=(Align.MIN, Align.CENTER, Align.CENTER))
-                                         - Box(18, l, w, align=(Align.MIN, Align.CENTER, Align.CENTER)))
+    # gripper servo cradle on the front face: spline +X at (y=PIN_Y, z=0); servo length runs along Y
+    cradle = Pos(t, cy, 0) * (Box(18, l + 6, w + 6, align=(Align.MIN, Align.CENTER, Align.CENTER))
+                              - Box(18, l, w, align=(Align.MIN, Align.CENTER, Align.CENTER)))
     # rail bar above the rack with a T-slot opening downward
-    rail_z0 = Z_PITCH + 9.0
-    rail = Pos(t, (y0 + y1) / 2, rail_z0) * Box(RACK_X[1] + 4 - t, y1 - y0, 10, align=(Align.MIN, Align.CENTER, Align.MIN))
+    # T-section rail: a slot block around the rack plus a 4 mm top web back to the plate, web cut as a Warren truss
     cx = (RACK_X[0] + RACK_X[1]) / 2
+    rail_top = rail_z0 + 10
+    rail = Pos(cx, (y0 + y1) / 2, rail_z0) * Box(15, y1 - y0, 10, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    web_w = cx - 7.5 - t
+    web_sk = Pos((y0 + y1) / 2, t + web_w / 2) * Rectangle(y1 - y0, web_w + 2)
+    rail += Pos(t, (y0 + y1) / 2, rail_top - 4) * Box(web_w + 1, y1 - y0, 4, align=(Align.MIN, Align.CENTER, Align.MIN))
+    swap = Plane(origin=(0, 0, rail_top + 1), x_dir=(0, 1, 0), z_dir=(0, 0, -1))   # sketch u -> world y, v -> world x
+    rw = og.truss_windows(web_sk, y0 + GR.jaw_width + 2, y1 - 3, bays=5, member=LK.truss_member, chord=4, depth=4, z0=0)
+    if rw is not None:
+        rail -= swap * rw
     rail -= Pos(cx, (y0 + y1) / 2, rail_z0) * Box(4.6, y1 - y0, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
     rail -= Pos(cx, (y0 + y1) / 2, rail_z0 + 4) * Box(10.6, y1 - y0, 3.3, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    # fixed jaw at the -Y end
-    jaw = Pos(t, y0, -15) * Box(GR.jaw_length + RACK_X[1] - t, GR.jaw_width, rail_z0 + 10 + 15, align=(Align.MIN, Align.MIN, Align.MIN))
+    # fixed jaw at the -Y end, tapered from its root at the rail to the tip
+    jaw = _finger(t, GR.jaw_length + RACK_X[1], -15, jaw_top, RACK_X[1] + 4, 4, y0 + GR.jaw_width, -1)
     return base + cradle + rail + jaw
 
 
@@ -279,7 +462,7 @@ def gripper_rack(length: float = 110.0) -> Part:
     cx = (x0 + x1) / 2
     tab = Pos(cx, 0, Z_PITCH + 9.0) * Box(4.0, length, 4.0, align=(Align.CENTER, Align.MIN, Align.MIN))
     tab += Pos(cx, 0, Z_PITCH + 13.0) * Box(10.0, length, 2.7, align=(Align.CENTER, Align.MIN, Align.MIN))
-    finger = Pos(x1, 0, -15) * Box(GR.jaw_length, GR.jaw_width, Z_PITCH + 9 + 15, align=(Align.MIN, Align.MIN, Align.MIN))
+    finger = _finger(x0, x1 + GR.jaw_length, -15, Z_PITCH + 9, x1 + 4, 2, 0.0, +1)
     return body + teeth + tab + finger
 
 
@@ -329,6 +512,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     # forearm + wrist pitch servo
     fa = _forearm_location(elbow_out)
     parts["forearm"] = fa * forearm()
+    parts["forearm_cover"] = fa * Pos(0, 0, LK.shell_height) * forearm_cover()
     t = LK.thickness
     parts["wrist_pitch_servo"] = fa * Pos(A.forearm, -SOFF, t) * sts3215()
     pitch_horn = fa * Location((A.forearm, 0, t + SH + 4.5))
@@ -358,6 +542,7 @@ def all_parts() -> dict[str, Part]:
         "shoulder_upright": shoulder_upright(),
         "upper_arm": upper_arm(),
         "forearm": forearm(),
+        "forearm_cover": forearm_cover(),
         "joint_coupler_shoulder": coupler(),
         "joint_coupler_elbow": coupler(),
         "hub_base": hub(), "hub_shoulder": hub(), "hub_elbow": hub(),

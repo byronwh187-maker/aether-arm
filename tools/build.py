@@ -37,7 +37,7 @@ PLATES = {
     "x2d_day4_turntable": ["platter", "base_coupler_tube", "hub_base", "sled_base"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
     "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],
-    "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
+    "x2d_day6_forearm_wrist": ["forearm", "forearm_cover", "wrist_bracket"],
     "p2s_day6_gripper": ["gripper_base", "gripper_rack", "gripper_pinion"],
 }
 
