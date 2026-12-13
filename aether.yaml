@@ -73,8 +73,8 @@ joints:                # name, drive, gear ratio, limits in degrees
 
 arm:                   # proposed geometry, refined in Sprint 2
   reach: 300
-  upper_arm: 150          # ADR-013: lengthened again once the zero-length spring freed shoulder torque
-  forearm: 130
+  upper_arm: 140          # ADR-013: set by the stock spring (Century 80622, 70% balance) and the torque margin
+  forearm: 125
   torque_margin: 0.9      # joints may use at most 90% of the geared rating (worst case, stretched level)
   mass_budget_g: 560      # printed + bought mass beyond the shoulder; raised from 530 for the gear guard, shell and caps (ADR-013)
   wrist_to_tool: 70
@@ -142,22 +142,22 @@ gripper:
   plate: [70, 90, 5]
 
 spring:                # shoulder counterbalance, zero-length type (ADR-013)
-  anchor_above_axis: 20.0    # cord guide on the mast, above the shoulder axis
+  anchor_above_axis: 22.9    # cord guide on the mast, above the shoulder axis (tuned to the 0.89 N/mm spring)
   arm_eyelet: 40.0           # cord eyelet on the upper arm, from the shoulder axis
-  balance_fraction: 0.75     # share of the arm's own weight cancelled (must stay < 1: unpowered arm sinks)
+  balance_fraction: 0.70     # share of the arm's own weight cancelled (must stay < 1: unpowered arm sinks)
   mast_y: -57.5              # world y of the mast centre plane (clear of the upper arm shell)
   mast_thickness: 17.0
   mast_root_depth: 44.0      # profile depth at the platter (moment root)
   mast_tip_depth: 18.0
-  bore_d: 11.5               # fits springs up to 10 mm OD
-  pin_heights: [8.0, 16.0]   # spring hook pins above the platter (choose to suit the spring)
+  bore_d: 12.0               # fits springs up to 11 mm OD
+  pin_heights: [3.0, 10.0]   # spring hook pins above the platter (choose to suit the spring)
   selected:                  # spring to buy; placeholder spec until ordered (check.py validates it)
-    status: to order
-    rate_n_mm: 1.15
-    initial_tension_n: 14.0
-    free_length: 44.0
-    max_extension: 36.0
-    od: 9.5
+    status: "Century Spring 80622 (MW Components 80622CS), to order"
+    rate_n_mm: 0.89
+    initial_tension_n: 4.45
+    free_length: 44.45
+    max_extension: 48.26        # Century's suggested max deflection
+    od: 10.67
 
 guard:                 # gear guard drum over each geared joint's mesh (ADR-013)
   wall: 1.8

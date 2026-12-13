@@ -45,7 +45,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | forearm, wrist_bracket | X2D, day6_forearm_wrist | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts; 4 M2 horn screws |
 | gripper_base, rack, pinion | P2S, day6_gripper | PETG, black | 0.16 mm for teeth, 4 walls, tree supports | horn screws, 1 M3 |
 
-Bought for the spring: one extension spring to the ADR-013 spec (1.15 N/mm, about 14 N initial tension, at most 44 mm free length, at least 33 mm safe extension, at most 10.5 mm OD) and 1.5 mm braided Dyneema or fishing cord.
+Bought for the spring: one Century Spring 80622 extension spring (MW Components 80622CS; 0.89 N/mm, 10.67 mm OD, 44.45 mm long) and 1.5 mm braided Dyneema or fishing cord.
 
 ## Day 4: base and turntable (about 5 h of printing)
 
@@ -64,7 +64,7 @@ Bought for the spring: one extension spring to the ADR-013 spec (1.15 N/mm, abou
 3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Bolt the bottom of the upper arm to the shoulder coupler (4 M3 × 10).
 4. Fit each brass gear guard after its gear mesh is set: three M3 × 10 screws come up through the plate into the guard posts. Screw the brass medallions onto the back of the shoulder and elbow (the shoulder one has its cable notch pointing down).
 5. **Rig the spring (adult).** With the arm resting level on a support:
-   - Hook the spring onto the lower pin in the mast.
+   - Hook the spring onto the lower (3 mm) pin in the mast.
    - Tie the cord to the spring and feed it up through the guide.
    - Tie it to the eyelet post with the spring just starting to stretch when the arm is upright. That rigging makes the spring act as if it had zero free length.
    - Check: lift the arm level and let go gently. It should sink slowly, not drop and not spring up.
@@ -81,5 +81,5 @@ Bought for the spring: one extension spring to the ADR-013 spec (1.15 N/mm, abou
 
 ## Limits for v0
 
-- Payload: 300 g anywhere in reach (428 mm) with the spring rigged (ADR-013). Without the spring, keep loads at or under about 100 g at full stretch.
+- Payload: 300 g anywhere in reach (414 mm) with the spring rigged (ADR-013). Without the spring, keep loads at or under about 130 g at full stretch.
 - Measure and record each joint's backlash and the max load lifted in `docs/build-log.md`.

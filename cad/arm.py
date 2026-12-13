@@ -598,7 +598,7 @@ def gripper_pinion() -> Part:
 
 # ---------------- spring mast (zero-length shoulder counterbalance, ADR-013) ----------------
 def mast_height() -> float:
-    return SH_H + P.spring.anchor_above_axis + 4.0
+    return SH_H + P.spring.anchor_above_axis + 2.0             # the rounded mouth is the zero-length point
 
 
 def spring_mast() -> Part:
@@ -617,7 +617,7 @@ def spring_mast() -> Part:
     r = sp.bore_d / 2
     bore = Circle(r) + make_face(Polyline((-r * 0.707, r * 0.707), (0, r * 1.414), (r * 0.707, r * 0.707), close=True))
     bore &= Pos(0, -10 + (sp.mast_thickness / 2 - 2)) * Rectangle(40, 20)    # teardrop clipped: 2 mm wall
-    mast -= Pos(0, 0, 4) * extrude(bore, amount=hgt - 10)
+    mast -= Pos(0, 0, 1) * extrude(bore, amount=hgt - 7)
     mast -= Pos(0, 0, hgt - 7) * Cylinder(2.0, 8, align=BOT)                  # cord guide
     mast -= Pos(0, 0, hgt - 1.5) * Cone(2.0, 3.5, 1.6, align=BOT)            # rounded mouth
     for z in sp.pin_heights:
