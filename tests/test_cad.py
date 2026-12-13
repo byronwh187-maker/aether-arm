@@ -34,3 +34,8 @@ def test_every_assembly_part_rides_on_a_link():
     assert set(arm.assembly()) <= assigned
     k = arm.kinematics()
     assert list(k["joints"]) == ["base_pan", "shoulder", "elbow", "wrist_pitch", "wrist_roll"]
+
+
+def test_electrical_checks_pass():
+    r = subprocess.run([sys.executable, str(ROOT / "tools/harness.py")], capture_output=True, text=True, check=False)
+    assert r.returncode == 0, r.stdout + r.stderr

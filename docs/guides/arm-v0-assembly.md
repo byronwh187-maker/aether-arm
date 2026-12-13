@@ -84,6 +84,22 @@ Bought for the spring: one Century Spring 80622 extension spring (MW Components 
 4. **(kids)** Slide the rack into the T-slot. Press the 20T printed pinion onto the gripper servo horn. Check that the jaws open and close by hand before power.
 5. First powered test: one joint at a time with `aether servo jog <joint> 5`, payload off, 12 V supply current-limited to 1 A where possible. The countdown before each move is the cue for everyone to step back.
 
+## Wiring (day 6, adult with kids helping)
+
+The diagram is in `out/electrical/harness.svg` (`aether harness` regenerates it). ADR-015 explains the choices.
+
+1. **Power feed (adult):** connect the supply to the fuse (5 A), then the e-stop, then the board's DC jack, using barrel pigtails so the supply's own lead stays uncut. Only the red +12 V wire goes through the fuse and e-stop. Mount the e-stop where an adult can slap it without reaching over the arm.
+2. **Board:** screw the Bus Servo Adapter (A) to its bracket on the base floor, jumper on **B**, USB-C to the Pi.
+3. **Chain A (kids):** board port 1 to the base servo (300 mm cable W1), then the base servo's second port to the shoulder servo (300 mm, W2), up through the base bore.
+4. **Chain B (kids, adult checks):** board port 2 to the elbow servo with the 900 mm cable (W3). It feeds up through the base bore, out of the shoulder's medallion notch, through the shoulder bore, along the inside of the upper arm shell, and in through the elbow tower window. Then:
+   - Elbow to wrist pitch: 900 mm (W4), through the elbow bore and along the forearm shell. Coil the spare in the shell.
+   - Wrist pitch to roll: the servo's own 150 mm lead (W5).
+   - Roll to gripper: 300 mm (W6).
+5. **Slack loops:** leave a loose loop where each cable crosses a joint (about 6 cm at the base and wrist roll, 5 cm at the shoulder and elbow). Move each joint by hand through its range before power-up and check that nothing pulls tight.
+6. **Before switching on:** e-stop pressed in, everything plugged, hands clear. Release the e-stop, then `aether servo scan` should find all six IDs.
+
+Safety: 12 V can't shock you, but a short circuit heats wires fast. Never plug or unplug servos with power on, and always press the e-stop first. The e-stop is the first thing every builder learns to use.
+
 ## Limits for v0
 
 - Payload: 300 g anywhere in reach (414 mm) with the spring rigged (ADR-013). Without the spring, keep loads at or under about 130 g at full stretch.
