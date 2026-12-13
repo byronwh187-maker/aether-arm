@@ -13,7 +13,8 @@ import time
 from .config import ROOT
 
 COMMANDS = {"build": "tools/build.py", "check": "tools/check.py", "render": "tools/render.py",
-            "viewer": "tools/export_viewer.py", "harness": "tools/harness.py"}
+            "viewer": "tools/export_viewer.py", "harness": "tools/harness.py",
+            "sim-model": "tools/export_mjcf.py", "sim": "tools/sim_report.py"}
 
 
 def _bus(args):
@@ -118,5 +119,8 @@ def main(argv: list[str] | None = None) -> int:
         print("usage: aether {" + ",".join([*COMMANDS, "servo"]) + "}")
         return 2
     sys.argv = argv
-    runpy.run_path(str(ROOT / COMMANDS[argv[0]]), run_name="__main__")
+    try:
+        runpy.run_path(str(ROOT / COMMANDS[argv[0]]), run_name="__main__")
+    except SystemExit as e:
+        return int(e.code or 0)
     return 0
