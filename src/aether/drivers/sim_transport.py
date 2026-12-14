@@ -27,7 +27,8 @@ import yaml
 from .feetech import CENTER, REG, TICKS_PER_TURN, MockServo, MockTransport
 
 ROOT = Path(__file__).resolve().parents[3]
-MODEL = ROOT / "out" / "sim" / "aether.xml"
+_BUILT, _PREBUILT = ROOT / "out" / "sim" / "aether.xml", ROOT / "sim" / "model" / "aether.xml"
+MODEL = _BUILT if _BUILT.exists() else _PREBUILT      # your own `aether sim-model` build, else the one in the repo
 STATE = ROOT / "out" / "sim" / "sil_state.json"
 RAD_PER_TICK = 2 * math.pi / TICKS_PER_TURN
 MA_PER_UNIT = 6.5
@@ -38,7 +39,8 @@ class SimTransport(MockTransport):
         import mujoco
 
         if not MODEL.exists():
-            raise FileNotFoundError("no simulation model: run `aether sim-model` first")
+            raise FileNotFoundError("no simulation model: run `aether sim-model` (or `git pull` for the prebuilt one)")
+        STATE.parent.mkdir(parents=True, exist_ok=True)
         cfg = yaml.safe_load((ROOT / "aether.yaml").read_text())
         self.mj = mujoco
         xml = MODEL.read_text().replace('meshdir="."', f'meshdir="{MODEL.parent}"')

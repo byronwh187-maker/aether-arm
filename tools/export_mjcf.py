@@ -90,6 +90,7 @@ def mesh_of(part):
 
 
 def export() -> Path:
+    print('Building the CAD assembly (1-3 min on a laptop)...', flush=True)
     asm = arm.assembly()
     kin = arm.kinematics()
     cfg = yaml.safe_load((ROOT / "aether.yaml").read_text())
@@ -109,6 +110,7 @@ def export() -> Path:
     for body, parent, joint, parts in tree():
         geoms = []
         total = 0.0
+        print(f"  {body}: {len(parts)} parts", flush=True)
         for name in parts:
             m = mesh_of(asm[name])
             m.apply_translation(-np.array(pivot[body]))
@@ -122,6 +124,8 @@ def export() -> Path:
             if name in CONCAVE:   # visual mesh carries the mass; decomposed hulls do the colliding
                 geoms.append(f'<geom name="{name}" type="mesh" mesh="{name}" mass="{g / 1000:.5f}" '
                              f'contype="0" conaffinity="0" rgba="{rgba(name)}"/>')
+                print(f"    splitting {name} into convex collision pieces (first time up to a few minutes, then cached)...",
+                      flush=True)
                 for i, piece in enumerate(convex_pieces(name, m)):
                     piece.export(OUT / "meshes" / f"{name}_c{i}.stl")
                     assets.append(f'<mesh name="{name}_c{i}" file="meshes/{name}_c{i}.stl"/>')
@@ -211,6 +215,13 @@ def export() -> Path:
     path = OUT / "aether.xml"
     path.write_text(xml)
     print(f"sim model: {path}; link masses (g): " + ", ".join(f"{b} {m:.0f}" for b, m in masses.items()))
+    # keep a prebuilt copy in the repo, so a fresh install can run `aether servo --sim` without the CAD step
+    import shutil
+    pub = ROOT / "sim" / "model"
+    shutil.rmtree(pub, ignore_errors=True)
+    shutil.copytree(OUT / "meshes", pub / "meshes")
+    shutil.copy(path, pub / "aether.xml")
+    print(f"prebuilt copy: {pub}")
     return path
 
 
