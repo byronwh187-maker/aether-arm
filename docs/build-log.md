@@ -27,3 +27,9 @@
 | Servo spline offset from body center (mm) | | |
 | Brass 40T gear thickness (mm) | | |
 | Aluminum 80T gear thickness (mm) | | |
+
+## 2026-12-13 Physics simulation (rung 3)
+- MuJoCo model exported from the CAD: 11 bodies, 6 joints, spring as a zero-length tendon. CoACD convex pieces for concave parts; the first export took 4.5 min, later runs use the cache.
+- T1 statics match the hand calc (shoulder 16.5 vs 15.9 kg·cm). T4 pick-and-place lifts and places the 300 g box (1 mm error). Sustained shoulder torque is 14.3/18 kg·cm.
+- Fix on the way: a single convex hull over the gripper filled the jaw gap, so the first pick test pushed the box away instead of grasping it.
+- Assumptions listed in docs/sim/assumptions.md; the biggest is that unpowered servos free-wheel (worst case).

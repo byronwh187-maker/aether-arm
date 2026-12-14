@@ -186,3 +186,21 @@ electrical:            # v0 off-the-shelf servo power and bus (ADR-015)
   chains:
     A: [base_pan, shoulder]
     B: [elbow, wrist_pitch, wrist_roll, gripper]
+
+physics:               # simulation assumptions (rung 3). Every number here is an assumption until measured.
+  printed_density_g_cm3: 1.30        # PETG-CF solid density
+  fill_factor: 0.55                  # 5 walls + 30% gyroid, as an effective share of solid
+  vitamin_mass_g: {servo: 55, pinion40: 18, wheel80: 21, bearing: 20}
+  hardware_allowance: 0.05           # screws, inserts, cables: +5% on each link's mass
+  servo_stall_nm: 2.94               # 30 kg*cm at 12 V (datasheet)
+  servo_rated_nm: 0.98               # 10 kg*cm (datasheet)
+  servo_no_load_rad_s: 4.72          # 0.222 s / 60 deg at 12 V (datasheet)
+  gear_efficiency: 0.9
+  servo_kp_nm_per_rad: 30.0          # stiff position loop at the servo (unknown internal PID)
+  armature_kgm2: 2.0e-4              # reflected rotor inertia per joint, before the gear ratio squared
+  joint_damping: 0.05                # N*m*s/rad
+  joint_friction_nm: 0.02            # bearing + gear friction
+  spring_rate_tolerance: 0.10        # stock springs vary +-10%
+  grip_friction: 0.8                 # PETG jaw on cardboard / plastic
+  grip_force_n: 15.0
+  test_payload: {mass_g: 300, size_mm: [60, 40, 40]}
