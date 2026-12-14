@@ -36,6 +36,13 @@ fails: list[str] = []
 
 
 def load(xml_extra: str = "", payload_on_tip: bool = False, box_at=None, spring=True) -> tuple:
+    xml = xml_variant(payload_on_tip, box_at, spring)
+    m = mujoco.MjModel.from_xml_string(xml.replace('meshdir="."', f'meshdir="{OUT}"'))
+    return m, mujoco.MjData(m)
+
+
+def xml_variant(payload_on_tip: bool = False, box_at=None, spring=True) -> str:
+    """The model XML with optional test payload, box and spring (also baked into the browser viewer, rung 4)."""
     xml = (OUT / "aether.xml").read_text()
     if payload_on_tip:
         xml = xml.replace('<site name="tip"', f'<geom name="payload" type="sphere" size="0.01" '
@@ -49,8 +56,7 @@ def load(xml_extra: str = "", payload_on_tip: bool = False, box_at=None, spring=
                           f'rgba="0.3 0.55 0.8 1" contype="1" conaffinity="3"/></body>\n  </worldbody>', 1)
     if not spring:
         xml = re.sub(r'stiffness="[\d.]+" springlength', 'stiffness="0" springlength', xml)
-    m = mujoco.MjModel.from_xml_string(xml.replace('meshdir="."', f'meshdir="{OUT}"'))
-    return m, mujoco.MjData(m)
+    return xml
 
 
 def _tip_pos(xml: str) -> str:
@@ -192,7 +198,8 @@ def ik_down(m, d, pan, target_r, target_z, open_mm):
     return {"base_pan": pan, "shoulder": best[1], "elbow": best[2], "wrist_pitch": best[3]}
 
 
-def pick_place() -> dict:
+def pick_scenario() -> tuple:
+    """Box pose and the waypoint sequence of T4 (shared with the browser viewer's physics demo)."""
     m0, d0 = load()
     grasp_z, lift_z, r = 12.0, 90.0, 240.0
     pick = ik_down(m0, d0, 0, r, grasp_z, 90)
@@ -212,13 +219,24 @@ def pick_place() -> dict:
         return centre, yaw
     c_pick, yaw = jaw_centre(-30)
     box_z = PH.test_payload.size_mm[2] / 2000
-    m, d = load(box_at=((c_pick[0], c_pick[1], box_z), yaw))
-    box = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "box")
     seq = [  # (pose, gripper mm, hold s)
         ({**above, "base_pan": -30}, 90, 0.2), ({**pick, "base_pan": -30}, 90, 0.3), ({**pick, "base_pan": -30}, 25, 0.6),
         ({**above, "base_pan": -30}, 25, 0.2), ({**above, "base_pan": 35}, 25, 0.2), ({**place, "base_pan": 35}, 25, 0.3),
         ({**place, "base_pan": 35}, 90, 0.5), ({**above, "base_pan": 35}, 90, 0.2), ({}, 50, 0.3)]
-    vmax = {"base_pan": 60, "shoulder": 45, "elbow": 45, "wrist_pitch": 90, "wrist_roll": 90}
+    c_place, _ = jaw_centre(35)
+    return ((float(c_pick[0]), float(c_pick[1]), box_z), float(yaw)), seq, c_place
+
+
+VMAX = {"base_pan": 60, "shoulder": 45, "elbow": 45, "wrist_pitch": 90, "wrist_roll": 90}
+
+
+def pick_place() -> dict:
+    box_at, seq, c_place = pick_scenario()
+    box_z = box_at[0][2]
+    above, pick = seq[0][0], seq[1][0]
+    m, d = load(box_at=box_at)
+    box = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "box")
+    vmax = VMAX
     act = {mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_ACTUATOR, i)[2:]: i for i in range(m.nu)}
     set_pose(m, d, {"gripper": 0})
     cur = {j: 0.0 for j in JOINTS} | {"gripper": 50.0}
@@ -243,7 +261,6 @@ def pick_place() -> dict:
                     log[f"err_{j}"].append(math.degrees(d.ctrl[act[j]] - d.qpos[qadr(m, j)]))
         cur = tgt
     end = d.xpos[box].copy() * 1000
-    c_place, _ = jaw_centre(35)
     placed_err = float(np.linalg.norm(end[:2] - c_place[:2] * 1000))
     rated = {j: PH.servo_rated_nm * (2 * PH.gear_efficiency if j in ("base_pan", "shoulder", "elbow") else 1) / KGCM
              for j in JOINTS}

@@ -177,3 +177,129 @@ def truss_ribs(region: Face | Sketch, x0: float, x1: float, bays: int, member: f
             b = _bar(p, q, member)
             bars = b if bars is None else bars + b
     return Pos(0, 0, z0) * extrude(region & strip & bars, amount=height)
+
+
+def break_edges(part: Part, r: float, edges=None, min_len: float = 0.0, op: str = "fillet") -> tuple[Part, int, int]:
+    """Fillet as many edges as OCCT allows: try all, then bisect the edge set and keep every group that works.
+    Returns (part, edges broken, edges tried). Edges that cannot take the radius (thin ribs, tangencies) stay sharp."""
+    todo = [e for e in (edges if edges is not None else part.edges()) if e.length > min_len]
+    done = 0
+    failed: list = []
+
+    def attempt(p, group):
+        nonlocal done
+        if not group:
+            return p
+        try:
+            q = p.fillet(r, group) if op == "fillet" else p.chamfer(r, None, group)
+            if q.is_valid and abs(q.volume - p.volume) < 0.05 * p.volume:
+                done += len(group)
+                return q
+        except Exception:  # noqa: BLE001, S110 - OCCT raises a zoo of errors on impossible fillets
+            pass
+        if len(group) == 1:
+            failed.append((group[0].center(), group[0].length))
+            return p
+        # edges are invalidated by a successful fillet, so re-find each half's edges on the current part by position
+        half = len(group) // 2
+        keys = [(e.center(), e.length) for e in group]
+        p = attempt(p, group[:half])
+        rest = _match(p, keys[half:])
+        return attempt(p, rest)
+
+    out = attempt(part, todo)
+    for r2 in (r / 2, r / 4):        # edges that refused the full radius get a smaller one (thin ribs, short edges)
+        keys, failed[:] = list(failed), []
+        r_keep, r = r, r2
+        out = attempt(out, _match(out, keys))
+        r = r_keep
+    return out, done, len(todo)
+
+
+def _match(p: Part, keys) -> list:
+    """Edges of p that sit where the given (centre, length) keys were (edges survive untouched fillets)."""
+    found = []
+    edges = p.edges()
+    for c, length in keys:
+        for e in edges:
+            if abs(e.length - length) < 1e-3 and (e.center() - c).length < 1e-3:
+                found.append(e)
+                break
+    return found
+
+
+def sharp_edges(part: Part, min_angle: float = 12.0) -> list:
+    """Edges where the two faces meet at a real corner (skips the tangent seams of splines and existing fillets)."""
+    import math as _m
+
+    owner: dict = {}
+    for f in part.faces():
+        for e in f.edges():
+            owner.setdefault(e, []).append(f)
+    out = []
+    for e, faces in owner.items():
+        if len(faces) != 2:
+            continue
+        pt = e.center()
+        try:
+            n1, n2 = faces[0].normal_at(pt), faces[1].normal_at(pt)
+        except Exception:  # noqa: BLE001
+            out.append(e)
+            continue
+        ang = _m.degrees(_m.acos(max(-1.0, min(1.0, n1.dot(n2)))))
+        if ang > min_angle:
+            out.append(e)
+    return out
+
+
+def tie_anchor(angle: float = 0.0, length: float = 10.0, width: float = 7.0, height: float = 4.0) -> Part:
+    """Zip-tie anchor: a bridge with a tunnel for a 2.5-3.6 mm tie. The tunnel runs along local X (across the
+    cable); the cable lies on top along local Y. Rotated by `angle` about Z; sits on z = 0."""
+    from build123d import Box, Rot
+
+    block = Box(length, width, height, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    tunnel = Pos(0, 0, 0.8) * Box(length + 2, 4.0, 1.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return Rot(0, 0, angle) * (block - tunnel)
+
+
+def foot(height: float, d: float = 14.0, peg_d: float = 5.8, peg_len: float = 4.0) -> Part:
+    """Separate press-in foot (base and pod print flat on the bed). Crush ribs make the peg a press fit in a
+    6.2 mm hole; a 10 mm recess underneath takes an adhesive rubber bumper if wanted."""
+    from build123d import Box, Cylinder
+
+    body = Cylinder(d / 2, height, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    body -= Cylinder(5.1, 0.8, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    peg = Pos(0, 0, height) * Cylinder(peg_d / 2, peg_len, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    for i in range(4):
+        rib = Pos(0, 0, height) * Box(0.8, peg_d / 2 + 0.3, peg_len - 0.6, align=(Align.CENTER, Align.MIN, Align.MIN))
+        from build123d import Rot
+        peg += Rot(0, 0, 90 * i) * rib
+    return body + peg
+
+
+def place_tie_anchors(part: Part, xs, ys, z_floor: float, n: int = 2, min_gap: float = 30.0, angle: float = 0.0):
+    """Add up to n tie anchors on solid skin: each footprint must sit on full material below z_floor and touch
+    nothing above it. Returns (part, positions)."""
+    from build123d import Box
+
+    probe_d = 1.5
+    placed = []
+    for x in xs:
+        for y in ys:
+            if any(abs(x - px) < min_gap for px, _ in placed):
+                continue
+            a = Pos(x, y, z_floor) * tie_anchor(angle)
+            bb = a.bounding_box()
+            fp = Pos((bb.min.X + bb.max.X) / 2, (bb.min.Y + bb.max.Y) / 2, z_floor - probe_d) * Box(
+                bb.size.X, bb.size.Y, probe_d, align=(Align.CENTER, Align.CENTER, Align.MIN))
+            under = part & fp
+            if not under or sum(s.volume for s in under.solids()) < 0.98 * fp.volume:
+                continue
+            clash = part & (Pos(0, 0, 0.05) * a)
+            if clash and sum(s.volume for s in clash.solids()) > 0.05:
+                continue
+            part = part + a
+            placed.append((x, y))
+            if len(placed) >= n:
+                return part, placed
+    return part, placed

@@ -199,30 +199,38 @@ CORNER_R = 20.0
 
 
 def base_housing() -> Part:
-    """Rounded drum: thin wall in compression, arched display windows, floor lightened outside the gear stack."""
-    s, w = BASE.footprint, BASE.wall
-    outline = RectangleRounded(s, s, CORNER_R)
-    floor = extrude(outline, amount=M.plate_thickness)
-    # floor windows outside the bearing tower and servo sled: the floor only carries the module and the feet
-    for sx, sy in ((-1, -1), (-1, 1)):
-        floor -= Pos(sx * 44, sy * 40, -1) * extrude(RectangleRounded(30, 34, 8), amount=M.plate_thickness + 2)
+    """One-piece housing (ADR-018), drawn as one part: a single 236 x 150 mm rounded outline, one floor (6 mm
+    under the gear stack, 3 mm under the electronics bay), one continuous perimeter wall and an internal bulkhead
+    between the base and the bay. Every interface of the earlier base and pod is kept."""
+    s, w, fl = BASE.footprint, BASE.wall, M.plate_thickness
+    outline = pod.housing_outline()
+    x_b = pod.X_FRONT                                              # bulkhead outer face (old base rear wall)
+    base_zone = Pos((s / 2 + x_b) / 2, 0) * Rectangle(s / 2 - x_b, s + 2)
+    floor = extrude(outline & base_zone, amount=fl) + extrude(outline - base_zone, amount=P.pod.floor)
+    for sx, sy in ((-1, -1), (-1, 1)):   # floor windows beside the gear stack
+        floor -= Pos(sx * 44, sy * 40, -1) * extrude(RectangleRounded(30, 34, 8), amount=fl + 2)
     part = module_features(floor)
-    h = Z_DECK - M.plate_thickness
-    part += Pos(0, 0, M.plate_thickness) * extrude(outline - RectangleRounded(s - 2 * w, s - 2 * w, CORNER_R - w), amount=h)
-    for sy in (-1, 1):   # arched windows so the gears are on show
+    part += extrude(outline - og.offset(outline, -w), amount=Z_DECK)            # one perimeter wall
+    part += Pos(x_b + w / 2, 0, 0) * Box(w, s - w, Z_DECK, align=BOT)          # bulkhead
+    for sx in (-1, 1):
+        for sy in (-1, 1):               # deck posts (M3 inserts on top)
+            part += Pos(sx * POST, sy * POST, fl) * Cylinder(5, Z_DECK - fl, align=BOT)
+    part += pod.base_adds() + pod.bay_adds(Z_DECK)
+    # cuts last, on the fused body
+    for sy in (-1, 1):                   # arched windows so the gears are on show
         part -= Pos(0, sy * (s / 2 - w / 2), 15 + (Z_DECK - 30) / 2) * Rot(90, 0, 0) * extrude(
             SlotCenterToCenter(46, Z_DECK - 30), amount=w + 2, both=True)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            part += Pos(sx * POST, sy * POST, -BASE.feet_height) * Cylinder(6, BASE.feet_height, align=BOT)
-            part += Pos(sx * POST, sy * POST, M.plate_thickness) * Cylinder(5, h, align=BOT)
-            part -= Pos(sx * POST, sy * POST, Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
-    return pod.base_mating(part)
+            part -= Pos(sx * POST, sy * POST, -0.01) * Cylinder(BASE.foot_hole / 2, 4.5, align=BOT)
+            part -= Pos(sx * POST, sy * POST, Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth + 0.01, align=BOT)
+    part -= pod.bulkhead_cut()
+    part -= pod.bay_cuts(Z_DECK)
+    return part
 
 
 def base_deck() -> Part:
-    s = BASE.footprint
-    d = extrude(RectangleRounded(s, s, CORNER_R), amount=4) - Cylinder(30, 4, align=BOT)
+    d = extrude(pod.deck_outline(), amount=4) - Cylinder(30, 4, align=BOT)   # square rear edge meets the bay lid
     d -= Box(LS.size + 0.6, LS.size + 0.6, 1.2, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, 4)))
     for sx in (-1, 1):
         for sy in (-1, 1):
@@ -354,6 +362,9 @@ def _eyelet_z() -> float:
     return (UPRIGHT_Y0 - Z_COUPLER_TOP) - SP.mast_y
 
 
+UA_ANCHORS: list = []
+
+
 def upper_arm() -> Part:
     """Semi-monocoque upper arm: module plate deepening toward the shoulder, edge flange around the joint, a closed
     shell (walls + bolt-on cover) from the servo sled to the shoulder, Warren-truss skin, and the spring eyelet post.
@@ -372,6 +383,9 @@ def upper_arm() -> Part:
         part += Pos(x, y, t) * Cylinder(3.2, h - t, align=BOT)
         part -= Pos(x, y, h - 8) * Cylinder(F.m2_tap / 2, 8, align=BOT)
     ex, ez = A.upper_arm - SP.arm_eyelet, _eyelet_z()
+    # cable tie anchors on solid skin inside the shell, clear of the eyelet post (ADR-018)
+    xs = [x for x in range(int(SLED_ENV[1]) + 4, int(A.upper_arm) - 8, 2) if abs(x - ex) > 12]
+    part, UA_ANCHORS[:] = og.place_tie_anchors(part, xs, (0.0, 5.0, -5.0, 10.0, -10.0, 15.0, -15.0), t, n=2, min_gap=30)
     part += Pos(ex, 0, t) * Cone(6.0, 4.5, ez + 3 - t, align=BOT)
     part -= Pos(ex, 0, ez) * Rot(0, 90, 0) * Cylinder(1.5, 20)                   # cord hole, along the cord
     return _link_holes(part, A.upper_arm)
@@ -438,7 +452,12 @@ def forearm() -> Part:
     wall = outline - og.offset(outline, -sk)
     part += extrude(wall & _shell_strip(), amount=h)
     inner = og.offset(outline, -sk)
-    part += og.truss_ribs(inner, 26, SHELL_END - 2, bays=2, member=1.8, z0=sk, height=h - sk)
+    ribs = og.truss_ribs(inner, 26, SHELL_END - 2, bays=2, member=1.8, z0=sk, height=h - sk)
+    # cable channel across the tops of the ribs (under the cover), from the elbow bore (y 0) to the cradle (y -SOFF):
+    # the ribs keep their lower 60% as shear webs, the wrist cables lie in the channel (ADR-018)
+    ch_w, ch_d = SOFF + 10.0, 6.0
+    ribs -= Pos((26 + SHELL_END) / 2, -SOFF / 2, h - ch_d) * Box(SHELL_END - 26 + 4, ch_w, ch_d + 1, align=BOT)
+    part += ribs
     for x, y in _forearm_screws():
         part += Pos(x, y, sk) * Cylinder(3.2, h - sk, align=BOT)
         part -= Pos(x, y, h - 8) * Cylinder(F.m2_tap / 2, 8, align=BOT)
@@ -649,7 +668,6 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["platter"] = base_loc * Pos(0, 0, Z_PLATTER) * platter()
     # rear electronics pod (ADR-017)
     z_lid_top = Z_DECK + P.pod.lid.thickness
-    parts["pod_shell"] = base_loc * pod.pod_shell(Z_DECK)
     parts["pod_lid"] = base_loc * Pos(0, 0, Z_DECK) * pod.pod_lid()
     parts["pod_pi_stack"] = base_loc * pod.pi_stack()
     parts["pod_battery"] = base_loc * pod.battery()
@@ -658,6 +676,9 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["pod_estop"] = base_loc * pod.estop(z_lid_top)
     parts["base_ina219_a"] = base_loc * pod.ina219(-1)
     parts["base_ina219_b"] = base_loc * pod.ina219(1)
+    parts["base_servo_board"] = base_loc * pod.servo_board()
+    for i, (x, y) in enumerate(pod.foot_positions()):
+        parts[f"base_foot_{i + 1}"] = base_loc * Pos(x, y, -BASE.feet_height) * og.foot(BASE.feet_height)
 
     # shoulder
     up = _upright_location()
@@ -706,8 +727,9 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 
 # ---------------- kinematics for the viewer and the simulator ----------------
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
-    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_shell", "pod_lid", "pod_pi_stack",
-             "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b"],
+    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_pi_stack",
+             "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b", "base_servo_board",
+             *[f"base_foot_{i + 1}" for i in range(6)]],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
             "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast"],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
@@ -764,8 +786,8 @@ def all_parts() -> dict[str, Part]:
     return {
         "base_housing": base_housing(),
         "base_deck": base_deck(),
-        "pod_shell": pod.pod_shell(Z_DECK),
         "pod_lid": pod.pod_lid(),
+        **{f"foot_{i + 1}": og.foot(BASE.feet_height) for i in range(6)},   # prints flat face down, peg up
         "base_coupler_tube": coupler(BASE_TUBE),
         "platter": platter(),
         "shoulder_upright": shoulder_upright(),

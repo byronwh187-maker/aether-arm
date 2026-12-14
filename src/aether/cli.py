@@ -1,7 +1,7 @@
 """`aether` command line.
 
   aether build | check | render | viewer | harness   CAD and electrical pipeline (tools/*.py)
-  aether servo [--port P | --mock] ...      servo bring-up (see `aether servo -h`)
+  aether servo [--port P | --mock | --sim] ...   servo bring-up (see `aether servo -h`); --sim = the MuJoCo arm
 """
 from __future__ import annotations
 
@@ -22,13 +22,19 @@ def _bus(args):
 
     if args.mock:
         return FeetechBus(MockTransport(ids=range(1, 7)))
+    if args.sim:   # software in the loop (rung 5): the physics arm answers the bus, and keeps its state between commands
+        from .drivers.sim_transport import STATE, SimTransport
+
+        if args.sim_reset and STATE.exists():
+            STATE.unlink()
+        return FeetechBus(SimTransport(realtime=True, state_file=STATE))
     import serial  # pyserial, from the [pi] extra
 
     return FeetechBus(serial.Serial(args.port, 1_000_000, timeout=0.05))
 
 
 def _hands_clear(args) -> None:
-    if args.mock or args.now:
+    if args.mock or args.sim or args.now:
         return
     print("Torque on in 3 s: hands clear of the arm, kids step back. Ctrl-C to stop.")
     time.sleep(3)
@@ -40,6 +46,8 @@ def servo_main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="aether servo", description="Bring up STS3215 servos safely (ADR-014).")
     p.add_argument("--port", default="/dev/ttyACM0", help="bus adapter serial port (jumper on B for USB)")
     p.add_argument("--mock", action="store_true", help="simulated servos 1-6, no hardware needed")
+    p.add_argument("--sim", action="store_true", help="practise on the physics arm (MuJoCo): gravity, spring, real timing")
+    p.add_argument("--sim-reset", action="store_true", help="with --sim: start from a fresh, unpowered, uncalibrated arm")
     p.add_argument("--now", action="store_true", help="skip the 3 s hands-clear countdown")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("scan", help="list servo IDs that answer (1-20)")
@@ -98,6 +106,11 @@ def servo_main(argv: list[str]) -> int:
             arm.ticks(args.joint, target)                  # validate before the countdown
             _hands_clear(args)
             arm.move(args.joint, target)
+            if not args.mock:                              # real servos and the sim take time: wait for the move
+                sid = arm.joint(args.joint).servo_id
+                t_end = time.monotonic() + 10
+                while time.monotonic() < t_end and bus.read(sid, "moving"):
+                    time.sleep(0.05)
             print(f"{args.joint} -> {target:.1f} deg; now reads {arm.read(args.joint):.1f} deg")
         elif args.cmd == "limits":
             lo, hi = arm.write_limits(args.joint)

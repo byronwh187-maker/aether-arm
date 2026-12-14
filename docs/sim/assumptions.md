@@ -14,6 +14,7 @@ Every number the simulator uses that was not measured on our own parts. The valu
 | 8 | Servo is an ideal stiff position loop | kp 30 N·m/rad at the horn | Tracking error and overshoot | Step-response test with `aether servo` logging (rung 6) |
 | 9 | Joint friction, damping, rotor inertia | 0.02 N·m, 0.05 N·m·s/rad, 2e-4 kg·m² | Damping of falls and settling | Pendulum swing test on each joint |
 | 10 | **Unpowered servo back-drive** | free-wheeling, only the friction above | **Drop test is a worst case.** The real STS3215 gearbox (about 345:1) resists being turned by hand | Power-off test on the assembled arm, hand near the e-stop |
+| 10b | Unpowered servo back-drive in the SIL bus (rung 5) | 2 kg·cm at the servo shaft, as joint friction | The simulated arm holds a light pose when unpowered, as real STS3215s do | Measure with a torque gauge or a spring scale on the horn (rung 6) |
 | 11 | Spring is ideal zero-length and linear | Century 80622, 0.89 N/mm ±10%, cord massless, guide frictionless | Balance at the shoulder | Hang known weights on one spring and measure stretch |
 | 12 | Contacts | MuJoCo soft contacts, friction 0.8, CoACD convex pieces | Grip and collision map | Grip test with the real box |
 | 13 | Links are rigid | no bending | Tip sag is ignored | FEA on upper arm and forearm (analysis ladder), then measure tip sag |

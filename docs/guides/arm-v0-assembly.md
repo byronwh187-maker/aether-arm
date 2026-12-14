@@ -33,7 +33,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 
 | Part | Printer, plate | Material, colour | Settings | Hardware |
 | --- | --- | --- | --- | --- |
-| base_housing | X2D, day4_base_housing | PETG-CF, black | 0.2 mm, 4 walls, 20% gyroid, tree supports for the arches | 4 M3 inserts, 4 feet pads |
+| base_housing (one piece: base + electronics bay) | X2D, day4_base_housing | PETG-CF, black | flat on its floor, 0.2 mm, 4 walls, 15% gyroid, brim or the 4 corner mouse ears, tree supports only for the arched windows; about 12 to 14 h | 8 M3 inserts (4 deck, 4 lid); 4 M2.5 × 6 for the Pi |
 | base_deck | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | 4 M3 × 10 |
 | platter | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | 4 M3 inserts; 4" lazy-Susan bearing |
 | spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 10 from under the platter, 1 M3 × 20 pin |
@@ -44,7 +44,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
 | forearm, wrist_bracket | X2D, day6_forearm_wrist | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts; 4 M2 horn screws |
 | gripper_base, rack, pinion | P2S, day6_gripper | PETG, black | 0.16 mm for teeth, 4 walls, tree supports | horn screws, 1 M3 |
-| pod_shell | X2D, day4_pod | PETG-CF, black | feet down, 0.2 mm, 4 walls, 20% gyroid, tree supports under the floor and windows | 8 M3 inserts (4 attach, 4 lid); 4 M2.5 × 6 for the Pi |
+| feet × 6 | P2S, day4_feet | TPU if you have it, else PETG | flat face down, peg up, 0.2 mm, 100% | press in by hand; optional 10 mm rubber bumpers in the recess |
 | pod_lid | P2S, day4_pod_lid | PLA, brass | dome up, 0.2 mm, 3 walls, 15%, tree supports inside the dome | 4 M3 × 8; the e-stop's own panel nut |
 
 Bought for the spring: one Century Spring 80622 extension spring (MW Components 80622CS; 0.89 N/mm, 10.67 mm OD, 44.45 mm long) and 1.5 mm braided Dyneema or fishing cord.
@@ -88,11 +88,11 @@ Bought for the spring: one Century Spring 80622 extension spring (MW Components 
 
 ## Electronics pod (day 4 print, day 6 fit; adult does all power wiring)
 
-One plug powers everything (ADR-017). The pod bolts to the back of the base and holds the Pi 5 with its Fusion HAT+, the HAT's battery, the 12 V to 5 V buck, the GX16 power inlet and the e-stop.
+One plug powers everything (ADR-017). The electronics bay is printed in one piece with the base (ADR-018) and holds the Pi 5 with its Fusion HAT+, the HAT's battery, the 12 V to 5 V buck, the GX16 power inlet and the e-stop.
 
-1. **Bolt the pod on:** press 4 M3 inserts into the pod's front-wall bosses from the base side. Then drive 4 M3 × 10 from inside the base, through the base's rear wall. Do this before the deck goes on.
+1. **Feet:** press the six feet into the holes under the housing (four under the base corners, two under the bay). The crush ribs hold them. Kids can do this.
 2. **Inlet (adult, soldering):** the GX16 panel part with **male pins** goes in the pod's rear wall. The supply side gets the **female** plug, so no live pin is ever exposed. Make the adapter from one barrel-socket pigtail and the GX16 plug: pin 1 = +12 V (red), pin 2 = ground (black). Check polarity with a meter before the first plug-in.
-3. **Two fuses (adult):** inside the pod, split +12 V from the inlet into two fuse holders. The **5 A** fuse feeds the e-stop and then the servo board through the shared-wall slot. The **2 A** fuse feeds the buck. Ground goes straight from the inlet to the board and the buck.
+3. **Two fuses (adult):** inside the pod, split +12 V from the inlet into two fuse holders. The **5 A** fuse feeds the e-stop and then the servo board through the bulkhead opening. The **2 A** fuse feeds the buck. Ground goes straight from the inlet to the board and the buck.
 4. **Pi branch:** buck on its floor clips, USB-C into the Fusion HAT+. Battery in its cradle, then the Pi on its four standoffs (M2.5 × 6) with the HAT on top. Don't plug the CanaKit supply into the Pi: the HAT powers it through the header.
 5. **E-stop on the lid:** NC contact in the servo +12 V line. NO contact to a Fusion HAT+ GPIO pin and ground, so the software sees the e-stop pressed.
 6. **INA219 sensors (in the base):** one per servo chain, slid into the card guides on the base's rear wall. Address jumpers: chain A = 0x40 (no jumper), chain B = 0x41 (A0 bridged). Power them from the HAT's **3.3 V**, not 5 V, so the I2C lines stay at Pi-safe levels.
@@ -106,15 +106,16 @@ Safety for young builders:
 
 The diagram is in `out/electrical/harness.svg` (`aether harness` regenerates it). ADR-015 and ADR-017 explain the choices.
 
-1. **Power feed (adult):** done in the pod section above: inlet, two fuses, e-stop, then through the shared-wall slot to the board's DC jack.
-2. **Board:** screw the Bus Servo Adapter (A) to its bracket on the base floor, jumper on **B**, USB-C to the Pi.
+1. **Power feed (adult):** done in the pod section above: inlet, two fuses, e-stop, then through the bulkhead opening to the board's DC jack.
+2. **Board:** set the Bus Servo Adapter (A) jumper to **B**, then press the board down into its cradle on the base floor until both side latches click. No screws. USB-C to the Pi through the bulkhead opening.
 3. **Chain A (kids, adult cuts):** board port 1 to the base servo (300 mm cable W1). About 6 cm from the board end, an adult cuts **only the red wire** and puts its two ends in the INA219's VIN+ (board side) and VIN- (servo side). Black and white stay uncut. Then the base servo's second port to the shoulder servo (300 mm, W2), up through the base bore.
 4. **Chain B (kids, adult checks):** board port 2 to the elbow servo with the 900 mm cable (W3). Its red wire is looped through the second INA219 the same way. It feeds up through the base bore, out of the shoulder's medallion notch, through the shoulder bore, along the inside of the upper arm shell, and in through the elbow tower window. Then:
    - Elbow to wrist pitch: 900 mm (W4), through the elbow bore and along the forearm shell. Coil the spare in the shell.
    - Wrist pitch to roll: the servo's own 150 mm lead (W5).
    - Roll to gripper: 300 mm (W6).
-5. **Slack loops:** leave a loose loop where each cable crosses a joint (about 6 cm at the base and wrist roll, 5 cm at the shoulder and elbow). Move each joint by hand through its range before power-up and check that nothing pulls tight.
-6. **Before switching on:** e-stop pressed in, everything plugged, hands clear. Release the e-stop, then `aether servo scan` should find all six IDs.
+5. **Tie-downs:** zip-tie each cable to the anchors as you go: two on the base floor, two on the bay floor, one inside the upper arm shell near the shoulder. In the forearm, lay the wrist cables in the channel across the tops of the ribs before the cover goes on.
+6. **Slack loops:** leave a loose loop where each cable crosses a joint (about 6 cm at the base and wrist roll, 5 cm at the shoulder and elbow). Move each joint by hand through its range before power-up and check that nothing pulls tight.
+7. **Before switching on:** e-stop pressed in, everything plugged, hands clear. Release the e-stop, then `aether servo scan` should find all six IDs.
 
 Safety: 12 V can't shock you, but a short circuit heats wires fast. Never plug or unplug servos with power on, and always press the e-stop first. The e-stop is the first thing every builder learns to use.
 

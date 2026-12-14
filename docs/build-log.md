@@ -39,3 +39,18 @@
 - Single 12 V plug through a GX16 inlet; 5 A servo fuse + 2 A Pi fuse; buck into the Fusion HAT+. The CanaKit wall wart is retired.
 - INA219 per chain: 44% / 75% of range at peak. Same stock cables as before: only the red wire of W1 and W3 is looped through a sensor.
 - `check.py`, harness, the sim gates (T3 78% free) and 14 tests pass. Viewer republished with the pod.
+
+## 2026-12-13 DFMA pass (ADR-018)
+- Base and electronics bay merged into one printed housing; 6 separate press-in feet so it prints flat.
+- Screwless servo-board cradle, zip-tie anchors, bay lid locating lip, forearm cable channel (bug: the ribs blocked the wrist cables).
+- Edge finishing in the build: convex fillets, first-layer chamfers; crash-safe per-part worker with fallback.
+- Schedule: home Dec 20 evening, fly out Dec 27 morning. Build days Dec 21-26. AI runs locally first, cloud when needed.
+- Housing redrawn from scratch as one part (one outline, floor, wall, bulkhead); deck and lid meet on the bulkhead. Viewer republished; sim gates pass (T4 1 mm placement); 14 tests pass.
+
+## 2026-12-13 Rung 4: live MuJoCo physics in the viewer (ADR-019)
+- Official MuJoCo WebAssembly loads the exact sim model in the browser. Sliders command the servos; gauges for torque, spring, chain currents and contacts; pick-and-place, payload, spring and power-cut toggles.
+- Tested in headless Chrome: the demo grips and carries the box, and the power cut drops the arm. A 51 s mesh-unpacking stall was fixed by bundling the meshes.
+
+## 2026-12-13 Rung 5: software in the loop (ADR-020)
+- SimTransport: the unchanged Feetech driver and ArmBus run against the MuJoCo arm; `aether servo --sim` keeps state between commands.
+- Six SIL tests pass. Findings: zero first; hold the lower joints before moving the shoulder; elbow -85 at the zero pose hits the table.
