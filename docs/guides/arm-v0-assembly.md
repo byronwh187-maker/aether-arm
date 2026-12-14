@@ -69,7 +69,12 @@ Bought for the spring: one Century Spring 80622 extension spring (MW Components 
    - Tie it to the eyelet post with the spring just starting to stretch when the arm is upright. That rigging makes the spring act as if it had zero free length.
    - Check: lift the arm level and let go gently. It should sink slowly, not drop and not spring up.
 6. Close the upper arm with the brass cover (3 M2 × 8).
-7. Before fitting each pinion, set the servo's ID and move it to its center position (2048) with Feetech's FD debug tool over the driver board's USB, following the `bringup-servo` skill. Then fit the pinion with the arm upright, so the zero pose is upright. (An `aether servo` command replaces this step in Sprint 3.)
+7. Before fitting each pinion, give the servo its ID and center it from the Pi (follow the `bringup-servo` skill):
+   - `aether servo set-id 1 <id> --yes`, with only that servo connected.
+   - `aether servo center <id>`.
+   - Fit the pinion with the arm upright, so the zero pose is upright.
+
+   **(kids)** can practise every command first with `--mock`, which needs no hardware.
 
 ## Day 6: forearm, wrist and gripper (about 4 h of printing)
 
@@ -77,7 +82,7 @@ Bought for the spring: one Century Spring 80622 extension spring (MW Components 
 2. Bolt the forearm to the elbow coupler through the open shell (4 M3 × 10). **(kids)** Feed the wrist servo cables into the shell through the root hole and out at the cradle. Close the shell with the brass cover and 3 M2 × 8 self-tapping screws. The closed box is what makes the forearm stiff in twist, so always fit the cover before running the arm. Mount the wrist-pitch servo in the forearm cradle and the wrist bracket on its horn (4 M2 screws on the 14 mm horn circle).
 3. Mount the wrist-roll servo in the bracket, then the gripper base on its horn.
 4. **(kids)** Slide the rack into the T-slot. Press the 20T printed pinion onto the gripper servo horn. Check that the jaws open and close by hand before power.
-5. First powered test: one joint at a time, small moves at low speed from the FD tool, payload off, 12 V supply current-limited to 1 A where possible.
+5. First powered test: one joint at a time with `aether servo jog <joint> 5`, payload off, 12 V supply current-limited to 1 A where possible. The countdown before each move is the cue for everyone to step back.
 
 ## Limits for v0
 

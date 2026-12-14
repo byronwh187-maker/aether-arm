@@ -7,6 +7,8 @@
 | 2026-12-13 | Design refinement (ADR-011): print-native, load-following structure. Moment-tapered links, organic outlines, Warren-truss webs, semi-monocoque forearm with bolt-on cover, truss fingers. Printed mass 750 to 645 g; gripper base 138 to 69 g; arm beyond shoulder 598 to 523 g. Freed torque spent on reach (ADR-012): links 130/115 mm, reach 394 mm, shoulder 16.1 of 16.2 kg·cm limit. Check now gates torque margin, mass budget and degenerate geometry. |
 | 2026-12-13 | v0.1 (ADR-013): zero-length shoulder spring on a printed mast (75% balance), brass gear-guard drums and gear-motif medallions, upper arm closed into a shell with internal cable route, two-tone print plan. Links 150/130 mm, reach 428 mm, shoulder 16.0 of 16.2 kg·cm, mass beyond shoulder 552 of 560 g. Spring to order. |
 | 2026-12-13 | Spring search: no stock 1.15 N/mm spring is short enough with enough stretch (energy limit ~0.9 J). Re-rigged for the stock Century 80622 (0.89 N/mm): guide at 22.9 mm, 12 mm bore, 3 mm pin, 70% balance. Links 140/125 mm, reach 414 mm, shoulder 15.9 of 16.2 kg·cm. |
+| 2026-12-13 | Ordered 3 × Century Spring 80622 (1 for the shoulder, 2 spares / pick the best-balancing one). |
+| 2026-12-13 | Servo driver (ADR-014): pure-Python STS3215 protocol, mock bus, joint-level safety layer (limits, gear ratio, single-turn guard, 30% torque), `aether servo` CLI. Tested on the mock; hardware bring-up when the servos arrive. |
 
 ## Measurements to record on day 1
 

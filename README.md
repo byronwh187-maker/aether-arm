@@ -36,6 +36,10 @@ pytest -q
 2. `python tools/check.py` must pass before a pull request.
 3. The owner approves every merge. Safety reviewer signs off on limits, speeds and power.
 
+## Servo bring-up
+
+`pip install -e .[pi]`, then `aether servo --mock scan` to practise, or `aether servo --port /dev/ttyACM0 scan` on the Pi. See `.claude/skills/bringup-servo/SKILL.md` and ADR-014.
+
 ## Status
 
 Sprint 0 (Dec 2026). Parts ordered; first print plates ready: tolerance coupons, servo gauges, gear test rig.
