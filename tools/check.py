@@ -89,7 +89,8 @@ def check_torque(asm: dict):
     self_s = moment(beyond_shoulder, 0)
     m_s = self_s + P.arm.payload_g * (upper + tip)
     m_e = moment(beyond_elbow, upper) + P.arm.payload_g * tip
-    need_s = (m_s - 0.6 * self_s) / 10000      # g*mm -> kg*cm, spring cancels 60% of self weight
+    spring_gmm = check_spring(self_s)
+    need_s = (m_s - spring_gmm) / 10000      # g*mm -> kg*cm
     need_e = m_e / 10000
     have = P.servo.rated_torque_kgcm * 2.0 * 0.9
     limit = have * P.arm.torque_margin
@@ -104,6 +105,39 @@ def check_torque(asm: dict):
         fails.append(f"elbow torque {need_e:.1f} exceeds {limit:.1f}")
     if mass > P.arm.mass_budget_g:
         fails.append(f"mass beyond shoulder {mass:.0f} g exceeds budget {P.arm.mass_budget_g} g")
+
+
+def check_spring(self_gmm: float) -> float:
+    """Zero-length counterbalance (ADR-013). Returns the spring's balancing moment in g*mm at the worst case
+    (arm level). With a zero-length spring the balance holds at every angle, because both moments go as sin(angle)."""
+    import math
+
+    from cad import arm
+
+    sp = P.spring
+    s = sp.selected
+    a, b = sp.anchor_above_axis, sp.arm_eyelet
+    k_req = sp.balance_fraction * self_gmm * 9.81e-3 / (a * b)
+    x0 = s.initial_tension_n / s.rate_n_mm                 # cord set so extension = d - x0 (zero-length)
+    d_min, d_max = b - a, math.hypot(a, b)
+    x_max = d_max - x0
+    fraction = s.rate_n_mm * a * b / (self_gmm * 9.81e-3)
+    print(f"spring: need {k_req:.2f} N/mm for {sp.balance_fraction:.0%}; selected {s.rate_n_mm} N/mm gives {fraction:.0%} "
+          f"({s.status}); travel {d_min - x0:.0f}..{x_max:.0f} mm, peak force {s.rate_n_mm * d_max:.0f} N")
+    if x0 > d_min:
+        fails.append(f"spring initial tension too high for zero-length rigging: {x0:.1f} mm > {d_min:.1f} mm")
+    if x_max > s.max_extension:
+        fails.append(f"spring overstretched at +-90 deg: {x_max:.0f} mm > {s.max_extension} mm")
+    if fraction >= 0.95:
+        fails.append(f"spring cancels {fraction:.0%} of the arm weight: an unpowered arm could spring up")
+    if s.od > sp.bore_d - 1:
+        fails.append(f"spring OD {s.od} does not fit the {sp.bore_d} mm mast bore")
+    room = arm.mast_height() - 6 - min(sp.pin_heights)
+    if s.free_length + x_max > room:
+        fails.append(f"spring does not fit the mast: {s.free_length + x_max:.0f} mm > {room:.0f} mm")
+    if abs(s.rate_n_mm - k_req) / k_req > 0.2:
+        fails.append(f"selected spring rate {s.rate_n_mm} is more than 20% off the needed {k_req:.2f} N/mm")
+    return s.rate_n_mm * a * b / 9.81e-3
 
 
 def main() -> int:
