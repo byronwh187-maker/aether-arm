@@ -112,6 +112,8 @@ base:
   platter_d: 130.0
   platter_thickness: 6.0
   shoulder_height: 70.0      # shoulder axis above platter top
+  foot_hole: 6.2             # separate press-in feet (ADR-018): base and pod print flat
+  tie_anchors: [[8.0, -48.0, 0.0], [8.0, 48.0, 0.0]]   # x, y, angle on the base floor
 
 links:                 # ADR-011: skins, rims and webs for load-following structure
   skin: 6.0              # plate under a joint module; must equal module.plate_thickness (sled and tower sit on it)
@@ -173,7 +175,7 @@ medallion:             # brass end cap with our own gear motif (ADR-013)
   thickness: 3.0
   screw_circle_r: 21.5
 
-pod:                   # rear electronics pod behind the base (ADR-017). Base frame: arm reaches +X, pod at -X.
+pod:                   # rear electronics bay, printed in one piece with the base (ADR-017, ADR-018). Arm reaches +X, pod at -X.
   depth: 86.0            # outer, behind the base's rear wall; footprint grows 150 -> 236 mm
   wall: 2.4
   floor: 3.0
@@ -188,15 +190,20 @@ pod:                   # rear electronics pod behind the base (ADR-017). Base fr
     stack_height: 32.0           # measure: PCB top to top of the Fusion HAT+ speaker
     hat: [56.5, 65.0]            # HAT+ footprint, over the GPIO end
   battery: [41.0, 78.0, 22.0]    # measure: Fusion HAT+ 2 x 18650 holder (x, y, z), under the Pi
-  buck: {size: [62.0, 26.0, 15.0], centre: [-118.0, -45.0]}   # 12 V -> 5 V 5 A USB-C module, on the floor
+  buck: {size: [62.0, 26.0, 15.0], centre: [-118.0, -44.0]}   # 12 V -> 5 V 5 A USB-C module, on the floor
   inlet: {model: GX16-2, hole: 16.2, rating_amps: 7.0, centre_yz: [-50.0, 38.0], body: [20.0, 20.0]}   # rear wall
   estop: {hole: 22.5, centre: [-116.0, -55.0], head_d: 40.0, body: [30.0, 40.0]}    # on the lid; body below
   usb_window: [48.0, 20.0, 27.0]   # +Y side wall: width along X, height, bottom z
   hdmi_window: [44.0, 14.0, 27.0]  # rear wall: width along Y, height, bottom z (micro HDMI, centre y = pi y)
-  pass_through: [32.0, 26.0, 8.0]  # shared wall slot: width (Y), height, bottom z
-  attach: {y: 24.0, z: [14.0, 46.0]}   # 4 x M3 from inside the base into inserts in the pod's front wall
+  bulkhead_opening: [52.0, 40.0, 8.0]   # one-piece housing (ADR-018): cable opening in the base/pod bulkhead: width (Y), height, bottom z
   lid_bosses_x: [-95.0, -150.0]        # M3 inserts in side-wall bosses (y = +-inner wall)
   ina219: {board: [22.0, 26.0], centre_y: 44.0, z0: 18.0, slot_x: 5.0}   # in the base, card guides on the rear wall
+  tie_anchors: [[-86.0, -24.0, 90.0], [-86.0, 30.0, 90.0]]   # x, y, angle on the pod floor
+
+finish:                # DFMA edge finishing of print files (ADR-018), applied by `aether build`
+  convex_r: 0.8          # fillet on every convex edge (falls back to 0.4 / 0.2 on thin ribs)
+  bed_chamfer: 0.4       # 45 deg chamfer on first-layer edges: no elephant's foot on mating faces
+  chamfer_only: [gripper_pinion, gripper_rack]   # gear teeth keep their involutes
 
 electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single plug ADR-017)
   supply: {volts: 12.0, amps: 10.0}
@@ -211,7 +218,8 @@ electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single p
   dynamic_factor: 1.2                        # accel torque is ~1% at bring-up accel (I~0.022 kg*m^2 x 0.76 rad/s^2 = 0.17 kg*cm vs 16), ~5% at 5x; +15% friction/backlash
   stock_cables_mm: [150, 300, 900]           # each servo comes with 150 mm; Waveshare 5264 cables 300 / 900 mm
   service_loop_mm: {base_pan: 60, shoulder: 50, elbow: 50, wrist_pitch: 40, wrist_roll: 60}
-  board_position: [-50.0, 0.0, 14.0]         # on a printed bracket on the base floor, between the floor windows
+  board_position: [-46.0, 0.0, 9.0]          # snap-in cradle on the base floor (ADR-018); PCB underside z
+  board_size: [33.0, 42.0]                   # Waveshare wiki: 42 x 33 mm, M2.5 holes (spacing unpublished: cradle, no screws)
   chains:
     A: [base_pan, shoulder]
     B: [elbow, wrist_pitch, wrist_roll, gripper]

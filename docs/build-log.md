@@ -39,3 +39,9 @@
 - Single 12 V plug through a GX16 inlet; 5 A servo fuse + 2 A Pi fuse; buck into the Fusion HAT+. The CanaKit wall wart is retired.
 - INA219 per chain: 44% / 75% of range at peak. Same stock cables as before: only the red wire of W1 and W3 is looped through a sensor.
 - `check.py`, harness, the sim gates (T3 78% free) and 14 tests pass. Viewer republished with the pod.
+
+## 2026-12-13 DFMA pass (ADR-018)
+- Base and electronics bay merged into one printed housing; 6 separate press-in feet so it prints flat.
+- Screwless servo-board cradle, zip-tie anchors, bay lid locating lip, forearm cable channel (bug: the ribs blocked the wrist cables).
+- Edge finishing in the build: convex fillets, first-layer chamfers; crash-safe per-part worker with fallback.
+- Schedule: home Dec 20 evening, fly out Dec 27 morning. Build days Dec 21-26. AI runs locally first, cloud when needed.

@@ -35,8 +35,8 @@ PLATES = {
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
     "p2s_day4_base_deck": ["base_deck"],
-    "x2d_day4_pod": ["pod_shell"],
     "p2s_day4_pod_lid": ["pod_lid"],
+    "p2s_day4_feet": [f"foot_{i + 1}" for i in range(6)],
     "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "sled_base"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
     "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],
@@ -52,6 +52,18 @@ PRINT_ROT = {
     "guard_shoulder": Rot(180, 0, 0),  # lid down, posts up
     "guard_elbow": Rot(180, 0, 0),
 }
+
+
+def _meshes_ok(part) -> bool:
+    import tempfile
+    try:
+        m = Mesher()
+        m.add_shape(part, linear_deflection=0.02, angular_deflection=0.1)
+        with tempfile.NamedTemporaryFile(suffix=".3mf") as tf:
+            m.write(tf.name)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def bbox_size(part):
@@ -81,6 +93,36 @@ def pack(names, parts, bed):
 def main() -> int:
     parts = {**coupons.all_parts(), **rig.all_parts(), **arm.all_parts()}
     parts = {n: (PRINT_ROT[n] * p if n in PRINT_ROT else p) for n, p in parts.items()}
+    # DFMA edge finishing (ADR-018): convex fillets + first-layer chamfer, in print orientation, cached
+    import time
+
+    from cad import finish
+    finished, report = {}, []
+    log = OUT / "build_progress.log"     # live diagnostic: `tail -f out/build_progress.log`
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text("")
+    for i, (n, p) in enumerate(parts.items(), 1):
+        bb = p.bounding_box()
+        t0 = time.time()
+        q, st = finish.finish(n, Pos(0, 0, -bb.min.Z) * p)
+        line = (f"[{i}/{len(parts)}] {n}: {st['filleted']}/{st['convex']} convex filleted, "
+                f"{st['chamfered']}/{st['bed']} first-layer chamfered, {st['mode']}, {time.time() - t0:.1f} s")
+        print(line, flush=True)
+        with open(log, "a") as fh:
+            fh.write(line + "\n")
+        if not _meshes_ok(q):   # the real 3MF mesher is the judge: fall back until the part meshes cleanly
+            fb, _ = finish._do_finish(n, Pos(0, 0, -bb.min.Z) * p, bed_only=True)
+            q, st = (fb, {**st, "filleted": 0, "mode": "chamfer only (mesh)"}) if _meshes_ok(fb) else \
+                (Pos(0, 0, -bb.min.Z) * p, {**st, "filleted": 0, "chamfered": 0, "mode": "unfinished (mesh)"})
+            with open(log, "a") as fh:
+                fh.write(f"    {n}: fell back to {st['mode']}\n")
+        finished[n] = q
+        report.append((n, st))
+    parts = finished
+    with open(OUT / "finish_report.md", "w") as fh:
+        fh.write("| Part | Convex edges filleted | First-layer edges chamfered | Mode |\n| --- | --- | --- | --- |\n")
+        for n, st in report:
+            fh.write(f"| {n} | {st['filleted']} of {st['convex']} | {st['chamfered']} of {st['bed']} | {st['mode']} |\n")
     for sub in ("stl", "step", "plates", "renders"):
         (OUT / sub).mkdir(parents=True, exist_ok=True)
 

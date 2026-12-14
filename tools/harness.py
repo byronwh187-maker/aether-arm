@@ -186,7 +186,7 @@ def wireviz_yaml(cables: list[dict]) -> str:
         "PWRIN": {"wirecount": 2, "gauge": "18 AWG", "length": 0.1, "colors": ["RD", "BK"], "notes": "inlet to fuse split"},
         "PWR1": {"wirecount": 1, "gauge": "18 AWG", "length": 0.1, "colors": ["RD"], "notes": "+12 V only: switched"},
         "PWR2": {"wirecount": 1, "gauge": "18 AWG", "length": 0.15, "colors": ["RD"]},
-        "PWR3": {"wirecount": 2, "gauge": "18 AWG", "length": 0.3, "colors": ["RD", "BK"], "notes": "through the shared-wall slot"},
+        "PWR3": {"wirecount": 2, "gauge": "18 AWG", "length": 0.3, "colors": ["RD", "BK"], "notes": "through the bulkhead opening"},
         "PWRPI": {"wirecount": 1, "gauge": "20 AWG", "length": 0.1, "colors": ["RD"]},
         "PWRPI2": {"wirecount": 2, "gauge": "20 AWG", "length": 0.1, "colors": ["RD", "BK"]},
         "USBC": {"wirecount": 1, "length": 0.15, "colors": ["BK"], "type": "short USB-C cable (on the buck)"},

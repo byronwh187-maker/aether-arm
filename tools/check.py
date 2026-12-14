@@ -27,6 +27,8 @@ VITAMIN_G = {"servo": 55.0, "pinion40": 18.0, "wheel80": 21.0, "bearing": 20.0}
 
 
 def _expected(a: str, b: str) -> bool:
+    if ("_foot_" in a and b == "base_housing") or ("_foot_" in b and a == "base_housing"):
+        return True   # crush-rib press fit of the separate feet (ADR-018)
     for x, y in EXPECTED_SUFFIX:
         if (a.endswith(x) and b.endswith(y)) or (a.endswith(y) and b.endswith(x)):
             return "_" not in a or "_" not in b or a.split("_")[0] == b.split("_")[0]
