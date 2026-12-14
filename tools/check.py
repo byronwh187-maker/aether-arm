@@ -105,6 +105,7 @@ def check_torque(asm: dict):
         fails.append(f"elbow torque {need_e:.1f} exceeds {limit:.1f}")
     if mass > P.arm.mass_budget_g:
         fails.append(f"mass beyond shoulder {mass:.0f} g exceeds budget {P.arm.mass_budget_g} g")
+    return {"shoulder": need_s, "elbow": need_e}
 
 
 def check_spring(self_gmm: float) -> float:

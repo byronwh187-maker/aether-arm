@@ -172,3 +172,17 @@ medallion:             # brass end cap with our own gear motif (ADR-013)
   teeth: 22
   thickness: 3.0
   screw_circle_r: 21.5
+
+electrical:            # v0 off-the-shelf servo power and bus (ADR-015)
+  supply: {volts: 12.0, amps: 10.0}
+  board: {max_amps: 5.0, ports: 2}           # Waveshare Bus Servo Adapter (A): 5 A max, two identical ports
+  fuse_amps: 5.0                             # ATC blade, slow; protects the board and the harness
+  connector_amps: 3.0                        # per 5264 contact (typical rating): keep each chain under it
+  servo: {stall_amps: 2.7, no_load_amps: 0.15, kt_kgcm_per_amp: 11.1}   # 30 kg*cm / 2.7 A
+  dynamic_factor: 1.2                        # accel torque is ~1% at bring-up accel (I~0.022 kg*m^2 x 0.76 rad/s^2 = 0.17 kg*cm vs 16), ~5% at 5x; +15% friction/backlash
+  stock_cables_mm: [150, 300, 900]           # each servo comes with 150 mm; Waveshare 5264 cables 300 / 900 mm
+  service_loop_mm: {base_pan: 60, shoulder: 50, elbow: 50, wrist_pitch: 40, wrist_roll: 60}
+  board_position: [-50.0, 0.0, 14.0]         # on a printed bracket on the base floor, between the floor windows
+  chains:
+    A: [base_pan, shoulder]
+    B: [elbow, wrist_pitch, wrist_roll, gripper]

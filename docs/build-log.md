@@ -11,6 +11,7 @@
 | 2026-12-13 | Servo driver (ADR-014): pure-Python STS3215 protocol, mock bus, joint-level safety layer (limits, gear ratio, single-turn guard, 30% torque), `aether servo` CLI. Tested on the mock; hardware bring-up when the servos arrive. |
 | 2026-12-13 | Calipers, hand and power tools on hand in CA; all filament on hand. Structure must be PETG-CF (or plain PETG), not PLA: constant spring and clamp loads creep PLA. Hardened nozzle on the X2D for CF; dry CF first. Weigh printed parts to re-run the torque check. |
 | 2026-12-13 | Integration ladder rung 2: `aether viewer` exports an interactive three.js model from the CAD (orbit, articulate, range sweep, pick-and-place demo, table/base warning). Kinematics checked: shoulder forward limit -53 deg with a straight arm, -87 deg with the elbow folded; forearm folds past the upper arm freely. Development and integration plan written (docs/integration-plan.md). |
+| 2026-12-13 | Electrical (ADR-015): two bus chains (A base+shoulder, B elbow..gripper), 5 A fuse and latching e-stop on +12 V, harness as code (`aether harness`). Peaks: chain A 1.41 A, chain B 2.41 A, total 3.82 A vs 5 A board. Cables from CAD routes: 300/300/900/900/150/300 mm. |
 
 ## Measurements to record on day 1
 

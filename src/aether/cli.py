@@ -1,6 +1,6 @@
 """`aether` command line.
 
-  aether build | check | render | viewer   CAD pipeline (tools/*.py); viewer = interactive 3D page
+  aether build | check | render | viewer | harness   CAD and electrical pipeline (tools/*.py)
   aether servo [--port P | --mock] ...      servo bring-up (see `aether servo -h`)
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import time
 from .config import ROOT
 
 COMMANDS = {"build": "tools/build.py", "check": "tools/check.py", "render": "tools/render.py",
-            "viewer": "tools/export_viewer.py"}
+            "viewer": "tools/export_viewer.py", "harness": "tools/harness.py"}
 
 
 def _bus(args):
