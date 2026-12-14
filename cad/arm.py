@@ -34,6 +34,7 @@ from build123d import (
 )
 
 from . import organic as og
+from . import pod
 from .params import P
 from .rig import clamp_ring, hub, servo_sled
 from .vitamins import bearing, pinion40, sts3215, wheel80
@@ -216,7 +217,7 @@ def base_housing() -> Part:
             part += Pos(sx * POST, sy * POST, -BASE.feet_height) * Cylinder(6, BASE.feet_height, align=BOT)
             part += Pos(sx * POST, sy * POST, M.plate_thickness) * Cylinder(5, h, align=BOT)
             part -= Pos(sx * POST, sy * POST, Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
-    return part
+    return pod.base_mating(part)
 
 
 def base_deck() -> Part:
@@ -646,6 +647,17 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["base_coupler"] = base_loc * Pos(0, 0, Z_GEAR_TOP) * coupler(BASE_TUBE)
     parts["base_deck"] = base_loc * Pos(0, 0, Z_DECK) * base_deck()
     parts["platter"] = base_loc * Pos(0, 0, Z_PLATTER) * platter()
+    # rear electronics pod (ADR-017)
+    z_lid_top = Z_DECK + P.pod.lid.thickness
+    parts["pod_shell"] = base_loc * pod.pod_shell(Z_DECK)
+    parts["pod_lid"] = base_loc * Pos(0, 0, Z_DECK) * pod.pod_lid()
+    parts["pod_pi_stack"] = base_loc * pod.pi_stack()
+    parts["pod_battery"] = base_loc * pod.battery()
+    parts["pod_buck"] = base_loc * pod.buck()
+    parts["pod_inlet"] = base_loc * pod.inlet()
+    parts["pod_estop"] = base_loc * pod.estop(z_lid_top)
+    parts["base_ina219_a"] = base_loc * pod.ina219(-1)
+    parts["base_ina219_b"] = base_loc * pod.ina219(1)
 
     # shoulder
     up = _upright_location()
@@ -694,7 +706,8 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 
 # ---------------- kinematics for the viewer and the simulator ----------------
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
-    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck"],
+    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_shell", "pod_lid", "pod_pi_stack",
+             "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b"],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
             "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast"],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
@@ -751,6 +764,8 @@ def all_parts() -> dict[str, Part]:
     return {
         "base_housing": base_housing(),
         "base_deck": base_deck(),
+        "pod_shell": pod.pod_shell(Z_DECK),
+        "pod_lid": pod.pod_lid(),
         "base_coupler_tube": coupler(BASE_TUBE),
         "platter": platter(),
         "shoulder_upright": shoulder_upright(),

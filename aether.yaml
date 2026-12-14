@@ -173,10 +173,39 @@ medallion:             # brass end cap with our own gear motif (ADR-013)
   thickness: 3.0
   screw_circle_r: 21.5
 
-electrical:            # v0 off-the-shelf servo power and bus (ADR-015)
+pod:                   # rear electronics pod behind the base (ADR-017). Base frame: arm reaches +X, pod at -X.
+  depth: 86.0            # outer, behind the base's rear wall; footprint grows 150 -> 236 mm
+  wall: 2.4
+  floor: 3.0
+  corner_r: 20.0
+  lid: {thickness: 3.0, dome_rise: 17.0, dome_axes: [40.0, 52.0], vent_slots: 12}
+  pi:                    # Raspberry Pi 5 + active cooler + Fusion HAT+ (measure the stack)
+    board: [56.0, 85.0]          # x, y in the pod: long side along Y, USB/Ethernet end facing +Y
+    centre: [-120.0, 21.0]
+    holes: [49.0, 58.0]          # M2.5 hole pattern; holes 3.5 mm from the GPIO end
+    standoff_d: 6.0
+    pcb_z: 28.0                  # PCB underside above the pod floor's underside (battery underneath)
+    stack_height: 32.0           # measure: PCB top to top of the Fusion HAT+ speaker
+    hat: [56.5, 65.0]            # HAT+ footprint, over the GPIO end
+  battery: [41.0, 78.0, 22.0]    # measure: Fusion HAT+ 2 x 18650 holder (x, y, z), under the Pi
+  buck: {size: [62.0, 26.0, 15.0], centre: [-118.0, -45.0]}   # 12 V -> 5 V 5 A USB-C module, on the floor
+  inlet: {model: GX16-2, hole: 16.2, rating_amps: 7.0, centre_yz: [-50.0, 38.0], body: [20.0, 20.0]}   # rear wall
+  estop: {hole: 22.5, centre: [-116.0, -55.0], head_d: 40.0, body: [30.0, 40.0]}    # on the lid; body below
+  usb_window: [48.0, 20.0, 27.0]   # +Y side wall: width along X, height, bottom z
+  hdmi_window: [44.0, 14.0, 27.0]  # rear wall: width along Y, height, bottom z (micro HDMI, centre y = pi y)
+  pass_through: [32.0, 26.0, 8.0]  # shared wall slot: width (Y), height, bottom z
+  attach: {y: 24.0, z: [14.0, 46.0]}   # 4 x M3 from inside the base into inserts in the pod's front wall
+  lid_bosses_x: [-95.0, -150.0]        # M3 inserts in side-wall bosses (y = +-inner wall)
+  ina219: {board: [22.0, 26.0], centre_y: 44.0, z0: 18.0, slot_x: 5.0}   # in the base, card guides on the rear wall
+
+electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single plug ADR-017)
   supply: {volts: 12.0, amps: 10.0}
   board: {max_amps: 5.0, ports: 2}           # Waveshare Bus Servo Adapter (A): 5 A max, two identical ports
-  fuse_amps: 5.0                             # ATC blade, slow; protects the board and the harness
+  fuse_amps: 5.0                             # ATC blade, slow; protects the board and the harness (servo branch)
+  pi_fuse_amps: 2.0                          # Pi branch: 12 V -> buck -> Fusion HAT+ USB-C
+  pi_branch_watts: 15.0                      # Fusion HAT+ input is 5 V / 3 A (it powers the Pi through the header)
+  buck_efficiency: 0.88
+  current_sensor: {model: INA219, max_amps: 3.2, shunt_ohm: 0.1, addresses: [0x40, 0x41]}   # one per chain
   connector_amps: 3.0                        # per 5264 contact (typical rating): keep each chain under it
   servo: {stall_amps: 2.7, no_load_amps: 0.15, kt_kgcm_per_amp: 11.1}   # 30 kg*cm / 2.7 A
   dynamic_factor: 1.2                        # accel torque is ~1% at bring-up accel (I~0.022 kg*m^2 x 0.76 rad/s^2 = 0.17 kg*cm vs 16), ~5% at 5x; +15% friction/backlash
