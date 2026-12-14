@@ -692,6 +692,61 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     return parts
 
 
+# ---------------- kinematics for the viewer and the simulator ----------------
+LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
+    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck"],
+    "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
+            "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast"],
+    "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
+              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion"],
+    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "forearm", "forearm_cover", "wrist_pitch_servo"],
+    "wrist": ["wrist_bracket", "wrist_roll_servo"],
+    "hand": ["gripper_base", "gripper_servo", "gripper_pinion"],
+    "rack": ["gripper_rack"],
+}
+PINIONS = {"base_pinion40": ("base", "base_pan"), "shoulder_pinion40": ("pan", "shoulder"),
+           "elbow_pinion40": ("upper", "elbow")}       # pinion part: (link it rides on, joint it drives)
+
+
+def kinematics() -> dict:
+    """World-frame pivots and axes at the zero pose (gripper open 50 mm), matching assembly()."""
+    def pt(loc):
+        v = loc.position
+        return (v.X, v.Y, v.Z)
+
+    def axis(loc):
+        a, b = loc.position, (loc * Location((0, 0, 1))).position
+        return (b.X - a.X, b.Y - a.Y, b.Z - a.Z)
+
+    base_loc = Location((0, 0, BASE.feet_height))
+    up = _upright_location()
+    ua = _upper_arm_location(up * Location((0, 0, Z_COUPLER_TOP)))
+    fa = _forearm_location(ua * Location((0, 0, Z_COUPLER_TOP)))
+    t = LK.thickness
+    pitch_horn = fa * Location((A.forearm, 0, t + SH + 4.5))
+    roll_horn = pitch_horn * Location((WR.bracket_reach + 4.5, 0, 5 + SW / 2 + T.slip_fit / 2))
+    gr = Location(Plane(origin=roll_horn.position, x_dir=(1, 0, 0), z_dir=(0, 0, 1)))
+    z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
+    tip = gr * Location((GR.jaw_length + RACK_X[1], -55.0 + GR.jaw_width + 25.0, 0))
+    gy = (gr * Location((0, 1, 0))).position - gr.position
+    return {
+        "joints": {
+            "base_pan": ("pan", pt(base_loc), axis(base_loc)),
+            "shoulder": ("upper", pt(up), axis(up)),
+            "elbow": ("fore", pt(ua), axis(ua)),
+            "wrist_pitch": ("wrist", pt(pitch_horn), axis(fa)),
+            "wrist_roll": ("hand", pt(roll_horn), (1.0, 0.0, 0.0)),
+        },
+        "gripper": ("rack", (gy.X, gy.Y, gy.Z), 50.0),     # prismatic: direction, zero-pose opening
+        "pinions": {name: (link, joint, pt(loc * Location((CD, 0, 0))), axis(loc))
+                    for (name, (link, joint)), loc in zip(PINIONS.items(), (base_loc, up, ua), strict=True)},
+        "cord": {"guide": (0.0, P.spring.mast_y, pt(up)[2] + P.spring.anchor_above_axis),
+                 "eyelet": pt(ua * Location((A.upper_arm - P.spring.arm_eyelet, 0, _eyelet_z())))},
+        "tip": pt(tip),
+        "platter_top": z_plat,
+    }
+
+
 def all_parts() -> dict[str, Part]:
     return {
         "base_housing": base_housing(),

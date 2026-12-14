@@ -36,6 +36,10 @@ pytest -q
 2. `python tools/check.py` must pass before a pull request.
 3. The owner approves every merge. Safety reviewer signs off on limits, speeds and power.
 
+## Interactive model
+
+`aether viewer` writes `out/viewer/index.html`: orbit, zoom and articulate the arm, generated from the CAD. The integration ladder is in `docs/integration-plan.md`.
+
 ## Servo bring-up
 
 `pip install -e .[pi]`, then `aether servo --mock scan` to practise, or `aether servo --port /dev/ttyACM0 scan` on the Pi. See `.claude/skills/bringup-servo/SKILL.md` and ADR-014.

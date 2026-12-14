@@ -23,3 +23,14 @@ def test_arm_assembles_and_fits_beds():
         size = sorted([bb.max.X - bb.min.X, bb.max.Y - bb.min.Y, bb.max.Z - bb.min.Z])
         assert size[1] < bed, name
     assert len(arm.assembly()) > 30
+
+
+def test_every_assembly_part_rides_on_a_link():
+    """The viewer and the simulator move parts by link: a new part must be assigned to one."""
+    sys.path.insert(0, str(ROOT))
+    from cad import arm
+
+    assigned = {p for parts in arm.LINKS.values() for p in parts} | set(arm.PINIONS)
+    assert set(arm.assembly()) <= assigned
+    k = arm.kinematics()
+    assert list(k["joints"]) == ["base_pan", "shoulder", "elbow", "wrist_pitch", "wrist_roll"]
