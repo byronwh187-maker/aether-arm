@@ -91,6 +91,13 @@ def export() -> Path:
     out = ROOT / "out" / "viewer" / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html)
+    # rung 4: the MuJoCo WebAssembly engine is published beside the page (the artifact sandbox blocks fetching it
+    # from a CDN). Pinned @mujoco/mujoco 3.9.0, vendored from npm into tools/vendor/mujoco.
+    import shutil
+    mj = out.parent / "mj"
+    mj.mkdir(exist_ok=True)
+    for f in ("mujoco.js", "mujoco.wasm"):
+        shutil.copy(ROOT / "tools" / "vendor" / "mujoco" / f, mj / f)
     tri_count = sum(len(base64.b64decode(m["idx"])) // 12 for m in meshes)
     print(f"viewer: {out} ({out.stat().st_size / 1e6:.1f} MB, {len(meshes)} meshes, {tri_count:,} triangles)")
     return out
@@ -266,7 +273,7 @@ window.AE={D,state,apply,stop,all,sliders,scene,THREE,HUD,HOME};
 <script type="module">
 // ---- Rung 4: MuJoCo in the browser (official @mujoco/mujoco WebAssembly build) ----
 const {D,state,apply,stop,all,sliders,scene,THREE,HUD,HOME}=window.AE;const S=D.sim;
-const MJ_URL='https://cdn.jsdelivr.net/npm/@mujoco/mujoco@3.9.0/';
+const MJ_URL=new URL('./mj/',location.href).href;   // engine files ship with the artifact: the sandbox blocks fetching them from a CDN
 const KGCM=100/9.80665;let mj=null,model=null,data=null,variant='base',ids={},q={},orig={},spring=true,cut=false,demo=null,lastUi=0;
 const boxMesh=new THREE.Mesh(new THREE.BoxGeometry(60,40,40),new THREE.MeshStandardMaterial({color:0x4d8cc9,roughness:.6}));boxMesh.visible=false;scene.add(boxMesh);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(10,20,14),new THREE.MeshStandardMaterial({color:0xc9a23a,metalness:.7,roughness:.35}));ball.visible=false;scene.add(ball);

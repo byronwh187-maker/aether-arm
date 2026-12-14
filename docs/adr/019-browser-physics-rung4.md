@@ -6,7 +6,7 @@ Status: accepted, 2026-12-13
 Rung 4 of the integration plan is to drive the physics simulation from UI controls. The owner wants to check the design interactively, beyond reading reports.
 
 ## Decision
-- **Engine:** run MuJoCo inside the existing three.js viewer, using Google DeepMind's official WebAssembly build (`@mujoco/mujoco` 3.9.0 from jsdelivr, the same engine family as the Python tests).
+- **Engine:** run MuJoCo inside the existing three.js viewer, using Google DeepMind's official WebAssembly build (`@mujoco/mujoco` 3.9.0, the same engine family as the Python tests). It is vendored in `tools/vendor/mujoco` and published as the artifact's own files (`mj/mujoco.js`, `mj/mujoco.wasm`): the artifact sandbox blocks fetching the .wasm from a CDN (first publish failed with "both async and sync fetching of the wasm failed"). Verified under the real sandbox.
 - **One model, no fork:** the page embeds the exact model XML variants (base, 300 g tip payload, T4 box) and the pick-and-place waypoint script from `tools/sim_report.py` (`xml_variant`, `pick_scenario`, `VMAX`). The viewer and the gated tests can't drift apart.
 - **Mesh bundle:** the 198 simulation meshes ship as one gzip bundle in the page. Unpacking them one by one took 51 s in a browser; as one bundle it is under a second. The page is 4.0 MB, plus the 9 MB engine fetched once.
 - **Physics mode:**
