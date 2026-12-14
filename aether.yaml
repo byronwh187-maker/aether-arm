@@ -237,6 +237,7 @@ physics:               # simulation assumptions (rung 3). Every number here is a
   armature_kgm2: 2.0e-4              # reflected rotor inertia per joint, before the gear ratio squared
   joint_damping: 0.05                # N*m*s/rad
   joint_friction_nm: 0.02            # bearing + gear friction
+  backdrive_kgcm: 2.0                # ASSUMPTION: torque to back-drive an unpowered STS3215 at its shaft (gearbox about 345:1); measure on the bench. SIL only
   spring_rate_tolerance: 0.10        # stock springs vary +-10%
   grip_friction: 0.8                 # PETG jaw on cardboard / plastic
   grip_force_n: 15.0

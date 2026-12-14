@@ -50,3 +50,7 @@
 ## 2026-12-13 Rung 4: live MuJoCo physics in the viewer (ADR-019)
 - Official MuJoCo WebAssembly loads the exact sim model in the browser. Sliders command the servos; gauges for torque, spring, chain currents and contacts; pick-and-place, payload, spring and power-cut toggles.
 - Tested in headless Chrome: the demo grips and carries the box, and the power cut drops the arm. A 51 s mesh-unpacking stall was fixed by bundling the meshes.
+
+## 2026-12-13 Rung 5: software in the loop (ADR-020)
+- SimTransport: the unchanged Feetech driver and ArmBus run against the MuJoCo arm; `aether servo --sim` keeps state between commands.
+- Six SIL tests pass. Findings: zero first; hold the lower joints before moving the shoulder; elbow -85 at the zero pose hits the table.
