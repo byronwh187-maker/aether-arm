@@ -1,0 +1,13 @@
+name: arena_mat
+description: Task Arena camera check. All four corner markers (ArUco 0 to 3) must be in view
+rules:
+  - name: mat_in_view
+    when: {see: aruco, min_count: 4, for_s: 1.0}
+    say: "Arena mat located."
+  - name: marker_hidden
+    when: {see: aruco, max_count: 3, for_s: 2.0}
+    after: mat_in_view
+expect:
+  within_s: 30
+  sequence: [mat_in_view]
+  never: [marker_hidden]

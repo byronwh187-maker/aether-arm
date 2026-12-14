@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install -e ".[cad,dev]"
+      - run: pip install -e ".[cad,dev]" opencv-contrib-python-headless   # headless OpenCV for the eye tests
       - run: ruff check .
       - run: python tools/check.py
       - run: pytest -q

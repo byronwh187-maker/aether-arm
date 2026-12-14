@@ -1,0 +1,17 @@
+name: desk_watch
+description: Watch the right half of the desk for a cup being put down and picked up again
+rules:
+  - name: cup_placed
+    when: {see: "object:cup", zone: [0.5, 0.3, 1.0, 1.0], for_s: 1.0}
+    say: "A cup has landed on my table."
+  - name: cup_removed
+    when: {gone: "object:cup", for_s: 2.0}
+    after: cup_placed
+    say: "The cup is gone."
+  - name: phone_on_desk
+    when: {see: "object:cell phone", for_s: 1.0}
+    say: "That phone is exactly my payload."
+    cooldown_s: 30
+expect:
+  within_s: 120
+  sequence: [cup_placed, cup_removed]

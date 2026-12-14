@@ -1,0 +1,19 @@
+name: greeter
+description: Turn to look at a visitor, say hello, and say goodbye when they leave
+track: face
+rules:
+  - name: visitor_arrived
+    when: {see: face, for_s: 1.0}
+    say: "Hello! I am Aether. Come and see what I can do."
+    cooldown_s: 10
+  - name: visitor_smiled_for_photo
+    when: {see: face, locked: true, for_s: 4.0}
+    say: "Hold still, you are in my telescope."
+    after: visitor_arrived
+  - name: visitor_left
+    when: {gone: face, for_s: 3.0}
+    say: "Goodbye, come back soon."
+    after: visitor_arrived
+expect:
+  within_s: 120
+  sequence: [visitor_arrived, visitor_left]

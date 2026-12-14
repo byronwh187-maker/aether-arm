@@ -87,3 +87,35 @@ test_rig:              # gear-mesh test rig for break day 2
   sled_floor: 2.0
   sled_wall_height: 15
   slot_length: 12
+
+head:                  # telescope eye on the Fusion HAT+ pan-tilt (ADR-018). Runs alongside the arm sprints.
+  camera:              # kit Camera Module: OV5647, 5 MP, fixed focus, CSI port on the Pi 5
+    sensor: OV5647
+    size: [640, 480]   # capture size for vision; 640x480 runs at 60+ fps on this sensor
+    fps: 30
+    hfov_deg: 53.5     # published OV5647 field of view; verify with `aether-eye calibrate`
+    vfov_deg: 41.4
+    hflip: false       # set true if the image is mirrored once mounted in the tube
+    vflip: false
+  pan:                 # Fusion HAT+ PWM channel; SunFounder's pan-tilt lesson uses P2 pan, P3 tilt
+    channel: 2
+    min: -90
+    max: 90
+    offset: 0.0        # trim so 0 deg points straight ahead
+    invert: false      # flip if the head turns away from the target
+  tilt:
+    channel: 3
+    min: -35           # tighter than the lesson's +-45 so the brass tube clears the pod lid
+    max: 40
+    offset: 0.0
+    invert: false
+  tracking:
+    rate_hz: 30
+    kp: 0.35           # fraction of the angular error corrected per frame
+    motion_kp: 0.8     # when following motion: one bold glance, then wait for the picture to settle
+    ki: 0.02
+    deadband_deg: 1.5  # ignore errors smaller than this (stops hunting)
+    max_speed_dps: 120 # slew limit for the SF006PRO servos
+    lost_hold_s: 1.5   # keep looking where the target was, then start searching
+    search_speed_dps: 25
+    settle_s: 0.35     # motion detection waits this long after the head moves
