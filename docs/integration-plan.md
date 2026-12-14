@@ -10,7 +10,7 @@ test on the way up. The integration ladder swaps one simulated piece for a real 
 | 1. Design model | Geometry, masses, gear and spring maths | Motion | build123d, `aether check`, CI | All checks pass | Design |
 | 2. Interactive model | Kinematics, planned ranges | Physics | `aether viewer` (three.js page from CAD) | Joints articulate; demo path clear | Design review |
 | 3. Physics simulation | Dynamics, servo limits, spring | Hardware | MuJoCo model from CAD | No self-collision; torque within limits | Design verification |
-| 4. Drive the simulation | Operator | Hardware | Viewer controls drive the sim; record and replay | Click-to-reach, exact replay | Design verification |
+| 4. Drive the simulation | Operator | Hardware | Viewer controls drive the sim; record and replay | Click-to-reach, exact replay | Design verification (done Dec 13: Physics mode in the viewer, ADR-019; record and replay still to do) |
 | 5. Software in the loop | Full Pi software stack | Servos and physics behind the STS3215 protocol | pytest, Task Arena in CI | Arena passes in sim | Design verification |
 | 6. HIL, one joint | One servo + gear rig | Rest of the arm | `aether servo` | Multi-turn, backlash, current signed off | EVT |
 | 7. HIL, full arm | Arm, Pi, spring | Objects and tasks | Viewer as live twin, e-stop | Homing, limits, sweep, spring balance | EVT |

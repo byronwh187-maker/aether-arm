@@ -46,3 +46,7 @@
 - Edge finishing in the build: convex fillets, first-layer chamfers; crash-safe per-part worker with fallback.
 - Schedule: home Dec 20 evening, fly out Dec 27 morning. Build days Dec 21-26. AI runs locally first, cloud when needed.
 - Housing redrawn from scratch as one part (one outline, floor, wall, bulkhead); deck and lid meet on the bulkhead. Viewer republished; sim gates pass (T4 1 mm placement); 14 tests pass.
+
+## 2026-12-13 Rung 4: live MuJoCo physics in the viewer (ADR-019)
+- Official MuJoCo WebAssembly loads the exact sim model in the browser. Sliders command the servos; gauges for torque, spring, chain currents and contacts; pick-and-place, payload, spring and power-cut toggles.
+- Tested in headless Chrome: the demo grips and carries the box, and the power cut drops the arm. A 51 s mesh-unpacking stall was fixed by bundling the meshes.

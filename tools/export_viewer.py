@@ -83,7 +83,8 @@ def export() -> Path:
         lo, hi, _ = limits[jname]
         joints.append({"name": jname, "link": link, "pivot": pivot, "axis": axis, "min": lo, "max": hi})
     gdir = kin["gripper"][1]
-    data = {"chain": CHAIN, "joints": joints, "meshes": meshes, "tip": kin["tip"], "cord": kin["cord"],
+    data = {"sim": sim_data(cfg, limits),
+            "chain": CHAIN, "joints": joints, "meshes": meshes, "tip": kin["tip"], "cord": kin["cord"],
             "gripper": {"link": "rack", "dir": gdir, "zero": kin["gripper"][2], "min": 0, "max": 100},
             "platter_top": kin["platter_top"], "reach": cfg["arm"]["upper_arm"] + cfg["arm"]["forearm"]}
     html = TEMPLATE.replace("__DATA__", json.dumps(data, separators=(",", ":")))
@@ -93,6 +94,37 @@ def export() -> Path:
     tri_count = sum(len(base64.b64decode(m["idx"])) // 12 for m in meshes)
     print(f"viewer: {out} ({out.stat().st_size / 1e6:.1f} MB, {len(meshes)} meshes, {tri_count:,} triangles)")
     return out
+
+
+def sim_data(cfg: dict, limits: dict) -> dict:
+    """Rung 4: everything the in-browser MuJoCo needs. The same model XML, meshes and pick-and-place script as
+    tools/sim_report.py, so the viewer and the gated tests run identical physics."""
+    import gzip
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    import sim_report as S
+
+    sim_dir = ROOT / "out" / "sim"
+    box_at, seq, _ = S.pick_scenario()
+    blob, index = bytearray(), []        # one gzip bundle: the browser unpacks it in one pass, not 200
+    for p in sorted((sim_dir / "meshes").glob("*.stl")):
+        b = p.read_bytes()
+        index.append([p.name, len(blob), len(b)])
+        blob += b
+    meshes = {"index": index, "gz": base64.b64encode(gzip.compress(bytes(blob), 9)).decode()}
+    ph, el = cfg["physics"], cfg["electrical"]
+    eff = ph["gear_efficiency"]
+    joints = list(S.JOINTS)
+    ratio = {j: limits[j][2] for j in joints}
+    to_kgcm = 100 / 9.80665
+    rated = {j: ph["servo_rated_nm"] * to_kgcm * ratio[j] * (eff if ratio[j] > 1 else 1) for j in joints}
+    stall = {j: ph["servo_stall_nm"] * to_kgcm * ratio[j] * (eff if ratio[j] > 1 else 1) for j in joints}
+    return {"xml": {"base": S.xml_variant(), "payload": S.xml_variant(payload_on_tip=True), "box": S.xml_variant(box_at=box_at)},
+            "meshes": meshes, "pick": [{"pose": p, "grip": g, "hold": h} for p, g, h in seq], "vmax": S.VMAX,
+            "joints": joints, "ratio": ratio, "eff": eff, "rated": rated, "stall": stall, "margin": cfg["arm"]["torque_margin"],
+            "kt": el["servo"]["kt_kgcm_per_amp"], "no_load": el["servo"]["no_load_amps"], "stall_a": el["servo"]["stall_amps"],
+            "chains": el["chains"], "grip_r": cfg["gripper"]["pinion_module"] * cfg["gripper"]["pinion_teeth"] / 2000, "ina_max": el["current_sensor"]["max_amps"], "fuse": el["fuse_amps"]}
 
 
 TEMPLATE = r"""<!DOCTYPE html>
@@ -113,14 +145,23 @@ h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .j span{font-variant-numeric:tabular-nums;color:var(--brass)}input[type=range]{width:100%;accent-color:var(--brass)}
 .btns{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
 button:hover{border-color:var(--brass)}button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.g{margin:5px 0;font-size:12px}.g .row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.g .bar{height:6px;background:#eeeae2;border-radius:3px;position:relative;overflow:hidden}.g .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.g .bar b{position:absolute;top:-1px;bottom:-1px;width:2px;background:#1d1f23}
+.warn{color:#c0392b;font-size:12px;margin-top:6px}.ok{color:#2e7d4f;font-size:12px;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0}.note{color:var(--muted);font-size:12px;margin-top:14px}
 @media (max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:58vh auto}aside{border-left:0;border-top:1px solid var(--line)}}
 </style></head><body>
 <div id="app"><div id="view"><div id="hint">Drag to orbit, right-drag to pan, scroll to zoom</div><div id="hud">Loading model...</div></div>
 <aside>
-<h1>Aether Arm v0.1</h1><div class="sub">Interactive model generated from the CAD. Joint ranges from aether.yaml.</div>
+<h1>Aether Arm v0.1</h1><div class="sub">Interactive model generated from the CAD, with live MuJoCo physics. Joint ranges from aether.yaml.</div>
 <h2>Joints</h2><div id="joints"></div>
 <div class="btns"><button id="home">Home</button><button id="sweep">Sweep range of motion</button><button id="demo">Pick-and-place demo</button></div>
+<h2>Physics (MuJoCo, rung 4)</h2>
+<div class="btns"><button id="phys">Physics mode</button></div>
+<div id="physui" hidden>
+<div class="sub" style="margin:8px 0">Sliders now command the servos. Gravity, the spring, servo torque limits, gears and contacts are simulated live with the same model as the gated tests.</div>
+<div class="btns"><button id="p_pick">Pick and place 300 g box</button><button id="p_payload">300 g payload at tip</button><button id="p_spring" class="on">Spring</button><button id="p_cut">Power cut</button><button id="p_reset">Reset</button></div>
+<div id="gauges" style="margin-top:10px"></div>
+</div>
 <h2>View</h2><div class="btns"><button data-v="iso">Iso</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="top">Top</button></div>
 <label class="chk"><input type="checkbox" id="trim" checked>Brass covers, guards and caps</label>
 <label class="chk"><input type="checkbox" id="cord" checked>Spring cord</label>
@@ -175,17 +216,18 @@ const J=document.getElementById('joints');
 for(const j of all){state[j.name]=j.name==='gripper'?50:0;
   const d=document.createElement('div');d.className='j';
   d.innerHTML=`<label><b>${label(j.name)}</b><span id="v_${j.name}"></span></label><input type="range" min="${j.min}" max="${j.max}" step="0.5" value="${state[j.name]}">`;
-  const r=d.querySelector('input');r.addEventListener('input',()=>{stop();state[j.name]=+r.value;apply()});sliders[j.name]=r;J.appendChild(d)}
+  const r=d.querySelector('input');r.addEventListener('input',()=>{if(window.PHYS&&PHYS.on){PHYS.command(j.name,+r.value);return}stop();state[j.name]=+r.value;apply()});sliders[j.name]=r;J.appendChild(d)}
 function apply(){
   for(const j of D.joints){node[j.link].quaternion.setFromAxisAngle(axis[j.link],state[j.name]*Math.PI/180)}
   node.rack.position.copy(v3(D.gripper.dir)).multiplyScalar(state.gripper-D.gripper.zero);
   for(const p of pinions)p.g.quaternion.setFromAxisAngle(p.axis,-p.ratio*state[p.joint]*Math.PI/180);
-  for(const j of all){sliders[j.name].value=state[j.name];document.getElementById('v_'+j.name).textContent=state[j.name].toFixed(1)+j.unit}
+  const ph=window.PHYS&&PHYS.on;
+  for(const j of all){if(!ph)sliders[j.name].value=state[j.name];document.getElementById('v_'+j.name).textContent=(ph?`cmd ${(+sliders[j.name].value).toFixed(0)}, actual `:'')+state[j.name].toFixed(1)+j.unit}
   scene.updateMatrixWorld(true);
   const a=guide.getWorldPosition(new THREE.Vector3()),b=eye.getWorldPosition(new THREE.Vector3());
   cordGeo.setFromPoints([a,b]);const t=tip.getWorldPosition(new THREE.Vector3());tipDot.position.copy(t);
   const r=Math.hypot(t.x,t.y),w=wristPt.getWorldPosition(new THREE.Vector3());
-  const hit=[t,w].some(p=>p.z<20||(Math.abs(p.x)<85&&Math.abs(p.y)<85&&p.z<100));
+  const hit=!ph&&[t,w].some(p=>p.z<20||(Math.abs(p.x)<85&&Math.abs(p.y)<85&&p.z<100));   // physics mode reports real contacts instead
   tipDot.material.color.set(hit?0xe74c3c:0x2e86de);
   HUD.innerHTML=`Gripper tip: ${r.toFixed(0)} mm from the base axis, ${t.z.toFixed(0)} mm above the table<br>Spring cord ${a.distanceTo(b).toFixed(1)} mm`+
     (hit?`<br><b style="color:#c0392b">Tip or wrist would hit the table or base</b>`:'')}
@@ -218,7 +260,81 @@ document.getElementById('cord').onchange=e=>{cord.visible=tipDot.visible=e.targe
 document.getElementById('grid').onchange=e=>grid.visible=e.target.checked;
 function resize(){const w=V.clientWidth,h=V.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();view('iso');apply();
-let last=performance.now();(function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);controls.update();renderer.render(scene,camera);requestAnimationFrame(tick)})(last);
+let last=performance.now();(function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(window.PHYS&&PHYS.on)PHYS.tick(dt);else step(dt);controls.update();renderer.render(scene,camera);requestAnimationFrame(tick)})(last);
+window.AE={D,state,apply,stop,all,sliders,scene,THREE,HUD,HOME};
+</script>
+<script type="module">
+// ---- Rung 4: MuJoCo in the browser (official @mujoco/mujoco WebAssembly build) ----
+const {D,state,apply,stop,all,sliders,scene,THREE,HUD,HOME}=window.AE;const S=D.sim;
+const MJ_URL='https://cdn.jsdelivr.net/npm/@mujoco/mujoco@3.9.0/';
+const KGCM=100/9.80665;let mj=null,model=null,data=null,variant='base',ids={},q={},orig={},spring=true,cut=false,demo=null,lastUi=0;
+const boxMesh=new THREE.Mesh(new THREE.BoxGeometry(60,40,40),new THREE.MeshStandardMaterial({color:0x4d8cc9,roughness:.6}));boxMesh.visible=false;scene.add(boxMesh);
+const ball=new THREE.Mesh(new THREE.SphereGeometry(10,20,14),new THREE.MeshStandardMaterial({color:0xc9a23a,metalness:.7,roughness:.35}));ball.visible=false;scene.add(ball);
+const target={};for(const j of all)target[j.name]=j.name==='gripper'?50:0;
+async function gunzip(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+async function boot(){HUD.innerHTML='Loading the MuJoCo physics engine (about 9 MB, once)...';
+  const mod=await import(MJ_URL+'mujoco.js');mj=await mod.default({locateFile:p=>MJ_URL+p});
+  mj.FS.mkdir('/w');mj.FS.mkdir('/w/meshes');const all8=await gunzip(S.meshes.gz);
+  for(const [n,o,l] of S.meshes.index)mj.FS.writeFile('/w/meshes/'+n,all8.subarray(o,o+l));
+  load('base')}
+const OBJ=n=>mj.mjtObj[n].value;
+function load(v,keep){const prev=data?Array.from(data.qpos.slice(0,6)):null;if(data){data.delete();model.delete()}
+  mj.FS.writeFile('/w/m.xml',S.xml[v]);model=mj.MjModel.from_xml_path('/w/m.xml');data=new mj.MjData(model);variant=v;
+  ids={};for(const j of S.joints.concat(['gripper'])){ids[j]={a:mj.mj_name2id(model,OBJ('mjOBJ_ACTUATOR'),'a_'+j),q:model.jnt_qposadr[mj.mj_name2id(model,OBJ('mjOBJ_JOINT'),j)]}}
+  orig={gain:Array.from(model.actuator_gainprm),bias:Array.from(model.actuator_biasprm),k:model.tendon_stiffness[0]};
+  if(keep&&prev)for(let i=0;i<6;i++)data.qpos[i]=prev[i];
+  setSpring(spring);setCut(cut);mj.mj_forward(model,data);
+  ball.visible=v==='payload';boxMesh.visible=v==='box';document.getElementById('p_payload').classList.toggle('on',v==='payload')}
+function setSpring(on){spring=on;model.tendon_stiffness[0]=on?orig.k:0;document.getElementById('p_spring').classList.toggle('on',on)}
+function setCut(on){cut=on;const g=model.actuator_gainprm,b=model.actuator_biasprm;for(let i=0;i<g.length;i++){g[i]=on?0:orig.gain[i];b[i]=on?0:orig.bias[i]}
+  document.getElementById('p_cut').classList.toggle('on',on)}
+function ctrlFrom(t){for(const j in ids){const v=t[j];data.ctrl[ids[j].a]=j==='gripper'?(v-50)/1000:v*Math.PI/180}}
+const ease=s=>10*s**3-15*s**4+6*s**5;
+function demoTarget(){ // same min-jerk, speed-limited waypoints as tools/sim_report.py T4
+  if(!demo)return null;const t=data.time;let seg=demo.segs[demo.i];
+  while(seg&&t>seg.t0+seg.dur+seg.hold){demo.i++;seg=demo.segs[demo.i]}
+  if(!seg){demo=null;document.getElementById('p_pick').classList.remove('on');return null}
+  const s=ease(Math.min(1,Math.max(0,(t-seg.t0)/seg.dur))),out={};for(const j in seg.a)out[j]=seg.a[j]+(seg.b[j]-seg.a[j])*s;return out}
+function startDemo(){load('box');mj.mj_resetData(model,data);data.qpos[ids.gripper.q]=0;setCut(false);
+  let cur={};for(const j of S.joints)cur[j]=0;cur.gripper=50;let t0=0;const segs=[];
+  for(const w of S.pick){const tgt={};for(const j of S.joints)tgt[j]=w.pose[j]??0;tgt.gripper=w.grip;
+    const dur=Math.max(...S.joints.map(j=>Math.abs(tgt[j]-cur[j])/S.vmax[j]))+0.05;segs.push({a:cur,b:tgt,t0,dur,hold:w.hold});t0+=dur+w.hold;cur=tgt}
+  demo={segs,i:0};document.getElementById('p_pick').classList.add('on')}
+const PHYS=window.PHYS={on:false,command(n,v){target[n]=v;demo=null;document.getElementById('p_pick').classList.remove('on')},
+ tick(dt){if(!data)return;const t0=performance.now();const n=Math.min(40,Math.round(dt/model.opt.timestep));
+  for(let i=0;i<n;i++){ctrlFrom(demoTarget()||target);mj.mj_step(model,data)}
+  for(const j of S.joints)state[j]=data.qpos[ids[j].q]*180/Math.PI;state.gripper=data.qpos[ids.gripper.q]*1000+50;apply();
+  if(variant==='box'){const b=mj.mj_name2id(model,OBJ('mjOBJ_BODY'),'box');boxMesh.position.set(data.xpos[3*b]*1000,data.xpos[3*b+1]*1000,data.xpos[3*b+2]*1000);
+    boxMesh.quaternion.set(data.xquat[4*b+1],data.xquat[4*b+2],data.xquat[4*b+3],data.xquat[4*b])}
+  if(variant==='payload'){const s=mj.mj_name2id(model,OBJ('mjOBJ_SITE'),'tip');ball.position.set(data.site_xpos[3*s]*1000,data.site_xpos[3*s+1]*1000,data.site_xpos[3*s+2]*1000)}
+  if(t0-lastUi>100){lastUi=t0;ui(n*model.opt.timestep/dt)}}};
+function bar(label,val,max,rated,unit,lim){const pct=Math.min(100,val/max*100),c=val>=rated?'#c0392b':val>=lim?'#d9a23a':'#4f9d69';
+  return `<div class="g"><div class="row"><span>${label}</span><span>${val.toFixed(1)} / ${rated.toFixed(rated<10?1:0)} ${unit}</span></div><div class="bar"><i style="width:${pct}%;background:${c}"></i><b style="left:${rated/max*100}%"></b></div></div>`}
+function ui(rt){let h='<div class="sub" style="margin:0 0 4px">Joint torque at the output (bar = stall, mark = rated)</div>';const amps={};
+  for(const j of S.joints){const tq=Math.abs(data.actuator_force[ids[j].a])*KGCM;h+=bar(j.replace('_',' '),tq,S.stall[j],S.rated[j],'kg·cm',S.rated[j]*S.margin);
+    const servo=tq/(S.ratio[j]*(S.ratio[j]>1?S.eff:1));amps[j]=cut?0:S.no_load+servo/S.kt}
+  const gf=Math.abs(data.actuator_force[ids.gripper.a]);h+=bar('gripper force',gf,30,30,'N',25);amps.gripper=cut?0:S.no_load+gf*S.grip_r*KGCM/S.kt;
+  const k=model.tendon_stiffness[0],L=data.ten_length[0];h+=`<div class="g"><div class="row"><span>Spring</span><span>${spring?(k*L).toFixed(1)+' N, stretch '+(L*1000).toFixed(0)+' mm':'off'}</span></div></div>`;
+  let tot=0;h+='<div class="sub" style="margin:8px 0 4px">Estimated chain current (INA219 range, fuse)</div>';
+  for(const [c,js] of Object.entries(S.chains)){const a=js.reduce((s,j)=>s+(amps[j]||0),0);tot+=a;h+=bar('chain '+c,a,S.fuse,S.ina_max,'A',S.ina_max*0.9)}
+  h+=`<div class="g"><div class="row"><span>Total servo current</span><span>${tot.toFixed(2)} A of ${S.fuse} A fuse</span></div></div>`;
+  const pairs=new Set();const nc=data.ncon;if(nc){const cs=data.contact;for(let i=0;i<nc;i++){const c=cs.get(i);
+      const a=mj.mj_id2name(model,OBJ('mjOBJ_BODY'),model.geom_bodyid[c.geom1])||'table',b=mj.mj_id2name(model,OBJ('mjOBJ_BODY'),model.geom_bodyid[c.geom2])||'table';
+      if(a.includes('box')&&b==='hand'||b.includes('box')&&a==='hand'||a.includes('box')&&b==='table'||b.includes('box')&&a==='table'||a.includes('box')&&b==='rack'||b.includes('box')&&a==='rack')continue;pairs.add([a,b].sort().join(' ↔ '))}cs.delete&&cs.delete()}
+  h+=pairs.size?`<div class="warn">Contact: ${[...pairs].join(', ')}</div>`:'<div class="ok">No unexpected contacts</div>';
+  h+=`<div class="note" style="margin-top:8px">Sim time ${data.time.toFixed(1)} s, ${(rt*100).toFixed(0)}% of real time${cut?'. Power cut: servos limp (worst case, the real gearbox resists back-driving)':''}</div>`;
+  document.getElementById('gauges').innerHTML=h}
+document.getElementById('phys').onclick=async e=>{const on=!PHYS.on;stop();
+  if(on&&!mj){e.target.textContent='Loading...';try{await boot()}catch(err){HUD.innerHTML='Could not load MuJoCo: '+err;e.target.textContent='Physics mode';return}}
+  if(on){for(const j of all){target[j.name]=state[j.name];sliders[j.name].value=state[j.name]}if(data){for(const j of S.joints)data.qpos[ids[j].q]=state[j]*Math.PI/180;data.qpos[ids.gripper.q]=(state.gripper-50)/1000;mj.mj_forward(model,data)}}
+  PHYS.on=on;e.target.textContent=on?'Physics mode: on':'Physics mode';e.target.classList.toggle('on',on);document.getElementById('physui').hidden=!on;
+  if(!on){boxMesh.visible=ball.visible=false;apply()}};
+document.getElementById('p_pick').onclick=()=>startDemo();
+document.getElementById('p_payload').onclick=()=>{demo=null;load(variant==='payload'?'base':'payload',true)};
+document.getElementById('p_spring').onclick=()=>setSpring(!spring);
+document.getElementById('p_cut').onclick=()=>{demo=null;setCut(!cut)};
+document.getElementById('p_reset').onclick=()=>{demo=null;load('base');mj.mj_resetData(model,data);for(const j of all){target[j.name]=j.name==='gripper'?50:0;sliders[j.name].value=target[j.name]}setCut(false);setSpring(true)};
 </script></body></html>
 """
 
