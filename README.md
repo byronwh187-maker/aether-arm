@@ -6,6 +6,7 @@ A steampunk, AI-ready desktop robot arm you can build yourself: Raspberry Pi 5, 
 
 - **Plan and decisions:** [Aether Arm plan doc](https://claude.ai/artifact/3dXyoqnU3poZBPctUeRjeP) and [project map whiteboard](https://claude.ai/artifact/MFtC2vXF3b3eoXeytCqX63); decision records in [`docs/adr/`](docs/adr/)
 - **Christmas break print guide:** [`docs/guides/print-guide.md`](docs/guides/print-guide.md)
+- **Telescope eye (camera and tracking):** [`docs/guides/eye-quickstart.md`](docs/guides/eye-quickstart.md), try it anywhere with `aether-eye track color:red --mock`
 
 ## Quick start
 
@@ -23,12 +24,12 @@ pytest -q
 | --- | --- |
 | `aether.yaml` | Single source of truth: every dimension, tolerance, servo, gear and joint limit |
 | `cad/` | build123d parametric parts (`coupons.py`, `rig.py`) and bought-part envelopes (`vitamins.py`) |
-| `tools/` | `build.py`, `check.py`, `render.py` (also available as `aether build` / `check` / `render`) |
+| `tools/` | `build.py`, `check.py`, `render.py` (also available as `aether build` / `check` / `render`); `pi_setup_vision.sh` |
 | `src/aether/` | Runtime package: config, bus, drivers, control, motion, vision, skills, policies, agent, arena, twin |
 | `.claude/agents/` | The 11 agent roles (integrator, mechanical, electrical, controls, AI, test, safety, docs) |
 | `.claude/skills/` | Repeatable procedures: `print-part`, `bringup-servo`, `run-arena` |
 | `docs/` | ADRs, guides, build log |
-| `tasks/` | Task Arena specs |
+| `tasks/` | Task Arena specs; `tasks/vision/` holds eye scenarios with expected outcomes |
 
 ## Rules for every change
 

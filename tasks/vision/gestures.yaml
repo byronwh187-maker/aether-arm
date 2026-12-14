@@ -1,0 +1,31 @@
+name: gestures
+description: "Hand signals: open palm says hello, thumbs up approves, a fist means stop"
+track: hand
+rules:
+  - name: hello_wave
+    when: {see: "gesture:Open_Palm", for_s: 0.5}
+    say: "Hello there."
+    cooldown_s: 3
+  - name: approved
+    when: {see: "gesture:Thumb_Up", for_s: 0.5}
+    say: "Thumbs up. Task approved."
+    cooldown_s: 3
+  - name: rejected
+    when: {see: "gesture:Thumb_Down", for_s: 0.5}
+    say: "Thumbs down. I will not run that."
+    cooldown_s: 3
+  - name: stop_sign
+    when: {see: "gesture:Closed_Fist", for_s: 0.5}
+    say: "Stopping."
+    cooldown_s: 3
+  - name: peace
+    when: {see: "gesture:Victory", for_s: 0.5}
+    say: "Peace and gears."
+    cooldown_s: 3
+  - name: two_hands
+    when: {see: hand, min_count: 2, for_s: 1.0}
+    say: "Two hands. Ready to teach me something?"
+    cooldown_s: 10
+expect:                     # a tiny "Simon says": wave, then approve
+  within_s: 90
+  sequence: [hello_wave, approved]

@@ -3,6 +3,7 @@
 | Date | Entry |
 | --- | --- |
 | 2026-12-13 | Plan approved. Tier 1 ordered: Amazon (servos, driver board, power supply, inserts, screws, bearings, lazy-Susan bearing, AS5600 encoders) and ServoCity (3 x 2305-0025-0040 brass 40T pinions, 3 x 2302-0032-0080 aluminum 80T gears). Repo created; day-1 and day-2 print plates generated. |
+| 2026-12-13 | Vision track started in parallel (ADR-018, branch `vision-eye`): `aether-eye` views the kit camera in the terminal or browser, tracks faces, hands, gestures, objects, colours, ArUco markers and motion with the pan-tilt, and runs scenarios with expected outcomes. Tested against a synthetic room in CI; first hardware run pending. |
 
 ## Measurements to record on day 1
 

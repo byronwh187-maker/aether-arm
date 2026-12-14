@@ -1,0 +1,17 @@
+name: mock_room
+description: CI scenario for the synthetic room (--mock). The red ball wanders, a visitor walks past
+rules:
+  - name: ball_seen
+    when: {see: "color:red", for_s: 0.5}
+  - name: ball_gone
+    when: {gone: "color:red", for_s: 1.5}
+    after: ball_seen
+  - name: movement
+    when: {motion_above: 0.01, for_s: 0.5}
+    cooldown_s: 30
+  - name: crowd
+    when: {see: "color:red", min_count: 3}
+expect:
+  within_s: 30
+  sequence: [ball_seen, ball_gone, movement]
+  never: [crowd]

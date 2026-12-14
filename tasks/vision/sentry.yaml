@@ -1,0 +1,16 @@
+name: sentry
+description: Workshop sentry. Notice movement, look at it, and report whether it is a person
+track: motion
+rules:
+  - name: movement
+    when: {motion_above: 0.01, for_s: 0.3}
+    cooldown_s: 5
+  - name: person_spotted
+    when: {see: person, for_s: 0.5}
+    say: "I see a person in the workshop."
+    cooldown_s: 15
+  - name: all_quiet
+    when: {gone: any, for_s: 8.0}
+    after: movement
+expect:
+  sequence: [movement, person_spotted]
