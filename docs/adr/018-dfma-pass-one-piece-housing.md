@@ -6,7 +6,7 @@ Status: accepted, 2026-12-13
 The arm is printed and assembled by the family over the Christmas break (home Dec 20, flying out Dec 27). Before the files are final, every printed part was reviewed for fastening, mounting, cable management, ease of assembly and printability. Edges should be broken and filleted.
 
 ## Decisions
-- **One-piece housing.** The base and the electronics bay print as one part (236 × 150 mm on the X2D's 256 mm bed). The base's rear wall becomes an internal bulkhead with a 52 × 40 mm cable opening.
+- **One-piece housing, drawn as one part:** a single 236 × 150 mm R20 outline, one floor (6 mm under the gear stack, 3 mm under the bay), one continuous 3 mm perimeter wall and an internal bulkhead, carrying every interface of the earlier base and pod. The deck and bay lid meet on the bulkhead seam. The base and the electronics bay print as one part (236 × 150 mm on the X2D's 256 mm bed). The base's rear wall becomes an internal bulkhead with a 52 × 40 mm cable opening.
   - This removes 4 screws, 4 inserts, 2 locating pegs and a doubled wall.
   - The two tops stay separate: the deck under the turntable, and the bay lid for service.
 - **Separate press-in feet (6).** The housing prints flat on its floor with no supports under it. The feet have crush ribs (5.8 mm peg into a 6.2 mm hole), print in TPU or PETG, and take an optional rubber bumper.

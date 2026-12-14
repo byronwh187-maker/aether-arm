@@ -45,3 +45,4 @@
 - Screwless servo-board cradle, zip-tie anchors, bay lid locating lip, forearm cable channel (bug: the ribs blocked the wrist cables).
 - Edge finishing in the build: convex fillets, first-layer chamfers; crash-safe per-part worker with fallback.
 - Schedule: home Dec 20 evening, fly out Dec 27 morning. Build days Dec 21-26. AI runs locally first, cloud when needed.
+- Housing redrawn from scratch as one part (one outline, floor, wall, bulkhead); deck and lid meet on the bulkhead. Viewer republished; sim gates pass (T4 1 mm placement); 14 tests pass.

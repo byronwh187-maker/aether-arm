@@ -199,30 +199,38 @@ CORNER_R = 20.0
 
 
 def base_housing() -> Part:
-    """Rounded drum: thin wall in compression, arched display windows, floor lightened outside the gear stack."""
-    s, w = BASE.footprint, BASE.wall
-    outline = RectangleRounded(s, s, CORNER_R)
-    floor = extrude(outline, amount=M.plate_thickness)
-    # floor windows outside the bearing tower and servo sled: the floor only carries the module and the feet
-    for sx, sy in ((-1, -1), (-1, 1)):
-        floor -= Pos(sx * 44, sy * 40, -1) * extrude(RectangleRounded(30, 34, 8), amount=M.plate_thickness + 2)
+    """One-piece housing (ADR-018), drawn as one part: a single 236 x 150 mm rounded outline, one floor (6 mm
+    under the gear stack, 3 mm under the electronics bay), one continuous perimeter wall and an internal bulkhead
+    between the base and the bay. Every interface of the earlier base and pod is kept."""
+    s, w, fl = BASE.footprint, BASE.wall, M.plate_thickness
+    outline = pod.housing_outline()
+    x_b = pod.X_FRONT                                              # bulkhead outer face (old base rear wall)
+    base_zone = Pos((s / 2 + x_b) / 2, 0) * Rectangle(s / 2 - x_b, s + 2)
+    floor = extrude(outline & base_zone, amount=fl) + extrude(outline - base_zone, amount=P.pod.floor)
+    for sx, sy in ((-1, -1), (-1, 1)):   # floor windows beside the gear stack
+        floor -= Pos(sx * 44, sy * 40, -1) * extrude(RectangleRounded(30, 34, 8), amount=fl + 2)
     part = module_features(floor)
-    h = Z_DECK - M.plate_thickness
-    part += Pos(0, 0, M.plate_thickness) * extrude(outline - RectangleRounded(s - 2 * w, s - 2 * w, CORNER_R - w), amount=h)
-    for sy in (-1, 1):   # arched windows so the gears are on show
+    part += extrude(outline - og.offset(outline, -w), amount=Z_DECK)            # one perimeter wall
+    part += Pos(x_b + w / 2, 0, 0) * Box(w, s - w, Z_DECK, align=BOT)          # bulkhead
+    for sx in (-1, 1):
+        for sy in (-1, 1):               # deck posts (M3 inserts on top)
+            part += Pos(sx * POST, sy * POST, fl) * Cylinder(5, Z_DECK - fl, align=BOT)
+    part += pod.base_adds() + pod.bay_adds(Z_DECK)
+    # cuts last, on the fused body
+    for sy in (-1, 1):                   # arched windows so the gears are on show
         part -= Pos(0, sy * (s / 2 - w / 2), 15 + (Z_DECK - 30) / 2) * Rot(90, 0, 0) * extrude(
             SlotCenterToCenter(46, Z_DECK - 30), amount=w + 2, both=True)
     for sx in (-1, 1):
-        for sy in (-1, 1):   # separate press-in feet (ADR-018): the housing prints flat on its floor
+        for sy in (-1, 1):
             part -= Pos(sx * POST, sy * POST, -0.01) * Cylinder(BASE.foot_hole / 2, 4.5, align=BOT)
-            part += Pos(sx * POST, sy * POST, M.plate_thickness) * Cylinder(5, h, align=BOT)
-            part -= Pos(sx * POST, sy * POST, Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
-    return pod.base_mating(part) + pod.pod_shell(Z_DECK)   # one printed housing: base + electronics bay (ADR-018)
+            part -= Pos(sx * POST, sy * POST, Z_DECK - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth + 0.01, align=BOT)
+    part -= pod.bulkhead_cut()
+    part -= pod.bay_cuts(Z_DECK)
+    return part
 
 
 def base_deck() -> Part:
-    s = BASE.footprint
-    d = extrude(RectangleRounded(s, s, CORNER_R), amount=4) - Cylinder(30, 4, align=BOT)
+    d = extrude(pod.deck_outline(), amount=4) - Cylinder(30, 4, align=BOT)   # square rear edge meets the bay lid
     d -= Box(LS.size + 0.6, LS.size + 0.6, 1.2, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, 4)))
     for sx in (-1, 1):
         for sy in (-1, 1):

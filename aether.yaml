@@ -177,7 +177,7 @@ medallion:             # brass end cap with our own gear motif (ADR-013)
 
 pod:                   # rear electronics bay, printed in one piece with the base (ADR-017, ADR-018). Arm reaches +X, pod at -X.
   depth: 86.0            # outer, behind the base's rear wall; footprint grows 150 -> 236 mm
-  wall: 2.4
+  wall: 3.0              # same as the base: one continuous perimeter wall
   floor: 3.0
   corner_r: 20.0
   lid: {thickness: 3.0, dome_rise: 17.0, dome_axes: [40.0, 52.0], vent_slots: 12}
