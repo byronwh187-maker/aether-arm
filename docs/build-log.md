@@ -54,3 +54,9 @@
 ## 2026-12-13 Rung 5: software in the loop (ADR-020)
 - SimTransport: the unchanged Feetech driver and ArmBus run against the MuJoCo arm; `aether servo --sim` keeps state between commands.
 - Six SIL tests pass. Findings: zero first; hold the lower joints before moving the shoulder; elbow -85 at the zero pose hits the table.
+
+## 2026-12-15 Rung 6 started: first real STS3215 on the bench (NJ)
+- Laptop (Windows, COM3) -> Waveshare Bus Servo Adapter (A), jumper B -> one STS3215 at 12.1 V, 36 C.
+- scan, status, center, jog, move, the single-turn guard and relax all behave as in the SIL rehearsal; same commands with --port instead of --sim.
+- Fixes found on the bench: relax now skips servos not on the bus; new `aether servo regs <id>` dumps the registers.
+- Still to measure: back-drive torque of an unpowered servo (sim assumption 2 kg*cm), load and current at a known torque.
