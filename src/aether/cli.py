@@ -70,6 +70,8 @@ def servo_main(argv: list[str]) -> int:
     s.add_argument("delta", type=float)
     s = sub.add_parser("limits", help="store a joint's angle limits in its servo")
     s.add_argument("joint")
+    s = sub.add_parser("regs", help="dump a servo's key registers (for diagnosing a servo that won't move)")
+    s.add_argument("id", type=int)
     s = sub.add_parser("relax", help="torque off (all joints if none named)")
     s.add_argument("joints", nargs="*")
     args = p.parse_args(argv)
@@ -82,6 +84,13 @@ def servo_main(argv: list[str]) -> int:
         elif args.cmd == "status":
             for sid in args.ids or bus.scan():
                 print(sid, {k: round(v, 2) for k, v in bus.status(sid).items()})
+        elif args.cmd == "regs":
+            from .drivers.feetech import REG
+            for name in REG:
+                try:
+                    print(f"  {name:20s} {bus.read(args.id, name)}")
+                except Exception as e:  # noqa: BLE001 - show every register we can, keep going
+                    print(f"  {name:20s} error: {e}")
         elif args.cmd == "set-id":
             if not args.yes:
                 print("Only the servo being renamed may be on the bus. Re-run with --yes.")
@@ -116,8 +125,8 @@ def servo_main(argv: list[str]) -> int:
             lo, hi = arm.write_limits(args.joint)
             print(f"{args.joint}: servo limits {lo}..{hi} ticks stored")
         elif args.cmd == "relax":
-            arm.relax(args.joints or None)
-            print("torque off:", args.joints or "all joints")
+            done = arm.relax(args.joints or None)
+            print("torque off:", ", ".join(done) if done else "no servo answered")
     except ValueError as e:
         print("refused:", e)
         return 2

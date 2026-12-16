@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..config import Config
-from .feetech import CENTER, TICKS_PER_TURN, FeetechBus
+from .feetech import CENTER, TICKS_PER_TURN, FeetechBus, ServoError
 
 
 @dataclass
@@ -65,10 +65,18 @@ class ArmBus:
     def read(self, name: str) -> float:
         return self.degrees(name, self.bus.read(self.joint(name).servo_id, "present_position"))
 
-    def relax(self, names: list[str] | None = None) -> None:
+    def relax(self, names: list[str] | None = None) -> list[str]:
+        """Torque off. With no names, every joint whose servo answers (servos not on the bus are skipped)."""
+        done = []
         for j in self.cfg.joints:
             if names is None or j.name in names:
-                self.bus.write(j.servo_id, "torque_enable", 0)
+                try:
+                    self.bus.write(j.servo_id, "torque_enable", 0)
+                    done.append(j.name)
+                except ServoError:
+                    if names is not None:
+                        raise
+        return done
 
     def write_limits(self, name: str) -> tuple[int, int]:
         """Store the joint's limits in the servo's EEPROM, so the servo refuses out-of-range goals by itself."""
