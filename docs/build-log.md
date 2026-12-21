@@ -60,3 +60,9 @@
 - scan, status, center, jog, move, the single-turn guard and relax all behave as in the SIL rehearsal; same commands with --port instead of --sim.
 - Fixes found on the bench: relax now skips servos not on the bus; new `aether servo regs <id>` dumps the registers.
 - Still to measure: back-drive torque of an unpowered servo (sim assumption 2 kg*cm), load and current at a known torque.
+
+## 2026-12-20 Servo fit gauges (P2S, PLA)
+- Best fit: 1 notch = 0.2 mm clearance. tolerances.slip_fit 0.30 -> 0.20 (used only for servo pockets). Recheck in PETG-CF on the X2D with the gear-rig sled.
+- Print guide corrected: gauges carry 1, 2, 3 notches for 0.2, 0.3, 0.4 mm. Spline offset: measure end-to-spline-edge from both ends, offset = (a2 - a1)/2.
+- Gears measured: both 0.235 in = 5.97 mm (estimate was 5.0). gears.thickness_estimate updated; hub bosses, clamp rings and guard heights regenerate.
+- Spline offset measured: 0.45 in = 11.43 mm (estimate 10.6). servo.spline_offset_y updated.
