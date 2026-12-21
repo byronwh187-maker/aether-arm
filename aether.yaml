@@ -20,7 +20,7 @@ printers:
 tolerances:            # tuned per printer from the tolerance coupons (W2 step 6)
   hole_clearance: 0.20   # added to diameter of clearance holes
   slip_fit: 0.20         # servo pockets: 1-notch gauge (0.2 mm) won on the P2S in PLA, Dec 20; recheck in PETG-CF on the X2D rig sled
-  bearing_pocket: 0.10   # added to bearing OD for a light press fit (verify with coupon)
+  bearing_pocket: 0.20   # added to bearing OD; Dec 21: 608 coupon best at 3 notches (+0.2) on P2S PLA. 6806 coupon still to test
   axle_on_bearing: -0.05 # added to bearing ID for printed axles (verify with coupon)
 
 fasteners:
