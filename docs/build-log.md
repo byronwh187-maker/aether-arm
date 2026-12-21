@@ -69,4 +69,5 @@
 
 ## 2026-12-21 608 bearing coupon (P2S, PLA) and gear stack problem
 - 608 pocket: best at 3 notches. The bearing coupon steps are 0.0/0.1/0.2/0.3 mm for 1-4 notches, so +0.2 mm. tolerances.bearing_pocket 0.10 -> 0.20. 6806 coupon still to test (same parameter).
+- 608 axle peg: best at 3 notches = -0.05 mm, which is the value already in tolerances.axle_on_bearing. Confirmed, no change.
 - Gear problems found on the bench: the 80T wheel web near the bore is 0.125 in (3.18 mm), not the full 5.97 mm; the brass 40T spline pinion (OD ~33.6 mm) hits the STS3215 case, whose relief only clears about 0.43 in (10.9 mm). A spacer leaves too little spline engagement. Replacement under review: goBILDA 8mm REX servo shaft + 40T 8mm REX pinion, with a 608 under the pinion.
