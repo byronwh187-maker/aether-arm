@@ -8,10 +8,10 @@ Layout (Z up, plate origin at the tower axis):
 """
 from __future__ import annotations
 
-from build123d import Align, Box, Cylinder, Location, Part, Pos, SlotCenterToCenter, extrude
+from build123d import Align, Box, Cylinder, Location, Part, Pos, RegularPolygon, SlotCenterToCenter, extrude
 
 from .params import P
-from .vitamins import bearing, pinion40, pinion_height, rexshaft, sts3215, wheel80
+from .vitamins import bearing, pinion40, pinion_height, rexshaft, servo_shift, sts3215, wheel80
 
 BOT = (Align.CENTER, Align.CENTER, Align.MIN)
 R = P.test_rig
@@ -63,12 +63,59 @@ def base_plate() -> Part:
 
 
 def servo_sled() -> Part:
-    w, l, _ = P.servo.body
-    sled = Box(SLED_W, SLED_L, SLED_FLOOR + R.sled_wall_height, align=BOT)
-    sled -= Pos(0, 0, SLED_FLOOR) * Box(w + T.slip_fit, l + T.slip_fit, R.sled_wall_height, align=BOT)
-    sled -= Pos(0, 0, SLED_FLOOR) * Box(w + T.slip_fit + 2 * R.sled_wall, 10, R.sled_wall_height, align=BOT)  # cable exit
-    for y in (-BOLT_DY, BOLT_DY):
-        sled -= Pos(0, y, 0) * Cylinder(P.fasteners.m3_insert_hole / 2, P.fasteners.m3_insert_depth, align=BOT)
+    """Servo sled (Dec 22, from the ST3215 datasheet): the servo sits level on its flat side rims, with an open floor
+    so the output idler boss, the far-end block and the two underside connector plugs drop clear; a 6 mm cable
+    pocket exits toward the tower (-X) past a zip-tie shelf; four PA3.0 x 5 self-tapping screws go up through
+    counterbored rim pads into the servo's mounting holes. Bolts to the plate through the same two slots: an M3
+    insert at the output end, an M3 nut under the far block."""
+    S, SL_ = P.servo.shape, P.sled
+    F_ = P.fasteners
+    d = servo_shift()                              # body centre sits at y = -d so the spline lands on y = +spline_offset_y
+    hw = S.width / 2 + T.slip_fit / 2
+    hl = S.length / 2 + T.slip_fit / 2
+    y0, y1 = -SLED_L / 2 - 1.2, SLED_L / 2         # a little longer at the far end (the pocket shifted that way)
+    top = SLED_FLOOR + R.sled_wall_height
+    sled = Pos(0, (y0 + y1) / 2, 0) * Box(SLED_W, y1 - y0, top, align=BOT)
+    sled -= Pos(0, -d, SLED_FLOOR) * Box(2 * hw, 2 * hl, R.sled_wall_height, align=BOT)
+    # open floor inside the side rims
+    rc = SL_.rim_clear
+    sled -= Pos(0, -d, 0) * Box(2 * rc, 2 * hl - 2.4, SLED_FLOOR, align=BOT)
+    # the output end of the case is 1.5 mm thinner underneath: raise its side rims to meet it
+    ys = S.out_step_y - d
+    for sx in (-1, 1):
+        sled += Pos(sx * (rc + hw) / 2, (ys + hl - d) / 2, SLED_FLOOR) * Box(hw - rc, hl - d - ys, S.out_bottom, align=BOT)
+    # rim pads with the four servo screws (counterbored from below)
+    sc = SL_.servo_screw
+    for hx, hy in S.screw_holes:
+        for sx in (-1, 1):
+            c = Pos(sx * hx, hy - d, 0)
+            pad = c * Cylinder(3.3, SLED_FLOOR, align=BOT)
+            pad &= Pos(sx * (rc - 1.8 + hw) / 2, hy - d, 0) * Box(hw - rc + 1.8, 7, SLED_FLOOR, align=BOT)
+            sled += pad
+            sled -= c * Cylinder(sc.clearance / 2, SLED_FLOOR, align=BOT)
+            sled -= c * Cylinder(sc.head / 2, SLED_FLOOR - sc.under_head, align=BOT)
+    # output-end sled bolt: insert boss up to the thinner case bottom, scalloped round the idler boss
+    near = Pos(0, BOLT_DY, 0) * Cylinder(SL_.boss_od / 2, SLED_FLOOR + S.out_bottom, align=BOT)
+    near -= Pos(0, S.spline_y - d, SLED_FLOOR - S.idler_boss[1] - 0.5) * Cylinder(S.idler_boss[0] / 2 + 0.6, 10, align=BOT)
+    near -= Pos(0, BOLT_DY, 0) * Cylinder(F_.m3_insert_hole / 2, F_.m3_insert_depth, align=BOT)
+    sled += near
+    # far-end sled bolt: low boss under the far block, M3 nut dropped in from the top
+    bw, bl, bd, by = S.block
+    nt = SL_.far_nut
+    ftop = SLED_FLOOR - bd - nt.boss_top_gap
+    far = Pos(0, -BOLT_DY, 0) * Cylinder(SL_.boss_od / 2, ftop, align=BOT)
+    far -= Pos(0, -BOLT_DY, 0) * Cylinder(F_.m3_clearance / 2, ftop, align=BOT)
+    far -= Pos(0, -BOLT_DY, ftop - nt.height) * extrude(RegularPolygon(nt.flat / 2 / 0.8660254, 6), amount=nt.height)
+    sled += far
+    # cable pocket exit toward the tower (-X), level with the plugs
+    ew, eh = SL_.cable_exit
+    yc = S.connectors_y - d - ew / 2 + 1.5
+    sled -= Pos(-SLED_W / 2 - 1, yc, 0) * Box(SLED_W / 2 + 1 - rc + 0.5, ew, SLED_FLOOR + eh, align=(Align.MIN, Align.CENTER, Align.MIN))
+    # zip-tie shelf outside the exit: the tie passes under it (between shelf and plate) and over the cables
+    tl, tr, tt, tg = SL_.tie_shelf
+    sled += Pos(-SLED_W / 2, yc, tg) * Box(tr, tl, tt, align=(Align.MAX, Align.CENTER, Align.MIN))
+    for sy in (-1, 1):
+        sled += Pos(-SLED_W / 2, yc + sy * (tl / 2 + 1.5), 0) * Box(tr, 3, tg + tt, align=(Align.MAX, Align.CENTER, Align.MIN))
     return sled
 
 
@@ -129,6 +176,6 @@ def assembly() -> dict[str, Part]:
         "wheel80": Pos(TOWER_X, 0, Z["gear_bottom"]) * wheel80(),
         "clamp_ring": Pos(TOWER_X, 0, web_top) * clamp_ring(),
         "pinion40": Pos(SERVO_X, 0, Z["gear_bottom"]) * pinion40(),
-        "rexshaft": Pos(SERVO_X, 0, Z["servo_bottom"] + P.servo.body[2])
-        * rexshaft(Z["gear_bottom"] + pinion_height() - Z["servo_bottom"] - P.servo.body[2]),
+        "rexshaft": Pos(SERVO_X, 0, Z["servo_bottom"] + P.servo.shape.spline_boss[1])
+        * rexshaft(Z["gear_bottom"] + pinion_height() - Z["servo_bottom"] - P.servo.shape.spline_boss[1]),
     }

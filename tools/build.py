@@ -31,6 +31,7 @@ PLATES = {
     "p2s_day1_servo_gauges": ["gauge_servo_0p2", "gauge_servo_0p3", "gauge_servo_0p4",
                               "rig_shim_0p5", "rig_shim_1p0", "rig_shim_2p0"],
     "x2d_day2_gear_rig": ["rig_base_plate", "rig_servo_sled", "rig_hub", "rig_clamp_ring", "pinion_shim"],
+    "x2d_sled_reprint": ["sled_base", "sled_shoulder", "sled_elbow", "rig_servo_sled", "pinion_shim"],
     # Arm v0 (break days 4 to 6). Two-tone plan (ADR-013): black PETG-CF structure on the X2D,
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],

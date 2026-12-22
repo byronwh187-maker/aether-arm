@@ -38,7 +38,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | platter | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | 4 M3 inserts; 4" lazy-Susan bearing |
 | spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 10 from under the platter, 1 M3 × 20 pin |
 | shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 10 per guard; 3 M3 inserts per medallion |
-| hubs, couplers, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | 6 M3 × 10 per joint clamp, 2 M3 × 12 per sled |
+| hubs, couplers, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | 6 M3 × 10 per joint clamp; per sled 2 M3 × 10, 1 insert, 1 M3 nut, 4 PA3.0 × 5 |
 | guard_shoulder, guard_elbow | P2S, day5_brass_trim | PLA, brass | lid down, 0.2 mm, 3 walls, 20% | 3 M3 inserts in the posts |
 | medallion_shoulder, medallion_elbow | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 8 countersunk each |
 | upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
@@ -51,22 +51,33 @@ Bought for the spring: one Century Spring 80622 extension spring (MW Components 
 
 ## Before day 4: prepare the three pinion shafts (adult, about 30 min)
 
-Bought per geared joint (base, shoulder, elbow): one goBILDA 8mm REX servo shaft (1922-0025-0036) and one goBILDA 2303 steel 40T pinion (2303-4008-0040), plus an M3 socket-head screw about 16 mm long. The brass spline pinions are no longer used (ADR-021).
+Bought per geared joint (base, shoulder, elbow): one goBILDA 8mm REX servo shaft (1922-0025-0036) and one goBILDA 2303 steel 40T pinion (2303-4008-0040), plus an M3 socket-head screw about 20 mm long. The brass spline pinions are no longer used (ADR-021).
 
 1. Push the shaft's splined head onto the servo spline and screw it down with its long M3 screw.
-2. Lay the printed **C-shim** (`pinion_shim`, 1 mm) on the servo case around the shaft head. Slide the pinion down the shaft **teeth first, hub up** until it rests on the shim. The shaft head drops into the recess under the teeth.
+2. Lay the printed **C-shim** (`pinion_shim`, 5.7 mm) on the servo case top around the spline boss and shaft head. Slide the pinion down the shaft **teeth first, hub up** until it rests on the shim. The shaft head drops into the recess under the teeth.
 3. Tighten both M5 set screws (2.5 mm hex) onto the flats of the shaft. Slide the shim out sideways.
 4. Mark the shaft level with the top of the pinion hub. Take the shaft off the servo.
 5. **Adult:** cut the shaft at the mark with a hacksaw, the shaft held in a vise with soft jaws. File the cut end flat and take the burr off. **Cut aluminum is sharp:** deburr before kids handle it.
-6. Measure the cut shaft. Fit an M3 screw about 2 mm longer than the shaft (nominal 15 mm shaft -> M3 x 16). A screw that is too long can bottom out in the servo.
+6. Measure the cut shaft. Fit an M3 screw about 2 mm longer than the shaft (nominal 18 mm shaft -> M3 x 20). A screw that is too long can bottom out in the servo.
 7. Refit: shaft on the spline, new screw, the shim again, pinion teeth down on the shim, set screws tight, shim out. The screw head now sits on the hub top, below the link face.
+
+## Servo into its sled (all three geared joints and the rig, ADR-022)
+
+1. **(kids)** Plug both servo cables into the sockets on the servo's underside first.
+2. **(kids)** Lower the servo into the sled, **spline toward the sled's long end with the round boss**. The cables drop into the pocket and leave through the side exit, toward the joint's tower.
+3. **(kids)** Turn the sled over and drive **4 PA3.0 x 5 self-tapping screws** (in the servo's bag) up through the counterbored holes into the servo. Snug, not tight: they cut threads in plastic.
+4. **(adult)** Set one M3 insert in the output-end boss (from below). **(kids)** Drop an M3 nut into the hex pocket of the far-end boss (from the top, before step 2).
+5. **(kids)** Zip-tie the cables to the shelf beside the exit.
+6. Then bolt the sled to the joint plate from below: an **M3 x 10 into the insert** and an **M3 x 10 into the nut**. Set the gear mesh before tightening.
+
+Pinch point: keep fingers out from under the servo while it's being screwed in. The cable pocket is open underneath.
 
 ## Day 4: base and turntable (about 5 h of printing)
 
 1. Print the housing, deck and turntable plates. **(kids)** Check each print against `out/renders/arm_v0_side.png`.
 2. Adult: set M3 inserts into the 4 housing corner posts, the 4 platter holes and the hub/coupler holes.
 3. **(kids)** Build the base gear joint exactly like the day-2 rig. Press a 6806 bearing into the deck, the hub through it, the 80T gear on the hub **flat (web) face down**, then the base coupler tube on top with 6 M3 × 10. The coupler drops inside the gear's raised rim and clamps the web.
-4. **(kids)** Slide the base servo sled into the housing slots, with the pinion and cut shaft already fitted (see above). Set the mesh with a business card of play, then tighten 2 M3 × 12.
+4. **(kids)** Slide the base servo sled into the housing slots, with the pinion and cut shaft already fitted (see above). Set the mesh with a business card of play, then tighten the 2 M3 × 10.
 5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess, then bolt the platter to the coupler tube.
 6. Spin it by hand. It should turn freely with a small, even click of gear backlash.
 7. Screw the spring mast to the platter from underneath (2 M3 × 10 into its inserts). Leave the spring out until day 5.

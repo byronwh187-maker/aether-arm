@@ -35,6 +35,22 @@ servo:                 # Feetech STS3215 12 V (C018/C047), all six arm joints
   spline_teeth: 25
   spline_od: 5.9
   spline_offset_y: 11.43     # measured Dec 20: 0.45 in, (a2 - a1)/2 from the body ends (was 10.6 estimate)
+  shape:                     # Feetech ST3215 datasheet drawing (sec. 9) + SO-ARM100 STS3215 STEP (Apache-2.0); Dec 22
+                             # z = 0 is the flat bottom rim of the case (what the sled supports); y from the body centre
+    length: 45.4
+    width: 24.8
+    spline_y: 12.5           # datasheet: output axis 12.5 from the body centre (the Dec 20 bench reading was 11.43)
+    far_height: 31.8         # case height at the far (connector) end
+    out_step_y: 7.2          # the case steps here: the output end is 1.5 thinner top and bottom
+    out_bottom: 1.5
+    out_top: 30.3            # case top round the spline (datasheet: 29 tall + steps)
+    top_strip: [14.0, 1.1]   # raised label strip on the far end: width, height
+    block: [18.4, 10.0, 1.8, -12.4]   # raised block under the far end: width, length, drop, centre y
+    idler_boss: [6.0, 2.6]   # under the output axis: diameter, drop below the rim (datasheet 4.1 below the 29 mm case)
+    spline_boss: [9.0, 32.1] # diameter, top height (the REX shaft head seats here)
+    spline_top: 33.7         # datasheet: 3.4 above the 29 mm case
+    connectors_y: -1.5       # two 5264 3-pin sockets, side by side, flush with the bottom
+    screw_holes: [[10.25, 4.25], [10.25, -20.3]]   # +-x, y: PA3.0 x 5 self-tapping mounting screws from below
   stall_torque_kgcm: 30
   rated_torque_kgcm: 10
   stall_current_a: 2.7
@@ -93,6 +109,15 @@ test_rig:              # gear-mesh test rig for break day 2
   sled_floor: 2.0
   sled_wall_height: 15
   slot_length: 12
+
+sled:                  # removable servo sled (rig, base, shoulder, elbow); Dec 22 redesign
+  boss_od: 9.0               # solid floor round the two bolt inserts
+  cable_exit: [9.5, 2.0]     # width along the servo, and how far the exit rises above the servo bottom (-X wall, toward the tower)
+  tie_shelf: [9.5, 4.0, 1.6, 2.6]    # zip-tie shelf outside the exit: length, reach, thickness, height of the tie gap under it
+  rim_clear: 9.6             # open floor inside |x| < this: the servo sits on its side rims; boss, block and plugs drop clear
+  servo_screw: {clearance: 3.4, head: 6.2, under_head: 2.0}   # PA3.0 x 5 through the rim pads, counterbored from below
+  far_nut: {flat: 5.6, height: 2.6, boss_top_gap: 0.3}        # far sled bolt: M3 x 10 + nut (the boss sits under the far block)
+                             # bolt-on hold-down across the far end (away from the pinion), 2 M3 x 8 into inserts in two pillars
 
 # ---- Arm v0 structure (Sprint 2, printed over Christmas break days 4 to 6) ----
 module:                # one geared joint module, reused for base, shoulder and elbow

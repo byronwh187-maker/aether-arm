@@ -78,3 +78,9 @@
 - Insert hole and gear-bore boss not tested; assumed 4.2 mm and 31.8 mm (unchanged) at Byron's call, consistent with the other results.
 - Gear stage: goBILDA REX servo shaft + 2303 steel 40T, teeth down, hub up, 1.0 mm above the case (ADR-021). 80T web clamp, taller coupler, guard chimney, pinion C-shim, mast and anchor retuned. Checks: shoulder 16.0 / 16.2 kg*cm, elbow 13.2, 570 g beyond the shoulder (budget 575), reach 414 mm.
 - The printed base deck and pod lid are unchanged by the rework (same volume and size).
+
+## 2026-12-22 Sled redesign from the datasheet (ADR-022)
+- Bench: the printed sleds let the servo rock, had no cable room and nothing to hold the servo. The cause, from the Feetech ST3215 datasheet drawing: the underside has a 4.1 mm idler boss and a raised far-end block. The connectors are flush underneath at the far end, and there are four PA3.0 x 5 mounting holes.
+- New sled: rim seat, open floor and cable pocket with a side exit and tie shelf, 4 self-tapping screws, same plate slots (insert + nut). Same seat in the forearm, wrist bracket and gripper. Strap dropped. Pinion shim now 5.7 mm; cut shaft about 18 mm, M3 x 20.
+- Spline offset per datasheet 12.5 mm (was measured 11.43); pocket shifted inside the sled so printed plates still fit.
+- Byron has printed the base housing and is printing the upper arm plate; both unaffected.

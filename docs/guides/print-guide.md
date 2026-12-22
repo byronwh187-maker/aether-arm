@@ -28,13 +28,13 @@ Also measure with calipers and record the thickness of both gears (`gears.thickn
 **Plate `x2d_day2_gear_rig.3mf`** on the X2D, PETG-CF (or PLA for a first try), 0.2 mm layers, 5 walls, 30% gyroid.
 
 Assembly:
-1. **(adult)** Set 2 M3 inserts in the bottom of the servo sled and 6 in the top of the hub.
+1. **(adult)** Set 1 M3 insert in the output-end boss under the servo sled (the boss next to the round notch) and 6 in the top of the hub. Drop an M3 nut into the hex pocket of the sled's far-end boss.
 2. **(kids)** Press a 6806 bearing into the top of the tower.
 3. **(kids)** Push the hub's axle down into the bearing.
 4. **(kids)** Drop the 80T aluminum gear over the hub boss **flat (web) face down**; place the clamp ring inside the raised rim, on the web; drive 6 M3 x 10 screws.
-5. **(kids)** Put the servo in the sled, cable out the side slot. Fit the REX servo shaft and the steel 40T pinion **teeth down** on the 1 mm C-shim (`pinion_shim`, on this plate), tighten the set screws and slide the shim out. The full shaft-cutting steps are in `arm-v0-assembly.md` ("Before day 4"); for the rig you can leave the shaft uncut.
-6. **(kids)** Bolt the sled to the plate through the slots with 2 M3 x 12 screws from underneath. Slide it until the gears mesh with a tiny bit of play, then tighten.
-7. If the pinion sits higher or lower than the big gear, add shims under the sled.
+5. **(kids)** Plug the cables into the servo's underside, set the servo in the sled (spline at the insert end, cables out the side exit) and drive 4 PA3.0 x 5 self-tapping screws up through the sled floor. Fit the REX servo shaft and the steel 40T pinion **teeth down** on the 5.7 mm C-shim (`pinion_shim`, on this plate), tighten the set screws and slide the shim out. The full shaft-cutting steps are in `arm-v0-assembly.md` ("Before day 4"); for the rig you can leave the shaft uncut.
+6. **(kids)** Bolt the sled to the plate through the slots with 2 M3 x 10 screws from underneath (one into the insert, one into the nut). Slide it until the gears mesh with a tiny bit of play, then tighten.
+7. If the pinion teeth don't line up with the big gear's rim, loosen the set screws and slide the pinion until they're flush.
 
 Test: turn the servo horn by hand (power off). The big gear should turn half as far, smoothly, with no binding.
 

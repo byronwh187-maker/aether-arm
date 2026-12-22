@@ -37,7 +37,7 @@ from . import organic as og
 from . import pod
 from .params import P
 from .rig import clamp_ring, hub, servo_sled
-from .vitamins import bearing, pinion40, pinion_height, rexshaft, sts3215, wheel80
+from .vitamins import bearing, pinion40, pinion_height, rexshaft, servo_shift, sts3215, wheel80
 
 BOT = (Align.CENTER, Align.CENTER, Align.MIN)
 M, G, T, F, H = P.module, P.gears, P.tolerances, P.fasteners, P.hub
@@ -53,7 +53,8 @@ Z_BEARING_TOP = Z_FLANGE - 1.0
 Z_GEAR_TOP = Z_GEAR + G.thickness_estimate        # top of the 80T rim and the pinion teeth
 Z_COUPLER_BOT = Z_GEAR + G.wheel.web               # coupler drops into the rim pocket and clamps the thin web
 Z_HUB_TOP = Z_GEAR + pinion_height()               # steel pinion hub top (teeth down, hub up)
-SHAFT_LEN = Z_HUB_TOP - (Z_SERVO + SH)             # REX servo shaft after cutting it flush with the hub top
+Z_SHAFT_SEAT = Z_SERVO + P.servo.shape.spline_boss[1]   # REX shaft head seats on the servo's spline boss
+SHAFT_LEN = Z_HUB_TOP - Z_SHAFT_SEAT               # REX servo shaft after cutting it flush with the hub top
 Z_COUPLER_TOP = Z_GEAR_TOP + M.coupler_thickness
 CD = G.center_distance
 SLED_W = SW + T.slip_fit + 2 * P.test_rig.sled_wall
@@ -196,12 +197,47 @@ def _link_holes(part: Part, x: float, y: float = 0.0) -> Part:
 
 def _cradle(x: float, y_center: float, z0: float, height: float) -> Part:
     """Open servo cradle (servo spline +Z at (x, y_center + SOFF)), with zip-tie slots."""
-    w, l = SW + T.slip_fit, SL + T.slip_fit
-    c = Pos(x, y_center, z0) * Box(w + 6, l + 6, height, align=BOT)
+    w, l = SS.width + T.slip_fit, SS.length + T.slip_fit
+    y_center -= DSH
+    c = Pos(x, y_center, z0) * Box(SW + T.slip_fit + 6, l + 6, height, align=BOT)   # outside unchanged (cover meets it)
     c -= Pos(x, y_center, z0) * Box(w, l, height, align=BOT)
     for dy in (-l / 4, l / 4):
         c -= Pos(x, y_center + dy, z0 + height / 2) * Box(w + 6, 4, 2.5)
     return c
+
+
+# ---------------- servo seat (datasheet underside, Dec 22) ----------------
+SS = P.servo.shape
+DSH = servo_shift()                       # body centre sits this far toward -Y of the reference centre
+SPLINE_TOP = SS.spline_top                # spline top above the case's bottom rim
+
+
+def servo_pocket(height: float) -> Part:
+    """Body-shaped pocket (slip fit) in the servo's own frame (rim at z = 0, spline at y = +SOFF)."""
+    return Pos(0, -DSH, 0) * Box(SS.width + T.slip_fit, SS.length + T.slip_fit, height, align=BOT)
+
+
+def servo_seat_cuts(floor: float, cable: str = "channel") -> Part:
+    """Cuts for a floor whose top is the servo's bottom rim (servo frame, floor occupies -floor < z < 0): reliefs for
+    the output idler boss and the far-end block, a pocket under the two connectors (a channel toward -X inside the
+    floor, or a window through it), and the four PA3.0 x 5 mounting screws counterbored from below."""
+    bw, bl, bd, by = SS.block
+    cut = Pos(0, SOFF, -SS.idler_boss[1] - 0.5) * Cylinder(SS.idler_boss[0] / 2 + 0.6, SS.idler_boss[1] + 0.5, align=BOT)
+    cut += Pos(0, by - DSH, -bd - 0.5) * Box(bw + 1, bl + 1, bd + 0.5, align=BOT)
+    yc = SS.connectors_y - DSH - 1.5
+    if cable == "window":
+        cut += Pos(0, yc, -floor) * Box(2 * P.sled.rim_clear, 12, floor, align=BOT)
+    else:
+        dep = floor - 1.6
+        cut += Pos(0, yc, -dep) * Box(2 * P.sled.rim_clear, 12, dep, align=BOT)
+        cut += Pos(-SS.width / 2 - 3, yc, -dep) * Box(SS.width / 2 + 3, 10, dep, align=(Align.MIN, Align.CENTER, Align.MIN))
+    sc = P.sled.servo_screw
+    for hx, hy in SS.screw_holes:
+        for sx in (-1, 1):
+            c = Pos(sx * hx, hy - DSH, -floor)
+            cut += c * Cylinder(sc.clearance / 2, floor, align=BOT)
+            cut += c * Cylinder(sc.head / 2, floor - sc.under_head, align=BOT)
+    return cut
 
 
 # ---------------- base ----------------
@@ -483,7 +519,8 @@ def forearm() -> Part:
     part = _link_holes(part, 0)
     part += _cradle(A.forearm, -SOFF, t, 20)
     # servo pocket stays clear; cable passes from the cradle into the shell
-    part -= Pos(A.forearm, -SOFF, t) * Box(SW + T.slip_fit, SL + T.slip_fit, 60, align=BOT)
+    part -= Pos(A.forearm, -SOFF, t) * servo_pocket(60)
+    part -= Pos(A.forearm, -SOFF, t) * servo_seat_cuts(t, "channel")
     part -= Pos(SHELL_END, -SOFF, t) * Box(8, 12, 8, align=BOT)
     return part
 
@@ -524,17 +561,24 @@ def wrist_bracket() -> Part:
     plate = og.plate(og.smooth(Circle(17) + Pos((reach - 6) / 2, -10) * Rectangle(reach + 4, 56), concave=10, convex=5), t)
     plate = _horn_holes(plate, t)
     # roll servo lies on the plate, spline pointing +X; servo height runs x = reach-35 .. reach
-    l = SL + T.slip_fit
-    cx = reach - SH / 2
-    cradle = Pos(cx, -SOFF, t) * (Box(SH + 1, l + 6, 14, align=BOT) - Box(SH + 1, l, 14, align=BOT))
-    return plate + cradle
+    l = SS.length + T.slip_fit
+    x_rim = reach - SPLINE_TOP                    # servo's bottom rim plane (spline +X)
+    cx = x_rim + SS.far_height / 2
+    yb = -SOFF - DSH
+    cradle = Pos(cx, yb, t) * (Box(SS.far_height + 1, l + 6, 14, align=BOT) - Box(SS.far_height + 1, l, 14, align=BOT))
+    # back wall under the servo's bottom: the factory mounting (4 x PA3.0 x 5) and the seat reliefs
+    wall_t = 6.0
+    zc = t + SW / 2 + T.slip_fit / 2
+    wall = Pos(x_rim - wall_t / 2, yb, t) * Box(wall_t, l + 6, SS.width + 2, align=BOT)
+    seat = Location((x_rim, -SOFF, zc)) * Rot(0, 90, 0) * servo_seat_cuts(wall_t, "window")
+    return plate + cradle + wall - seat
 
 
 # ---------------- gripper (single-acting rack and pinion, fixed + moving jaw) ----------------
 GR = P.gripper
 PIN_Y = 65.0                    # pinion (gripper servo spline) position along the jaw axis
 PD = GR.pinion_module * GR.pinion_teeth
-X_PIN = 5 + SH + 4.5            # pinion hub sits on the horn face
+X_PIN = 5 + SS.spline_top + 4.5   # pinion hub sits on the horn face (spline top from the datasheet)
 X_TEETH = X_PIN + 3             # teeth start after a 3 mm hub disk
 RACK_X = (X_TEETH - 0.5, X_TEETH + 6.5)
 Z_PITCH = PD / 2
@@ -582,8 +626,11 @@ def gripper_base() -> Part:
         base -= Pos(0, HORN.bolt_circle / 2 * math.cos(a), HORN.bolt_circle / 2 * math.sin(a)) * Rot(0, 90, 0) * Cylinder(1.3, 20, align=BOT)
     base -= Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, 20, align=BOT)
     # gripper servo cradle on the front face: spline +X at (y=PIN_Y, z=0); servo length runs along Y
-    cradle = Pos(t, cy, 0) * (Box(18, l + 6, w + 6, align=(Align.MIN, Align.CENTER, Align.CENTER))
-                              - Box(18, l, w, align=(Align.MIN, Align.CENTER, Align.CENTER)))
+    lc = SS.length + T.slip_fit
+    cradle = Pos(t, cy - DSH, 0) * (Box(18, lc + 6, w + 6, align=(Align.MIN, Align.CENTER, Align.CENTER))
+                                    - Box(18, lc, w, align=(Align.MIN, Align.CENTER, Align.CENTER)))
+    # the servo's bottom rim sits on the plate face: seat reliefs, cable window to the back, 4 x PA3.0 x 5
+    base -= Location((t, PIN_Y - SOFF, 0)) * Rot(0, 90, 0) * servo_seat_cuts(t, "window")
     # rail bar above the rack with a T-slot opening downward
     # T-section rail: a slot block around the rack plus a 4 mm top web back to the plate, web cut as a Warren truss
     cx = (RACK_X[0] + RACK_X[1]) / 2
@@ -677,7 +724,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
         parts[f"{prefix}_sled"] = loc * Pos(CD, -SOFF, M.plate_thickness) * servo_sled()
         parts[f"{prefix}_servo"] = loc * Pos(CD, -SOFF, Z_SERVO) * sts3215()
         parts[f"{prefix}_pinion40"] = loc * Pos(CD, 0, Z_GEAR) * pinion40()
-        parts[f"{prefix}_rexshaft"] = loc * Pos(CD, 0, Z_SERVO + SH) * rexshaft(SHAFT_LEN)
+        parts[f"{prefix}_rexshaft"] = loc * Pos(CD, 0, Z_SHAFT_SEAT) * rexshaft(SHAFT_LEN)
 
     # base
     base_loc = Location((0, 0, BASE.feet_height))
@@ -727,11 +774,11 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["forearm_cover"] = fa * Pos(0, 0, LK.shell_height) * forearm_cover()
     t = LK.thickness
     parts["wrist_pitch_servo"] = fa * Pos(A.forearm, -SOFF, t) * sts3215()
-    pitch_horn = fa * Location((A.forearm, 0, t + SH + 4.5))
+    pitch_horn = fa * Location((A.forearm, 0, t + SPLINE_TOP + 4.5))
 
     # wrist bracket + roll servo (spline +X in bracket frame)
     parts["wrist_bracket"] = pitch_horn * wrist_bracket()
-    roll_servo_loc = pitch_horn * Location((WR.bracket_reach - SH, 0, 5 + SW / 2 + T.slip_fit / 2)) * Rot(0, 90, 0)
+    roll_servo_loc = pitch_horn * Location((WR.bracket_reach - SPLINE_TOP, 0, 5 + SW / 2 + T.slip_fit / 2)) * Rot(0, 90, 0)
     parts["wrist_roll_servo"] = roll_servo_loc * Pos(0, -SOFF, 0) * sts3215()
     roll_horn = pitch_horn * Location((WR.bracket_reach + 4.5, 0, 5 + SW / 2 + T.slip_fit / 2))
 
@@ -779,7 +826,7 @@ def kinematics() -> dict:
     ua = _upper_arm_location(up * Location((0, 0, Z_COUPLER_TOP)))
     fa = _forearm_location(ua * Location((0, 0, Z_COUPLER_TOP)))
     t = LK.thickness
-    pitch_horn = fa * Location((A.forearm, 0, t + SH + 4.5))
+    pitch_horn = fa * Location((A.forearm, 0, t + SPLINE_TOP + 4.5))
     roll_horn = pitch_horn * Location((WR.bracket_reach + 4.5, 0, 5 + SW / 2 + T.slip_fit / 2))
     gr = Location(Plane(origin=roll_horn.position, x_dir=(1, 0, 0), z_dir=(0, 0, 1)))
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
@@ -804,11 +851,13 @@ def kinematics() -> dict:
 
 
 def pinion_shim() -> Part:
-    """C-shaped setting shim: lay it on the servo case around the shaft head, rest the pinion on it, tighten the
-    set screws, slide it out. Gives the pinion_gap above the case. One shim serves all three joints."""
-    t = M.pinion_gap
-    s = Cylinder(15, t, align=BOT) - Cylinder((G.servo_shaft.head_od + 1.0) / 2, t, align=BOT)
-    s -= Pos(8, 0, 0) * Box(16, G.servo_shaft.head_od + 1.0, t, align=BOT)       # open side slides past the head
+    """C-shaped setting shim: lay it on the servo case top round the spline boss and shaft head, rest the pinion
+    on it, tighten the set screws, slide it out. Its thickness puts the pinion teeth level with the 80T rim.
+    One shim serves all three joints."""
+    t = Z_GEAR - Z_SERVO - P.servo.shape.out_top
+    hole = G.servo_shaft.head_od + 1.0
+    s = Cylinder(15, t, align=BOT) - Cylinder(hole / 2, t, align=BOT)
+    s -= Pos(8, 0, 0) * Box(16, hole, t, align=BOT)                               # open side slides past the head
     s += Pos(-19, 0, 0) * Box(12, 10, t, align=BOT)                               # finger tab
     return s
 
