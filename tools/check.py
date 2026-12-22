@@ -19,11 +19,11 @@ from cad import arm, coupons, rig
 from cad.params import P
 
 # Pairs whose envelopes overlap by design (name suffixes): gear teeth mesh; pinion sits on the spline.
-EXPECTED_SUFFIX = {("wheel80", "pinion40"), ("servo", "pinion40")}
+EXPECTED_SUFFIX = {("wheel80", "pinion40"), ("servo", "pinion40"), ("servo", "rexshaft"), ("pinion40", "rexshaft")}
 fails: list[str] = []
 
 PRINT_DENSITY = 1.30 * 0.55   # g/cm3: PETG-CF times an effective fill factor (5 walls, 30% gyroid)
-VITAMIN_G = {"servo": 55.0, "pinion40": 18.0, "wheel80": 21.0, "bearing": 20.0}
+VITAMIN_G = {"servo": 55.0, "pinion40": 31.0, "rexshaft": 3.0, "wheel80": 21.0, "bearing": 20.0}   # steel pinion (Dec 21)
 
 
 def _expected(a: str, b: str) -> bool:

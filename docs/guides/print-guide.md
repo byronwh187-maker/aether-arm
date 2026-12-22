@@ -31,8 +31,8 @@ Assembly:
 1. **(adult)** Set 2 M3 inserts in the bottom of the servo sled and 6 in the top of the hub.
 2. **(kids)** Press a 6806 bearing into the top of the tower.
 3. **(kids)** Push the hub's axle down into the bearing.
-4. **(kids)** Drop the 80T aluminum gear over the hub boss; place the clamp ring on top; drive 6 M3 x 10 screws.
-5. **(kids)** Put the servo in the sled, cable out the side slot. Press the brass 40T pinion onto the spline and fit its screw.
+4. **(kids)** Drop the 80T aluminum gear over the hub boss **flat (web) face down**; place the clamp ring inside the raised rim, on the web; drive 6 M3 x 10 screws.
+5. **(kids)** Put the servo in the sled, cable out the side slot. Fit the REX servo shaft and the steel 40T pinion **teeth down** on the 1 mm C-shim (`pinion_shim`, on this plate), tighten the set screws and slide the shim out. The full shaft-cutting steps are in `arm-v0-assembly.md` ("Before day 4"); for the rig you can leave the shaft uncut.
 6. **(kids)** Bolt the sled to the plate through the slots with 2 M3 x 12 screws from underneath. Slide it until the gears mesh with a tiny bit of play, then tighten.
 7. If the pinion sits higher or lower than the big gear, add shims under the sled.
 

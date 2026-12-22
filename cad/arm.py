@@ -37,7 +37,7 @@ from . import organic as og
 from . import pod
 from .params import P
 from .rig import clamp_ring, hub, servo_sled
-from .vitamins import bearing, pinion40, sts3215, wheel80
+from .vitamins import bearing, pinion40, pinion_height, rexshaft, sts3215, wheel80
 
 BOT = (Align.CENTER, Align.CENTER, Align.MIN)
 M, G, T, F, H = P.module, P.gears, P.tolerances, P.fasteners, P.hub
@@ -50,7 +50,10 @@ Z_SERVO = M.plate_thickness + M.sled_floor
 Z_GEAR = Z_SERVO + SH + M.pinion_gap
 Z_FLANGE = Z_GEAR - H.flange_thickness
 Z_BEARING_TOP = Z_FLANGE - 1.0
-Z_GEAR_TOP = Z_GEAR + G.thickness_estimate
+Z_GEAR_TOP = Z_GEAR + G.thickness_estimate        # top of the 80T rim and the pinion teeth
+Z_COUPLER_BOT = Z_GEAR + G.wheel.web               # coupler drops into the rim pocket and clamps the thin web
+Z_HUB_TOP = Z_GEAR + pinion_height()               # steel pinion hub top (teeth down, hub up)
+SHAFT_LEN = Z_HUB_TOP - (Z_SERVO + SH)             # REX servo shaft after cutting it flush with the hub top
 Z_COUPLER_TOP = Z_GEAR_TOP + M.coupler_thickness
 CD = G.center_distance
 SLED_W = SW + T.slip_fit + 2 * P.test_rig.sled_wall
@@ -123,6 +126,13 @@ def gear_guard() -> Part:
     outer = og.offset(inner, GD.wall)
     g = Pos(0, 0, Z_GUARD) * extrude(outer - inner, amount=Z_LID - Z_GUARD)
     g += Pos(0, 0, Z_LID) * extrude(outer - Circle(M.coupler_od / 2 + 1.2), amount=GD.lid)
+    # the steel pinion hub rises through the lid: slot (the sled slides to set mesh) + chimney around the set screw
+    travel = P.test_rig.slot_length - F.m3_clearance
+    hole = Pos(CD, 0) * SlotCenterToCenter(travel, G.pinion.hub_od + 2 * GD.clearance)
+    chim = og.offset(hole, GD.wall)
+    z_chim = Z_COUPLER_TOP - 0.6
+    g += Pos(0, 0, Z_LID) * extrude(chim, amount=z_chim - Z_LID)
+    g -= Pos(0, 0, Z_LID - 0.01) * extrude(hole, amount=z_chim - Z_LID + 0.02)
     for x, y in _guard_posts():
         g += Pos(x, y, t) * Cylinder(GD.post_r, Z_GUARD - t, align=BOT)              # ends at the skirt, below the gear
         g -= Pos(x, y, t) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
@@ -150,17 +160,26 @@ def medallion(cable_notch: bool = False) -> Part:
 
 def coupler(tube_height: float = 0.0) -> Part:
     """Output coupler: clamps the 80T gear to the hub and gives links a bolt face (4 inserts on the top)."""
-    c = Cylinder(M.coupler_od / 2, M.coupler_thickness, align=BOT)
-    top = M.coupler_thickness
+    h = Z_COUPLER_TOP - Z_COUPLER_BOT            # from the gear web up to the link face
+    c = Cylinder(M.coupler_od / 2, h, align=BOT)
+    top = h
     if tube_height:
         c += Pos(0, 0, top) * Cylinder(20, tube_height, align=BOT)
         top += tube_height
     c -= Cylinder(H.wire_bore / 2, top, align=BOT)
     for i in range(H.clamp_bolts):
         loc = Location((0, 0, 0), (0, 0, 360 / H.clamp_bolts * i))
-        c -= loc * Pos(H.clamp_bolt_circle / 2, 0, 0) * Cylinder(F.m3_clearance / 2, M.coupler_thickness, align=BOT)
-        c -= loc * Pos(H.clamp_bolt_circle / 2, 0, M.coupler_thickness - 3.2) * Cylinder(3.1, 3.2, align=BOT)
+        c -= loc * Pos(H.clamp_bolt_circle / 2, 0, 0) * Cylinder(F.m3_clearance / 2, h, align=BOT)
+        c -= loc * Pos(H.clamp_bolt_circle / 2, 0, 2.8) * Cylinder(3.1, h - 2.8, align=BOT)   # deep counterbore: M3x8 still
     r = (15 if tube_height else M.link_bolt_circle / 2)
+    if not tube_height and h > 10:
+        # lightening groove from below (ADR-011): keeps the web contact inside r 15 and the rim of the link face,
+        # with solid bosses round the four link inserts
+        groove = Cylinder(21.2, h - 4, align=BOT) - Cylinder(15.0, h - 4, align=BOT)
+        for i in range(4):
+            loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
+            groove -= loc * Pos(r, 0, 0) * Cylinder(F.m3_insert_hole / 2 + 2.2, h, align=BOT)
+        c -= groove
     for i in range(4):
         loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
         c -= loc * Pos(r, 0, top - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
@@ -658,12 +677,13 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
         parts[f"{prefix}_sled"] = loc * Pos(CD, -SOFF, M.plate_thickness) * servo_sled()
         parts[f"{prefix}_servo"] = loc * Pos(CD, -SOFF, Z_SERVO) * sts3215()
         parts[f"{prefix}_pinion40"] = loc * Pos(CD, 0, Z_GEAR) * pinion40()
+        parts[f"{prefix}_rexshaft"] = loc * Pos(CD, 0, Z_SERVO + SH) * rexshaft(SHAFT_LEN)
 
     # base
     base_loc = Location((0, 0, BASE.feet_height))
     parts["base_housing"] = base_loc * base_housing()
     module_stack("base", base_loc)
-    parts["base_coupler"] = base_loc * Pos(0, 0, Z_GEAR_TOP) * coupler(BASE_TUBE)
+    parts["base_coupler"] = base_loc * Pos(0, 0, Z_COUPLER_BOT) * coupler(BASE_TUBE)
     parts["base_deck"] = base_loc * Pos(0, 0, Z_DECK) * base_deck()
     parts["platter"] = base_loc * Pos(0, 0, Z_PLATTER) * platter()
     # rear electronics pod (ADR-017)
@@ -684,7 +704,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     up = _upright_location()
     parts["shoulder_upright"] = up * shoulder_upright()
     module_stack("shoulder", up)
-    parts["shoulder_coupler"] = up * Pos(0, 0, Z_GEAR_TOP) * coupler()
+    parts["shoulder_coupler"] = up * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["shoulder_guard"] = up * gear_guard()
     parts["shoulder_medallion"] = up * Rot(180, 0, 0) * medallion(cable_notch=True)
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
@@ -695,7 +715,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     ua = _upper_arm_location(shoulder_out)
     parts["upper_arm"] = ua * upper_arm()
     module_stack("elbow", ua)
-    parts["elbow_coupler"] = ua * Pos(0, 0, Z_GEAR_TOP) * coupler()
+    parts["elbow_coupler"] = ua * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["elbow_guard"] = ua * gear_guard()
     parts["elbow_medallion"] = ua * Rot(180, 0, 0) * medallion()
     parts["upper_arm_cover"] = ua * Pos(0, 0, LK.shell_height) * upper_arm_cover()
@@ -729,11 +749,12 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
     "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_pi_stack",
              "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b", "base_servo_board",
+             "base_rexshaft",
              *[f"base_foot_{i + 1}" for i in range(6)]],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
-            "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast"],
+            "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast", "shoulder_rexshaft"],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
-              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion"],
+              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft"],
     "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "forearm", "forearm_cover", "wrist_pitch_servo"],
     "wrist": ["wrist_bracket", "wrist_roll_servo"],
     "hand": ["gripper_base", "gripper_servo", "gripper_pinion"],
@@ -782,6 +803,16 @@ def kinematics() -> dict:
     }
 
 
+def pinion_shim() -> Part:
+    """C-shaped setting shim: lay it on the servo case around the shaft head, rest the pinion on it, tighten the
+    set screws, slide it out. Gives the pinion_gap above the case. One shim serves all three joints."""
+    t = M.pinion_gap
+    s = Cylinder(15, t, align=BOT) - Cylinder((G.servo_shaft.head_od + 1.0) / 2, t, align=BOT)
+    s -= Pos(8, 0, 0) * Box(16, G.servo_shaft.head_od + 1.0, t, align=BOT)       # open side slides past the head
+    s += Pos(-19, 0, 0) * Box(12, 10, t, align=BOT)                               # finger tab
+    return s
+
+
 def all_parts() -> dict[str, Part]:
     return {
         "base_housing": base_housing(),
@@ -806,6 +837,7 @@ def all_parts() -> dict[str, Part]:
         "gripper_base": gripper_base(),
         "gripper_rack": gripper_rack(),
         "gripper_pinion": gripper_pinion(),
+        "pinion_shim": pinion_shim(),
     }
 
 

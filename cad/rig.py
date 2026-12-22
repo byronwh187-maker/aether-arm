@@ -3,14 +3,15 @@
 Layout (Z up, plate origin at the tower axis):
   feet -> base plate -> bearing tower with 6806 pocket -> printed hub (axle + flange + boss)
   -> aluminum 80T gear on the boss -> clamp ring bolted into the hub.
-  A sliding servo sled carries the STS3215 with the brass 40T pinion; two slots let you set the mesh by feel.
+  A sliding servo sled carries the STS3215 with the steel 40T pinion on a REX servo shaft (teeth down, hub up);
+  two slots let you set the mesh by feel.
 """
 from __future__ import annotations
 
 from build123d import Align, Box, Cylinder, Location, Part, Pos, SlotCenterToCenter, extrude
 
 from .params import P
-from .vitamins import bearing, pinion40, sts3215, wheel80
+from .vitamins import bearing, pinion40, pinion_height, rexshaft, sts3215, wheel80
 
 BOT = (Align.CENTER, Align.CENTER, Align.MIN)
 R = P.test_rig
@@ -20,7 +21,7 @@ B = P.bearings.b6806
 G = P.gears
 
 SLED_FLOOR = 6.0       # thick enough for heat-set inserts from below
-PINION_GAP = 0.5       # pinion sits this far above the servo body
+PINION_GAP = P.module.pinion_gap   # steel pinion teeth sit this far above the servo case (set with the C-shim)
 SPACER = 1.0           # hub shoulder that rides on the bearing inner ring only
 
 
@@ -80,7 +81,7 @@ def shim(thickness: float) -> Part:
 
 def hub() -> Part:
     """Hollow axle (into the 6806) + shoulder + flange + boss that fits the 32 mm gear bore."""
-    boss_h = G.thickness_estimate - 0.3   # clamp ring squeezes the gear
+    boss_h = G.wheel.web - 0.3   # the clamp ring / coupler squeezes the gear's thin web (rim pocket is above it)
     axle_d = B.id + T.axle_on_bearing
     axle = Cylinder(axle_d / 2, H.axle_length, align=BOT)
     shoulder = Pos(0, 0, H.axle_length) * Cylinder((B.id + 4) / 2, SPACER, align=BOT)
@@ -118,7 +119,7 @@ def all_parts() -> dict[str, Part]:
 def assembly() -> dict[str, Part]:
     """Printed parts plus vitamins in their assembled positions, for renders and interference checks."""
     hub_z = Z["bearing_top"] - H.axle_length
-    gear_top = Z["gear_bottom"] + G.thickness_estimate  # boss is 0.3 mm shorter, so the ring squeezes the gear
+    web_top = Z["gear_bottom"] + G.wheel.web  # boss is 0.3 mm shorter, so the ring squeezes the web
     return {
         "base_plate": base_plate(),
         "sled": Pos(SERVO_X, SERVO_Y, Z["plate_top"]) * servo_sled(),
@@ -126,6 +127,8 @@ def assembly() -> dict[str, Part]:
         "bearing": Pos(TOWER_X, 0, Z["bearing_top"] - B.width) * bearing(B),
         "hub": Pos(TOWER_X, 0, hub_z) * hub(),
         "wheel80": Pos(TOWER_X, 0, Z["gear_bottom"]) * wheel80(),
-        "clamp_ring": Pos(TOWER_X, 0, gear_top) * clamp_ring(),
+        "clamp_ring": Pos(TOWER_X, 0, web_top) * clamp_ring(),
         "pinion40": Pos(SERVO_X, 0, Z["gear_bottom"]) * pinion40(),
+        "rexshaft": Pos(SERVO_X, 0, Z["servo_bottom"] + P.servo.body[2])
+        * rexshaft(Z["gear_bottom"] + pinion_height() - Z["servo_bottom"] - P.servo.body[2]),
     }

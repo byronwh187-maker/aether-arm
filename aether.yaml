@@ -27,7 +27,7 @@ fasteners:
   m3_clearance: 3.4
   m3_insert_hole: 4.2    # verify with coupon: insert kit B0GSVNSV27
   m3_insert_depth: 5.5
-  m2_tap: 1.7
+  m2_tap: 1.8            # Dec 21: coupon best = largest (1.8) on P2S PLA
 
 servo:                 # Feetech STS3215 12 V (C018/C047), all six arm joints
   model: STS3215
@@ -42,11 +42,15 @@ servo:                 # Feetech STS3215 12 V (C018/C047), all six arm joints
 
 gears:                 # ServoCity MOD 0.8, 2:1 stage on base, shoulder, elbow (ADR-009)
   module: 0.8
-  pinion: {sku: 2305-0025-0040, teeth: 40, material: brass}
-  wheel:  {sku: 2302-0032-0080, teeth: 80, bore: 32.0, material: aluminum}
+  pinion: {sku: 2303-4008-0040, teeth: 40, material: steel, face: 6.0, hub_od: 15.0, hub_length: 8.0, recess: [11.0, 3.0]}
+                             # Dec 21: goBILDA steel pinion on an 8mm REX servo shaft, teeth DOWN (the shaft head sits in the
+                             # 11 x 3 mm recess), hub UP. Replaces the brass spline pinion, which hit the STS3215 case.
+  wheel:  {sku: 2302-0032-0080, teeth: 80, bore: 32.0, material: aluminum, web: 3.18, rim_radial: 4.0}  # Dec 21: web 0.125 in, flush with the face that sits on the hub flange
   center_distance: 48.0
   thickness_estimate: 5.97   # measured Dec 20: both gears 0.235 in (was 5.0 estimate)
   ratio: 2.0
+  servo_shaft: {sku: 1922-0025-0036, head_od: 10.0, head_h: 3.5, shaft_d: 8.0, length: 36.0, cut_above_hub: 0.0}
+                             # goBILDA 8mm REX servo shaft: head fits the 0.43 in case relief. Cut flush with the pinion hub top.
 
 bearings:
   b608:  {id: 8,  od: 22, width: 7}
@@ -76,7 +80,7 @@ arm:                   # proposed geometry, refined in Sprint 2
   upper_arm: 140          # ADR-013: set by the stock spring (Century 80622, 70% balance) and the torque margin
   forearm: 125
   torque_margin: 0.9      # joints may use at most 90% of the geared rating (worst case, stretched level)
-  mass_budget_g: 560      # printed + bought mass beyond the shoulder; raised from 530 for the gear guard, shell and caps (ADR-013)
+  mass_budget_g: 575      # raised from 560 (Dec 21): steel pinion + REX shaft at the elbow (+16 g bought metal); torque check is the real gate (ADR-021)
   wrist_to_tool: 70
   payload_g: 300
 
@@ -95,9 +99,9 @@ module:                # one geared joint module, reused for base, shoulder and 
   plate_thickness: 6.0
   tower_od: 52.0
   sled_floor: 6.0
-  pinion_gap: 0.5
+  pinion_gap: 1.0           # Dec 21: pinion teeth above the servo case; set with the printed C-shim
   coupler_od: 46.0
-  coupler_thickness: 6.0
+  coupler_thickness: 12.5  # Dec 21: was 6.0; link face clears the steel pinion hub (top 14 mm above the gear face) plus the M3 screw head on the cut shaft
   link_bolt_circle: 36.0     # link-to-coupler bolts (M3 into inserts in the coupler)
 
 lazy_susan:            # Woodpeckers 4 inch (B0996XVFN1); verify on arrival
@@ -144,10 +148,10 @@ gripper:
   plate: [70, 90, 5]
 
 spring:                # shoulder counterbalance, zero-length type (ADR-013)
-  anchor_above_axis: 22.9    # cord guide on the mast, above the shoulder axis (tuned to the 0.89 N/mm spring)
+  anchor_above_axis: 23.2    # cord guide on the mast, above the shoulder axis (tuned to the 0.89 N/mm spring; Dec 21 +0.3 for the steel pinion)
   arm_eyelet: 40.0           # cord eyelet on the upper arm, from the shoulder axis
   balance_fraction: 0.70     # share of the arm's own weight cancelled (must stay < 1: unpowered arm sinks)
-  mast_y: -57.5              # world y of the mast centre plane (clear of the upper arm shell)
+  mast_y: -64.5              # world y of the mast centre plane (clear of the upper arm shell); Dec 21: -7 with the taller coupler
   mast_thickness: 17.0
   mast_root_depth: 44.0      # profile depth at the platter (moment root)
   mast_tip_depth: 18.0
@@ -227,7 +231,7 @@ electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single p
 physics:               # simulation assumptions (rung 3). Every number here is an assumption until measured.
   printed_density_g_cm3: 1.30        # PETG-CF solid density
   fill_factor: 0.55                  # 5 walls + 30% gyroid, as an effective share of solid
-  vitamin_mass_g: {servo: 55, pinion40: 18, wheel80: 21, bearing: 20}
+  vitamin_mass_g: {servo: 55, pinion40: 31, rexshaft: 3, wheel80: 21, bearing: 20}
   hardware_allowance: 0.05           # screws, inserts, cables: +5% on each link's mass
   servo_stall_nm: 2.94               # 30 kg*cm at 12 V (datasheet)
   servo_rated_nm: 0.98               # 10 kg*cm (datasheet)

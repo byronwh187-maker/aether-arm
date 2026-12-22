@@ -6,7 +6,7 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 
 ## Safety for young builders
 
-- **Pinch points:** the brass pinion and aluminum gear mesh at every geared joint. The rack and pinion in the gripper can also pinch. Keep fingers out of gear meshes and jaws whenever the 12 V supply is plugged in. Only an adult plugs in power.
+- **Pinch points:** the steel pinion and aluminum gear mesh at every geared joint. The pinion hub's M5 set screw spins inside the guard chimney; keep the guards on whenever the arm runs. The rack and pinion in the gripper can also pinch. Keep fingers out of gear meshes and jaws whenever the 12 V supply is plugged in. Only an adult plugs in power.
 - **Hot parts:** the nozzle (up to 300 °C) and the bed (up to 100 °C) stay hot after a print ends. Wait for the bed to cool below 40 °C before removing plates. Heat-set inserts go in with a soldering iron at about 230 °C, so this is an adult job; kids can place the inserts on the holes first.
 - **Truss windows** in the gripper and arm are finger-sized: keep fingers out of them while the arm moves.
 - **The shoulder spring stores energy.** Only an adult hooks, tensions or unhooks it, with the arm resting horizontal on a support. Never let go of a tensioned cord, and keep faces away from the mast top while rigging. Replace the cord at the first frayed strand.
@@ -49,12 +49,24 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 
 Bought for the spring: one Century Spring 80622 extension spring (MW Components 80622CS; 0.89 N/mm, 10.67 mm OD, 44.45 mm long) and 1.5 mm braided Dyneema or fishing cord.
 
+## Before day 4: prepare the three pinion shafts (adult, about 30 min)
+
+Bought per geared joint (base, shoulder, elbow): one goBILDA 8mm REX servo shaft (1922-0025-0036) and one goBILDA 2303 steel 40T pinion (2303-4008-0040), plus an M3 socket-head screw about 16 mm long. The brass spline pinions are no longer used (ADR-021).
+
+1. Push the shaft's splined head onto the servo spline and screw it down with its long M3 screw.
+2. Lay the printed **C-shim** (`pinion_shim`, 1 mm) on the servo case around the shaft head. Slide the pinion down the shaft **teeth first, hub up** until it rests on the shim. The shaft head drops into the recess under the teeth.
+3. Tighten both M5 set screws (2.5 mm hex) onto the flats of the shaft. Slide the shim out sideways.
+4. Mark the shaft level with the top of the pinion hub. Take the shaft off the servo.
+5. **Adult:** cut the shaft at the mark with a hacksaw, the shaft held in a vise with soft jaws. File the cut end flat and take the burr off. **Cut aluminum is sharp:** deburr before kids handle it.
+6. Measure the cut shaft. Fit an M3 screw about 2 mm longer than the shaft (nominal 15 mm shaft -> M3 x 16). A screw that is too long can bottom out in the servo.
+7. Refit: shaft on the spline, new screw, the shim again, pinion teeth down on the shim, set screws tight, shim out. The screw head now sits on the hub top, below the link face.
+
 ## Day 4: base and turntable (about 5 h of printing)
 
 1. Print the housing, deck and turntable plates. **(kids)** Check each print against `out/renders/arm_v0_side.png`.
 2. Adult: set M3 inserts into the 4 housing corner posts, the 4 platter holes and the hub/coupler holes.
-3. **(kids)** Build the base gear joint exactly like the day-2 rig. Press a 6806 bearing into the deck, the hub through it, the 80T gear on the hub, then the base coupler tube on top with 6 M3 × 10.
-4. **(kids)** Slide the base servo sled into the housing slots, with the brass pinion on the spline. Set the mesh with a business card of play, then tighten 2 M3 × 12.
+3. **(kids)** Build the base gear joint exactly like the day-2 rig. Press a 6806 bearing into the deck, the hub through it, the 80T gear on the hub **flat (web) face down**, then the base coupler tube on top with 6 M3 × 10. The coupler drops inside the gear's raised rim and clamps the web.
+4. **(kids)** Slide the base servo sled into the housing slots, with the pinion and cut shaft already fitted (see above). Set the mesh with a business card of play, then tighten 2 M3 × 12.
 5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess, then bolt the platter to the coupler tube.
 6. Spin it by hand. It should turn freely with a small, even click of gear backlash.
 7. Screw the spring mast to the platter from underneath (2 M3 × 10 into its inserts). Leave the spring out until day 5.
@@ -74,7 +86,7 @@ Bought for the spring: one Century Spring 80622 extension spring (MW Components 
 7. Before fitting each pinion, give the servo its ID and center it from the Pi (follow the `bringup-servo` skill):
    - `aether servo set-id 1 <id> --yes`, with only that servo connected.
    - `aether servo center <id>`.
-   - Fit the pinion with the arm upright, so the zero pose is upright.
+   - Fit the pinion (teeth down on the C-shim, set screws tight) with the arm upright, so the zero pose is upright.
 
    **(kids)** can practise every command first with `--mock`, which needs no hardware.
 
