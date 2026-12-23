@@ -76,9 +76,9 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 
 1. Print the housing, deck and turntable plates. **(kids)** Check each print against `out/renders/arm_v0_side.png`.
 2. Adult: set M3 inserts into the 4 housing corner posts, the 4 platter holes, the 6 holes in the top face of each hub and the 4 plain holes in the top face of each coupler. The coupler's 6 counterbored holes take no inserts: they are clearance holes for the clamp screws.
-3. **(kids)** Build the base gear joint (step by step in `Hub_joint_assembly.pdf`). Press a 6806 bearing into the pocket on top of the housing's tower, push the hub's axle down into it, drop the 80T gear on the hub **flat (web) face down**, then set the base coupler tube in the gear's rim pocket, grooved face down, and drive **6 M3 × 8** down through its counterbores into the hub's inserts. The coupler clamps the gear's web against the hub flange. (M3 × 10 is too long: it bottoms out in the hub before it clamps.)
+3. **(kids)** Build the base gear joint (step by step in `Hub_joint_assembly.pdf`). Press a 6806 bearing into the pocket on top of the housing's tower, push the hub's axle down into it, drop the 80T gear on the hub **flat (web) face down**, then set the base coupler tube in the gear's rim pocket, tube up, and drop **6 M3 × 8** down the counterbores that run through the tube, into the hub's inserts (2.5 mm key, about 26 mm reach). The coupler clamps the gear's web against the hub flange. (M3 × 10 is too long: it bottoms out in the hub before it clamps.)
 4. **(kids)** Slide the base servo sled into the housing slots, with the pinion and cut shaft already fitted (see above). Set the mesh with a business card of play, then tighten the 2 M3 × 10.
-5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess, then bolt the platter to the coupler tube.
+5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess. Adult: set 3 M3 inserts in the tube top (the 3 plain holes). Bolt the platter to the tube with 3 M3 × 8 down through its counterbored holes (ADR-024).
 6. Spin it by hand. It should turn freely with a small, even click of gear backlash.
 7. Screw the spring mast to the platter from underneath (2 M3 × 10 into its inserts). Leave the spring out until day 5.
 

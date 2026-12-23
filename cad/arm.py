@@ -172,6 +172,10 @@ def medallion(cable_notch: bool = False) -> Part:
     return m
 
 
+BASE_PLATTER_SCREWS = (90.0, 210.0, 330.0)   # midway between the 6 clamp counterbores
+BASE_PLATTER_R = 16.0
+
+
 def coupler(tube_height: float = 0.0) -> Part:
     """Output coupler: clamps the 80T gear to the hub and gives links a bolt face (4 inserts on the top)."""
     h = Z_COUPLER_TOP - Z_COUPLER_BOT            # from the gear web up to the link face
@@ -184,8 +188,15 @@ def coupler(tube_height: float = 0.0) -> Part:
     for i in range(H.clamp_bolts):
         loc = Location((0, 0, 0), (0, 0, 360 / H.clamp_bolts * i))
         c -= loc * Pos(H.clamp_bolt_circle / 2, 0, 0) * Cylinder(F.m3_clearance / 2, h, align=BOT)
-        c -= loc * Pos(H.clamp_bolt_circle / 2, 0, 2.8) * Cylinder(3.1, h - 2.8, align=BOT)   # deep counterbore: M3x8 still
-    r = (15 if tube_height else M.link_bolt_circle / 2)
+        # deep counterbore, open right through the top (and through the base tube, Dec 22 fix): M3 x 8 still
+        c -= loc * Pos(H.clamp_bolt_circle / 2, 0, 2.8) * Cylinder(3.1, top - 2.8, align=BOT)
+    if tube_height:
+        # platter screws: 3 inserts in the tube top, between the clamp counterbores (ADR-024)
+        for a in BASE_PLATTER_SCREWS:
+            loc = Location((0, 0, 0), (0, 0, a))
+            c -= loc * Pos(BASE_PLATTER_R, 0, top - F.m3_insert_depth) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+        return c
+    r = M.link_bolt_circle / 2
     if not tube_height and h > 10:
         # lightening groove from below (ADR-011): keeps the web contact inside r 15 and the rim of the link face,
         # with solid bosses round the four link inserts
@@ -309,9 +320,10 @@ def base_deck() -> Part:
 def platter() -> Part:
     p = Cylinder(BASE.platter_d / 2, BASE.platter_thickness, align=BOT)
     p -= Cylinder(H.wire_bore / 2, BASE.platter_thickness, align=BOT)
-    for i in range(4):
-        loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
-        p -= loc * Pos(15, 0, 0) * Cylinder(F.m3_clearance / 2, BASE.platter_thickness, align=BOT)
+    for a in BASE_PLATTER_SCREWS:      # 3 M3 x 8 down into the coupler tube; heads counterbored flush (the upright foot sits over one)
+        loc = Location((0, 0, 0), (0, 0, a))
+        p -= loc * Pos(BASE_PLATTER_R, 0, 0) * Cylinder(F.m3_clearance / 2, BASE.platter_thickness, align=BOT)
+        p -= loc * Pos(BASE_PLATTER_R, 0, BASE.platter_thickness - 3.3) * Cylinder(3.1, 3.3, align=BOT)
     for x, y in UPRIGHT_FOOT_BOLTS:
         p -= Pos(x, y, 0) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=(Align.CENTER, Align.CENTER, Align.MAX)).moved(Location((0, 0, BASE.platter_thickness)))
     # spoked wheel: kidney windows between 6 spokes, skipping the sector under the upright foot

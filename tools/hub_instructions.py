@@ -49,7 +49,7 @@ def insert():
     return Cylinder(INSERT_OD / 2, INSERT_L, align=BOT) - Cylinder(1.5, INSERT_L, align=BOT)
 
 
-def stack():
+def stack(base: bool = False):
     """Parts in the joint's own frame (z up the joint axis), as assembled."""
     plate = Cylinder(42, T, align=BOT)
     tower = arm.module_features(plate, back_features=False)
@@ -62,7 +62,7 @@ def stack():
         "bearing": Pos(0, 0, arm.Z_BEARING_TOP - B6.width) * bearing(B6),
         "hub": Pos(0, 0, hub_z) * hp,
         "wheel": Pos(0, 0, arm.Z_GEAR) * wheel80(),
-        "coupler": Pos(0, 0, arm.Z_COUPLER_BOT) * arm.coupler(),
+        "coupler": Pos(0, 0, arm.Z_COUPLER_BOT) * arm.coupler(arm.BASE_TUBE if base else 0.0),
     }
     r = H.clamp_bolt_circle / 2
     hub_ins, clamp = [], []
@@ -72,14 +72,25 @@ def stack():
         clamp.append(loc * Pos(r, 0, arm.Z_COUPLER_BOT + 2.8 + 3.0) * shcs(8))
     parts["hub_inserts"] = sum(hub_ins[1:], hub_ins[0])
     parts["clamp_screws"] = sum(clamp[1:], clamp[0])
-    rl = M.link_bolt_circle / 2
     cins, lscr = [], []
-    link = Pos(0, 0, arm.Z_COUPLER_TOP) * Cylinder(32, T, align=BOT) - Pos(0, 0, arm.Z_COUPLER_TOP) * Cylinder(H.wire_bore / 2, T, align=BOT)
-    for i in range(4):
-        loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
-        cins.append(loc * Pos(rl, 0, arm.Z_COUPLER_TOP - INSERT_L) * insert())
-        lscr.append(loc * Pos(rl, 0, arm.Z_COUPLER_TOP + T + 3.0) * shcs(10))
-        link -= loc * Pos(rl, 0, arm.Z_COUPLER_TOP) * Cylinder(F.m3_clearance / 2, T, align=BOT)
+    if base:
+        ztop = arm.Z_COUPLER_TOP + arm.BASE_TUBE
+        pt = P.base.platter_thickness
+        link = Pos(0, 0, ztop) * Cylinder(40, pt, align=BOT) - Pos(0, 0, ztop) * Cylinder(H.wire_bore / 2, pt, align=BOT)
+        for a in arm.BASE_PLATTER_SCREWS:
+            loc = Location((0, 0, 0), (0, 0, a))
+            cins.append(loc * Pos(arm.BASE_PLATTER_R, 0, ztop - INSERT_L) * insert())
+            lscr.append(loc * Pos(arm.BASE_PLATTER_R, 0, ztop + pt - 3.3 + 3.0) * shcs(8))
+            link -= loc * Pos(arm.BASE_PLATTER_R, 0, ztop) * Cylinder(F.m3_clearance / 2, pt, align=BOT)
+            link -= loc * Pos(arm.BASE_PLATTER_R, 0, ztop + pt - 3.3) * Cylinder(3.1, 3.3, align=BOT)
+    else:
+        rl = M.link_bolt_circle / 2
+        link = Pos(0, 0, arm.Z_COUPLER_TOP) * Cylinder(32, T, align=BOT) - Pos(0, 0, arm.Z_COUPLER_TOP) * Cylinder(H.wire_bore / 2, T, align=BOT)
+        for i in range(4):
+            loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
+            cins.append(loc * Pos(rl, 0, arm.Z_COUPLER_TOP - INSERT_L) * insert())
+            lscr.append(loc * Pos(rl, 0, arm.Z_COUPLER_TOP + T + 3.0) * shcs(10))
+            link -= loc * Pos(rl, 0, arm.Z_COUPLER_TOP) * Cylinder(F.m3_clearance / 2, T, align=BOT)
     parts["coupler_inserts"] = sum(cins[1:], cins[0])
     parts["link"] = link
     parts["link_screws"] = sum(lscr[1:], lscr[0])
@@ -91,6 +102,18 @@ COL = {"tower": "#3A3D42", "bearing": "#9AA0A6", "hub": "#7A5BC7", "hub_inserts"
        "link_screws": "#202020"}
 EXPLODE = {"tower": 0, "bearing": 34, "hub": 70, "hub_inserts": 92, "wheel": 120, "coupler": 160,
            "coupler_inserts": 182, "clamp_screws": 205, "link": 235, "link_screws": 265}
+EXPLODE_BASE = {"tower": 0, "bearing": 34, "hub": 70, "hub_inserts": 92, "wheel": 120, "coupler": 160,
+                "clamp_screws": 210, "coupler_inserts": 235, "link": 260, "link_screws": 290}
+CALL_BASE = [("tower", "1", "Housing tower: 6806 pocket on top"),
+             ("bearing", "2", "6806 bearing: press into the tower pocket, flush"),
+             ("hub", "3", "hub_base (AA-16): axle DOWN into the bearing, flange and boss up"),
+             ("hub_inserts", "4", "6 x M3 heat-set inserts: into the hub's TOP face (boss). Adult"),
+             ("wheel", "5", "80T gear: FLAT (web) face DOWN on the hub flange"),
+             ("coupler", "6", "base_coupler_tube (AA-15): GROOVE-FREE plain bottom DOWN into the gear rim; the tube points up. 6 counterbores run right through the tube"),
+             ("clamp_screws", "7", "6 x M3 x 8: drop each down a counterbore through the tube and drive into the hub (long 2.5 mm hex key, about 26 mm reach)"),
+             ("coupler_inserts", "8", "3 x M3 heat-set inserts: into the 3 plain holes in the tube top. Adult"),
+             ("link", "9", "Platter (AA-13): through the deck, onto the lazy-Susan bearing, 3 counterbored holes over the inserts"),
+             ("link_screws", "10", "3 x M3 x 8: down through the platter into the tube inserts; heads sit flush (the upright foot covers one)")]
 CALL = [("tower", "1", "Joint plate tower (part of the housing, upright or upper arm): 6806 pocket on top"),
         ("bearing", "2", "6806 bearing: press into the tower pocket, flush"),
         ("hub", "3", "Hub (AA-16 / 19 / 22): axle DOWN into the bearing, flange and boss up"),
@@ -141,10 +164,10 @@ def render(parts, offsets, path, direction, up=(0, 0, 1), parallel=False, clip_n
     return p, anchors
 
 
-def page_exploded(pdf, parts):
-    img = OUT / "tmp" / "hub_exploded.png"
+def page_exploded(pdf, parts, base: bool = False):
+    img = OUT / "tmp" / ("hub_exploded_base.png" if base else "hub_exploded.png")
     img.parent.mkdir(parents=True, exist_ok=True)
-    p, anchors = render(parts, EXPLODE, img, (1.0, -1.25, 0.55), zoom=1.05)
+    p, anchors = render(parts, EXPLODE_BASE if base else EXPLODE, img, (1.0, -1.25, 0.55), zoom=1.05)
     pts = {}
     for k, m in anchors.items():
         b = m.bounds
@@ -155,9 +178,10 @@ def page_exploded(pdf, parts):
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1.414); ax.set_ylim(0, 1); ax.axis("off")
     X0, Y0, S = -0.05, 0.03, 0.93                   # square image, no stretch
     ax.imshow(plt.imread(img), extent=(X0, X0 + S, Y0, Y0 + S))
-    ax.text(0.03, 0.965, "80T HUB JOINT - exploded, with hardware (same at base, shoulder and elbow)", fontsize=15, weight="bold")
+    ax.text(0.03, 0.965, "PAN (BASE) JOINT - coupler tube and platter" if base else
+            "SHOULDER AND ELBOW JOINTS - exploded, with hardware", fontsize=15, weight="bold")
     items = []
-    for k, n, text in CALL:
+    for k, n, text in (CALL_BASE if base else CALL):
         if k in pts:
             u, v = pts[k]
             items.append((Y0 + v * S, X0 + u * S, n, text))
@@ -172,11 +196,19 @@ def page_exploded(pdf, parts):
         ax.text(lx, ly, n, color="white", ha="center", va="center", fontsize=10, weight="bold", zorder=6)
         ax.text(lx + 0.025, ly, textwrap.fill(text, 50), fontsize=9, va="center")
     ax.text(1.08, 0.93, "HARDWARE PER JOINT", fontsize=11, weight="bold")
-    rows = [("1", "6806 bearing (30 x 42 x 7)"), ("10", "M3 heat-set inserts (6 in the hub, 4 in the coupler)"),
-            ("6", "M3 x 8 socket head cap screws (gear clamp)"), ("4", "M3 x 10 socket head cap screws (link to coupler)")]
+    rows = ([("1", "6806 bearing (30 x 42 x 7)"), ("9", "M3 heat-set inserts (6 in the hub, 3 in the tube top)"),
+             ("9", "M3 x 8 socket head cap screws (6 gear clamp, 3 platter)")] if base else
+            [("1", "6806 bearing (30 x 42 x 7)"), ("10", "M3 heat-set inserts (6 in the hub, 4 in the coupler)"),
+             ("6", "M3 x 8 socket head cap screws (gear clamp)"), ("4", "M3 x 10 socket head cap screws (link to coupler)")])
     for i, (q, d) in enumerate(rows):
         ax.text(1.08, 0.90 - i * 0.04, textwrap.fill(f"{q} x {d}", 40), fontsize=9, va="top")
     notes = ["ALL screws go in from the top, heads up.",
+             "Inserts go only in the TOP face of the hub (6) and the TOP of the coupler tube (3).",
+             "The 6 counterbores run right through the tube: they are clearance holes, no inserts. Fit the 6 clamp screws BEFORE the platter.",
+             "The tube's 3 small plain holes, between the counterbores, take the 3 inserts.",
+             "Use M3 x 8 everywhere here. You need a 2.5 mm hex key with about 26 mm reach for the clamp screws.",
+             "Order: hub, gear, tube and clamp screws, then the deck over it, then the lazy-Susan bearing and the platter."] if base else [
+             "ALL screws go in from the top, heads up.",
              "Inserts go only in the TOP face of the hub and the TOP face of the coupler.",
              "The coupler's 6 counterbored holes are clearance holes for the clamp screws: no inserts there.",
              "The coupler's 4 small plain holes in its top face take the 4 inserts.",
@@ -192,8 +224,8 @@ def page_exploded(pdf, parts):
     pdf.savefig(fig); plt.close(fig)
 
 
-def page_section(pdf, parts, hub_top):
-    img = OUT / "tmp" / "hub_section.png"
+def page_section(pdf, parts, hub_top, base: bool = False):
+    img = OUT / "tmp" / ("hub_section_base.png" if base else "hub_section.png")
     show = {k: v for k, v in parts.items()}
     p, anchors = render(show, {}, img, (0, -1, 0), parallel=True, clip_normal=(0, 1, 0), size=(1700, 1500), zoom=1.15)
     r = H.clamp_bolt_circle / 2
@@ -209,7 +241,7 @@ def page_section(pdf, parts, hub_top):
     fig = plt.figure(figsize=(16.54, 11.69))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, 1.414); ax.set_ylim(0, 1); ax.axis("off")
     ax.imshow(plt.imread(img), extent=(0.0, 0.88, 0.0, 0.88 * 1500 / 1700))
-    ax.text(0.03, 0.965, "SECTION THROUGH TWO CLAMP SCREWS - how the gear is clamped", fontsize=15, weight="bold")
+    ax.text(0.03, 0.965, ("PAN JOINT " if base else "") + "SECTION THROUGH TWO CLAMP SCREWS - how the gear is clamped", fontsize=15, weight="bold")
     notes = [
         ("head", "M3 x 8 head sits at the bottom of a 6.2 mm counterbore, 2.8 mm above the coupler's underside"),
         ("web", "The gear's 3.2 mm web is squeezed between the hub flange (below) and the coupler (above)"),
@@ -251,7 +283,7 @@ def page_steps(pdf, parts):
         x0, y0 = 0.03 + col * 0.345, 0.50 - row * 0.46
         ax.imshow(plt.imread(img), extent=(x0, x0 + 0.33, y0 + 0.08, y0 + 0.08 + 0.33 * 700 / 800))
         ax.text(x0, y0 + 0.075, textwrap.fill(text, 58), fontsize=9, va="top")
-    ax.text(0.03, 0.012, "Base joint: the coupler has a tube on top; its 4 top inserts take the platter (M3 x 10 down through the platter). "
+    ax.text(0.03, 0.012, "Base joint: see the first two pages (coupler tube, 3 platter screws). "
             "Shoulder and elbow: the link is the upper arm (on the shoulder coupler) and the forearm (on the elbow coupler).",
             fontsize=8.5, color="#333")
     pdf.savefig(fig); plt.close(fig)
@@ -260,7 +292,10 @@ def page_steps(pdf, parts):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     parts, hub_top = stack()
+    bparts, _ = stack(base=True)
     with PdfPages(OUT / "Hub_joint_assembly.pdf") as pdf:
+        page_exploded(pdf, bparts, base=True)
+        page_section(pdf, bparts, hub_top, base=True)
         page_exploded(pdf, parts)
         page_section(pdf, parts, hub_top)
         page_steps(pdf, parts)

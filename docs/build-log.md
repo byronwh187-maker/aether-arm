@@ -92,3 +92,6 @@
 ## 2026-12-22 Hub joint assembly instructions
 - Byron couldn't tell from the guide where the hub-joint inserts go or which way the screws run. Added `tools/hub_instructions.py` -> `Hub_joint_assembly.pdf`: an exploded view with hardware callouts, a section through the clamp screws, and 8 steps.
 - Found and fixed in the guide: the clamp screws are **M3 x 8**, not M3 x 10. With the deep counterbore (2.8 mm under the head) and the 5.5 mm insert hole, an M3 x 10 bottoms out before it clamps. The base bearing goes in the housing tower, not the deck. Inserts go only in the hub top (6) and the coupler top (4).
+
+## 2026-12-22 Pan joint: clamp screws couldn't be fitted (ADR-024)
+- Byron found the base coupler tube capped its own clamp counterbores. Fix: the counterbores run through the tube. The platter fixing is now 3 inserts at r 16 between them, with flush counterbored M3 x 8 in the platter (two old screw heads sat under the upright foot). Reprint base_coupler_tube and platter.
