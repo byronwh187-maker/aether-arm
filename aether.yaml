@@ -81,9 +81,13 @@ hub:                   # printed hollow hub that clamps the 80T gear by friction
   clamp_ring_od: 46.0
   clamp_ring_thickness: 4.0
   clamp_bolts: 6
-  retainer: {od: 33.0, floor: 3.0, wall_gap: 0.2, clamp_gap: 0.3, screw_r: 11.25, screw_angles: [30, 150, 270]}
+  retainer: {od: 33.0, floor: 2.5, wall_gap: 0.2, clamp_gap: 0.3, screw_r: 11.25, screw_angles: [30, 150, 270],
+             tube_in: 15.0, flange_r: 18.5, flange_t: 2.0, gap: 0.4, medallion_spacer: 3.0, window: 20.0,
+             spacer_od: 5.0}
                              # ADR-027 axle retainer cup: rim (r15.2-16.5) bears on the 6806 inner race only; fits the
                              # 34 mm bore below the pocket with 0.5 mm radial clearance; 3 M3 x 8 into axle-end inserts
+                             # Dec 23 late: top hat - tube down the bore to a flange r18.5 x 2.5, 0.4 off the plate's back
+                             # face, so pull-out goes into the plate. Medallions stand off on 3.5 mm spacers.
   clamp_bolt_circle: 22.0
 
 joints:                # name, drive, gear ratio, limits in degrees
@@ -99,7 +103,7 @@ arm:                   # proposed geometry, refined in Sprint 2
   upper_arm: 140          # ADR-013: set by the stock spring (Century 80622, 70% balance) and the torque margin
   forearm: 125
   torque_margin: 0.9      # joints may use at most 90% of the geared rating (worst case, stretched level)
-  mass_budget_g: 575      # raised from 560 (Dec 21): steel pinion + REX shaft at the elbow (+16 g bought metal); torque check is the real gate (ADR-021)
+  mass_budget_g: 580      # raised from 560 (Dec 21): steel pinion + REX shaft at the elbow (+16 g bought metal); torque check is the real gate (ADR-021)  # Dec 23 late: +5 g for the ADR-027 top-hat retainer on the elbow (torque gate still passes)
   wrist_to_tool: 70
   payload_g: 300
 
@@ -215,6 +219,11 @@ guard:                 # gear guard drum over each geared joint's mesh (ADR-013)
                              # not butted on a 1.8 mm wall; the foot stays post_r for foot_h where the plate wraps it.
                              # M3 x 12 thread into a 2.6 mm pilot: the old 4.2 mm insert hole left a 0.9 mm wall in the foot
   post_circle: 35.3          # standoff posts sit under the skirt wall, below the gear (clear of it)
+  gear_gap: 0.8               # ADR-029: nothing of the guard within 0.8 mm under the gear face inside the skirt
+  lid_screw_r: 38.5           # ADR-029: lid screws into the buttresses, outside the skirt
+  lid_screw_depth: 6.0
+  lid_boss_r: 4.5
+  lid_boss_h: 2.4             # lid 1.6 + boss 2.4 = 4.0 under the head; M3 x 10 leaves 6 in the 2.6 pilot
 
 medallion:             # brass end cap with our own gear motif (ADR-013)
   module: 2.5

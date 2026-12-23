@@ -58,7 +58,10 @@ Z_HUB_TOP = Z_GEAR + pinion_height()               # steel pinion hub top (teeth
 Z_SHAFT_SEAT = Z_SERVO + P.servo.shape.spline_boss[1]   # REX shaft head seats on the servo's spline boss
 SHAFT_LEN = Z_HUB_TOP - Z_SHAFT_SEAT               # REX servo shaft after cutting it flush with the hub top
 Z_COUPLER_TOP = Z_GEAR_TOP + M.coupler_thickness
-Z_RETAINER = Z_BEARING_TOP - B6.width - (H.retainer.floor + H.axle_length - B6.width + H.retainer.clamp_gap)  # ADR-027 cup underside
+Z_RET_FLOOR = Z_BEARING_TOP - B6.width - (H.retainer.floor + H.axle_length - B6.width + H.retainer.clamp_gap)  # ADR-027 cup floor underside
+Z_RETAINER = -H.retainer.gap                       # ADR-027 top hat: flange top face, just off the plate's back face
+RET_REACH = Z_BEARING_TOP - B6.width               # bearing underside above the plate's back face
+MED_SPACER = H.retainer.medallion_spacer           # medallions stand off the back face over the flange
 CD = G.center_distance
 SLED_W = SW + T.slip_fit + 2 * P.test_rig.sled_wall
 SLED_L = SL + T.slip_fit + 2 * P.test_rig.sled_wall
@@ -122,9 +125,11 @@ def guard_lobes():
     return out
 
 
-def gear_guard() -> Part:
+def _guard_whole() -> Part:
     """Gear guard drum: skirt + lid ring around the 80T gear and pinion mesh (the pinch point), carried by three
-    posts from the module plate. Printed lid-down; M3 screws come up through the plate into inserts in the posts."""
+    posts from the module plate. M3 screws come up through the plate into pilots in the posts.
+    Dec 23 (ADR-029): split at the lid plane into a ring (posts + skirt) and a lid, because a one-piece guard can't go
+    on: its lid ring is smaller than the gear and its posts sat under the gear rim."""
     t = M.plate_thickness
     inner = _guard_inner()
     outer = og.offset(inner, GD.wall)
@@ -140,20 +145,64 @@ def gear_guard() -> Part:
     # standoff posts (ADR-023): load-following taper from the screw foot to the skirt, a flared root that spreads
     # into the skirt, and a pilaster that carries on up the outside of the skirt and fuses with the lid
     PS = GD.post
-    keep_out = Pos(0, 0, Z_GUARD) * extrude(inner, amount=Z_LID - Z_GUARD + GD.lid + 1)   # gear clearance stays clear
+    # gear clearance: nothing inside the skirt from gear_gap BELOW the gear face upward (the posts' flares used to touch
+    # the underside of the gear rim, ADR-029)
+    keep_out = Pos(0, 0, Z_GEAR - GD.gear_gap) * extrude(inner, amount=Z_LID - Z_GEAR + GD.gear_gap + GD.lid + 1)
     for x, y in _guard_posts():
         h_foot = PS.foot_h                                                         # stays slim where the plate's rim wraps it
         h_col = Z_GUARD - PS.flare_h - t - h_foot
         post = Pos(x, y, t) * Cylinder(GD.post_r, h_foot + 0.01, align=BOT)
         post += Pos(x, y, t + h_foot) * Cone(GD.post_r, PS.root_r, h_col, align=BOT)      # no step: taper starts at the foot
         post += Pos(x, y, t + h_foot + h_col) * Cone(PS.root_r, PS.flare_r, PS.flare_h, align=BOT)
-        # buttress: the flare's full footprint carries on up the outside of the skirt into the lid (no ledge, no
-        # overhang when printed lid-down), so the post's bending goes into the lid, not into a 1.8 mm skirt edge
         post += Pos(x, y, Z_GUARD - 0.01) * Cylinder(PS.flare_r, Z_LID + GD.lid - Z_GUARD, align=BOT)
         post -= keep_out
         g += post
         g -= Pos(x, y, t) * Cylinder(PS.screw_pilot / 2, PS.screw_depth, align=BOT)     # M3 threads straight in (no insert)
     return g
+
+
+def _guard_lid_screws():
+    r = GD.lid_screw_r
+    return [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (90, 180, 270)]
+
+
+def gear_guard() -> Part:
+    """Guard ring (ADR-029): posts + skirt, everything below the lid plane. Fits BEFORE the gear: the gear drops in
+    from above through the open top. 3 M3 x 12 from the back of the plate into the posts, as before; 3 pilots in the
+    buttress tops take the lid screws."""
+    g = _guard_whole() & (Pos(0, 0, Z_LID) * Box(400, 400, 400, align=(Align.CENTER, Align.CENTER, Align.MAX)))
+    for x, y in _guard_lid_screws():
+        g -= Pos(x, y, Z_LID - GD.lid_screw_depth) * Cylinder(GD.post.screw_pilot / 2, GD.lid_screw_depth + 0.01, align=BOT)
+    return g
+
+
+def gear_guard_lid() -> Part:
+    """Guard lid (ADR-029): the lid ring and pinion chimney, with 3 bosses; 3 M3 x 10 down into the ring's buttresses.
+    Goes on after the gear and coupler, before the link."""
+    g = _guard_whole() & (Pos(0, 0, Z_LID) * Box(400, 400, 400, align=BOT))
+    for x, y in _guard_lid_screws():
+        g += Pos(x, y, Z_LID) * Cylinder(GD.lid_boss_r, GD.lid + GD.lid_boss_h, align=BOT)
+        g -= Pos(x, y, Z_LID) * Cylinder(F.m3_clearance / 2, GD.lid + GD.lid_boss_h, align=BOT)
+    return g
+
+
+def _med_spacers() -> Part:
+    """3 spacers under a medallion (ADR-027 top hat): they stand it off the back face over the retainer flange and leave
+    the gaps between them open for the cables."""
+    out = None
+    for x, y in _medallion_screws():
+        w = Pos(x, y, -MED_SPACER) * (Cylinder(H.retainer.spacer_od / 2, MED_SPACER, align=BOT) - Cylinder(F.m3_clearance / 2, MED_SPACER, align=BOT))
+        out = w if out is None else out + w
+    return out
+
+
+def medallion_spacer_set() -> Part:
+    """Six loose spacers (3 per medallion) on one print."""
+    out = None
+    for i in range(6):
+        w = Pos(10 * (i % 3), 10 * (i // 3), 0) * (Cylinder(H.retainer.spacer_od / 2, MED_SPACER, align=BOT) - Cylinder(F.m3_clearance / 2, MED_SPACER, align=BOT))
+        out = w if out is None else out + w
+    return out
 
 
 def medallion(cable_notch: bool = False) -> Part:
@@ -841,7 +890,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     def module_stack(prefix: str, loc: Location):
         parts[f"{prefix}_bearing"] = loc * Pos(0, 0, Z_BEARING_TOP - B6.width) * bearing(B6)
         parts[f"{prefix}_hub"] = loc * Pos(0, 0, Z_BEARING_TOP - H.axle_length) * hub()
-        parts[f"{prefix}_retainer"] = loc * Pos(0, 0, Z_RETAINER) * axle_retainer()
+        parts[f"{prefix}_retainer"] = loc * Pos(0, 0, Z_RETAINER) * axle_retainer(RET_REACH)
         parts[f"{prefix}_wheel80"] = loc * Pos(0, 0, Z_GEAR) * wheel80()
         parts[f"{prefix}_sled"] = loc * Pos(CD, -SOFF, M.plate_thickness) * servo_sled()
         parts[f"{prefix}_servo"] = loc * Pos(CD, -SOFF, Z_SERVO) * sts3215()
@@ -876,7 +925,9 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     module_stack("shoulder", up)
     parts["shoulder_coupler"] = up * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["shoulder_guard"] = up * gear_guard()
-    parts["shoulder_medallion"] = up * Rot(180, 0, 0) * medallion(cable_notch=True)
+    parts["shoulder_guard_lid"] = up * gear_guard_lid()
+    parts["shoulder_medallion"] = up * Pos(0, 0, -MED_SPACER) * Rot(180, 0, 0) * medallion(cable_notch=True)
+    parts["shoulder_med_spacers"] = up * _med_spacers()
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
     parts["spring_mast"] = Pos(0, P.spring.mast_y, z_plat) * spring_mast()
     parts["spring_cover"] = Pos(0, P.spring.mast_y, z_plat) * spring_cover()
@@ -888,7 +939,9 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     module_stack("elbow", ua)
     parts["elbow_coupler"] = ua * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["elbow_guard"] = ua * gear_guard()
-    parts["elbow_medallion"] = ua * Rot(180, 0, 0) * medallion()
+    parts["elbow_guard_lid"] = ua * gear_guard_lid()
+    parts["elbow_medallion"] = ua * Pos(0, 0, -MED_SPACER) * Rot(180, 0, 0) * medallion()
+    parts["elbow_med_spacers"] = ua * _med_spacers()
     parts["upper_arm_cover"] = ua * Pos(0, 0, LK.shell_height) * upper_arm_cover()
     elbow_out = ua * Location((0, 0, Z_COUPLER_TOP))
 
@@ -924,10 +977,10 @@ LINKS = {   # which assembly parts ride on which link (parent order: base > pan 
              *[f"base_foot_{i + 1}" for i in range(6)]],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
             "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast", "shoulder_rexshaft",
-            "base_retainer", "spring_cover"],
+            "base_retainer", "spring_cover", "shoulder_med_spacers", "shoulder_guard_lid"],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
               "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft",
-              "shoulder_retainer"],
+              "shoulder_retainer", "elbow_med_spacers", "elbow_guard_lid"],
     "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_cover", "wrist_pitch_servo"],
     "wrist": ["wrist_bracket", "wrist_roll_servo"],
     "hand": ["gripper_base", "gripper_servo", "gripper_pinion"],
@@ -1006,13 +1059,15 @@ def all_parts() -> dict[str, Part]:
         "hub_base": hub(), "hub_shoulder": hub(), "hub_elbow": hub(),
         "sled_base": servo_sled(), "sled_shoulder": servo_sled(), "sled_elbow": servo_sled(),
         "guard_shoulder": gear_guard(), "guard_elbow": gear_guard(),
+        "guard_lid_shoulder": gear_guard_lid(), "guard_lid_elbow": gear_guard_lid(),
         "medallion_shoulder": medallion(cable_notch=True), "medallion_elbow": medallion(),
         "spring_mast": spring_mast(),
         "spring_cover": spring_cover(),
         "pan_stop": pan_stop(),
-        "retainer_base": axle_retainer(),
-        "retainer_shoulder": axle_retainer(),
-        "retainer_elbow": axle_retainer(),
+        "retainer_base": axle_retainer(RET_REACH),
+        "retainer_shoulder": axle_retainer(RET_REACH),
+        "retainer_elbow": axle_retainer(RET_REACH),
+        "medallion_spacers": medallion_spacer_set(),
         "wrist_bracket": wrist_bracket(),
         "gripper_base": gripper_base(),
         "gripper_rack": gripper_rack(),

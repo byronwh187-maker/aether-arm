@@ -8,7 +8,7 @@ Layout (Z up, plate origin at the tower axis):
 """
 from __future__ import annotations
 
-from build123d import Align, Box, Cylinder, Location, Part, Pos, RegularPolygon, SlotCenterToCenter, extrude
+from build123d import Align, Box, Cylinder, Location, Part, Pos, RegularPolygon, Rot, SlotCenterToCenter, extrude
 
 from .params import P
 from .vitamins import bearing, pinion40, pinion_height, rexshaft, servo_shift, sts3215, wheel80
@@ -146,19 +146,38 @@ def hub() -> Part:
     return part
 
 
-def axle_retainer() -> Part:
-    """ADR-027: cup over the end of the hub axle, below the bearing. Its rim bears on the inner race only, so 3 M3 x 8
-    screws up into the axle end clamp the inner race between the hub shoulder and the cup: the hub can't slide in the
-    bearing either way. Local z = 0 at the cup floor's underside; the rim top meets the bearing."""
+def axle_retainer(reach: float) -> Part:
+    """ADR-027 (rev. Dec 23 late): top-hat retainer. A tube runs from the hub's axle end, below the bearing, down the
+    34 mm bore to a flange on the plate's back face.
+    - Rim (r 15.2-16.5) bears on the 6806 inner race only; 3 M3 x 8 up through the inner floor into inserts in the
+      axle end clamp the inner race between the hub shoulder and the rim (the hub can't slide in the bearing).
+    - Flange sits 'gap' off the plate's back face: a pull-out load on the rotor goes hub -> cup -> flange -> plate,
+      never into the bearing's push fit in its pocket.
+    - The inner floor prints over a 0.4 mm sacrificial skin (a full bridge across the tube): open the wire hole and
+      the 3 screw holes with a knife / the screw tip.
+    reach = height of the bearing's underside above the plate's back face. Local z = 0 at the flange's top face."""
     R = H.retainer
     axle_r = (B.id + T.axle_on_bearing) / 2
     rim_in = axle_r + R.wall_gap
-    h = R.floor + (H.axle_length - B.width) + R.clamp_gap
-    cup = Cylinder(R.od / 2, h, align=BOT) - Cylinder(H.wire_bore / 2 + 0.2, h, align=BOT)
-    cup -= Pos(0, 0, R.floor) * Cylinder(rim_in, h, align=BOT)
+    top = reach + R.gap                                   # rim top, in contact with the inner race
+    rim_h = (H.axle_length - B.width) + R.clamp_gap
+    fl_top = top - rim_h
+    fl_bot = fl_top - R.floor
+    cup = Pos(0, 0, -R.flange_t) * Cylinder(R.od / 2, top + R.flange_t, align=BOT)
+    cup += Pos(0, 0, -R.flange_t) * Cylinder(R.flange_r, R.flange_t, align=BOT)
+    cup -= Pos(0, 0, fl_top) * Cylinder(rim_in, rim_h + 1, align=BOT)                 # rim pocket over the axle end
+    cup -= Pos(0, 0, -R.flange_t - 1) * Cylinder(R.tube_in, fl_bot + R.flange_t + 1, align=BOT)   # tube below the floor
+    # lightening windows in the tube, between the screw positions: diamonds (45 deg sides print without support)
+    for a in R.screw_angles:
+        loc = Location((0, 0, 0), (0, 0, a + 60))
+        zc = (fl_bot - 1.5) / 2 + 0.5
+        d = min(R.window, fl_bot - 4.0)
+        cup -= loc * Pos(R.od / 2, 0, zc) * Rot(45, 0, 0) * Box(6, d / 1.4142, d / 1.4142)
+    skin = 0.4
+    cup -= Pos(0, 0, fl_bot + skin) * Cylinder(H.wire_bore / 2 + 0.2, R.floor - skin + 1, align=BOT)
     for a in R.screw_angles:
         loc = Location((0, 0, 0), (0, 0, a))
-        cup -= loc * Pos(R.screw_r, 0, 0) * Cylinder(P.fasteners.m3_clearance / 2, R.floor, align=BOT)
+        cup -= loc * Pos(R.screw_r, 0, fl_bot + skin) * Cylinder(P.fasteners.m3_clearance / 2, R.floor - skin + 1, align=BOT)
     return cup
 
 

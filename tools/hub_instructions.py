@@ -77,8 +77,8 @@ def stack(base: bool = False):
     for a in H.retainer.screw_angles:
         loc = Location((0, 0, 0), (0, 0, a))
         ret_ins.append(loc * Pos(rr, 0, hub_z) * insert())
-        ret_scr.append(loc * Pos(rr, 0, arm.Z_RETAINER - 3.0) * Rot(180, 0, 0) * shcs(8))
-    parts["retainer"] = Pos(0, 0, arm.Z_RETAINER) * axle_retainer()
+        ret_scr.append(loc * Pos(rr, 0, arm.Z_RET_FLOOR - 3.0) * Rot(180, 0, 0) * shcs(8))
+    parts["retainer"] = Pos(0, 0, arm.Z_RETAINER) * axle_retainer(arm.RET_REACH)
     parts["axle_inserts"] = sum(ret_ins[1:], ret_ins[0])
     parts["retainer_screws"] = sum(ret_scr[1:], ret_scr[0])
     parts["hub_inserts"] = sum(hub_ins[1:], hub_ins[0])
@@ -128,8 +128,8 @@ CALL_BASE = [("tower", "1", "Housing tower: 6806 pocket on top"),
              ("link", "9", "Platter (AA-13): through the deck, onto the lazy-Susan bearing, 3 counterbored holes over the inserts"),
              ("link_screws", "10", "3 x M3 x 8: down through the platter into the tube inserts; heads sit flush (the upright foot covers one)"),
              ("axle_inserts", "11", "NEW (ADR-027): 3 x M3 heat-set inserts in the hub's axle END (bottom face). Adult"),
-             ("retainer", "12", "NEW retainer cup (ADR-027): fit from UNDER the base, through the floor hole, rim UP against the bearing inner race"),
-             ("retainer_screws", "13", "3 x M3 x 8 UP through the cup into the axle-end inserts: clamps the inner race")]
+             ("retainer", "12", "NEW top-hat retainer (ADR-027): UP through the floor hole, rim on the bearing inner race, flange under the floor"),
+             ("retainer_screws", "13", "3 x M3 x 8 UP through the hat's inner floor (key down the tube) into the axle-end inserts. Open the thin skins first")]
 CALL = [("tower", "1", "Joint plate tower (part of the housing, upright or upper arm): 6806 pocket on top"),
         ("bearing", "2", "6806 bearing: press into the tower pocket, flush"),
         ("hub", "3", "Hub (AA-16 / 19 / 22): axle DOWN into the bearing, flange and boss up"),
@@ -141,8 +141,8 @@ CALL = [("tower", "1", "Joint plate tower (part of the housing, upright or upper
         ("link", "9", "Link plate (upright foot / upper arm / forearm): 4 clearance holes"),
         ("link_screws", "10", "4 x M3 x 10 socket head: DOWN through the link into the coupler inserts"),
              ("axle_inserts", "11", "NEW (ADR-027): 3 x M3 heat-set inserts in the hub's axle END (bottom face). Adult"),
-             ("retainer", "12", "NEW retainer cup (ADR-027): fit from the back face, behind the medallion, rim UP against the bearing inner race"),
-             ("retainer_screws", "13", "3 x M3 x 8 UP through the cup into the axle-end inserts: clamps the inner race")]
+             ("retainer", "12", "NEW top-hat retainer (ADR-027): in from the back face, rim on the inner race, flange on the back face (medallion on 3 mm spacers over it)"),
+             ("retainer_screws", "13", "3 x M3 x 8 UP through the hat's inner floor (key down the tube) into the axle-end inserts. Open the thin skins first")]
 
 
 def to_display(p, xyz):
@@ -228,6 +228,7 @@ def page_exploded(pdf, parts, base: bool = False):
              "Use M3 x 8 everywhere here. You need a 2.5 mm hex key with about 26 mm reach for the clamp screws.",
              "Order: hub, gear, tube and clamp screws, then the deck over it, then the lazy-Susan bearing and the platter."] if base else [
              "Screws go in from the top, EXCEPT the 3 retainer screws: up from the back face before the medallion (ADR-027).",
+             "Shoulder and elbow: screw the brass guard RING on (3 M3 x 12 from the back) BEFORE the gear goes on; its lid goes on after the coupler (ADR-029).",
              "Inserts go in the TOP face of the hub (6), the hub's axle END (3, ADR-027) and the TOP face of the coupler (4).",
              "The coupler's 6 counterbored holes are clearance holes for the clamp screws: no inserts there.",
              "The coupler's 4 small plain holes in its top face take the 4 inserts.",

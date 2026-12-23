@@ -109,3 +109,10 @@
 ## 2026-12-23 Spring mast fit (ADR-028)
 - Byron spotted the square mast base on the round platter. The foot hung about 8 mm off the edge, its screws broke out of the platter, and the closed bore left no way to fit the spring. Fix: a platter lobe, a stadium foot, an outboard spring slot with a porthole cover, pins at 4/11 mm, and a rigging rule (56 mm loop to loop, arm upright). New sheet: Spring_mast_and_retention.pdf.
 - Checks: shoulder 16.0 / 16.2 kg*cm, elbow 13.1, 574 g beyond the shoulder (budget 575), spring 70%, interference clear, sweeps clear.
+
+## 2026-12-23 (late) Retainer becomes a top hat (ADR-027 rev.)
+- Byron: the first cup put the pull-out load on the bearing's push fit. Now a tube runs from the hub's axle end down the bore to a flange on the plate's back face (0.4 mm float), so the plate takes it. Medallions stand off on 3 mm spacers (M3 x 10 countersunk). Elbow mass +2 g: budget 575 -> 580, torque 16.1 / 16.2 kg cm, all checks pass.
+- Byron's note for next time: the top hat should carry a second bearing, giving each joint a bearing at both ends. Recorded as the next revision in ADR-027.
+
+## 2026-12-23 (late) Guard couldn't go round the gear (ADR-029)
+- Byron: the reinforced guard can't be fitted with the 80T in place. Confirmed: the lid ring is smaller than the gear, and the posts sat under the gear rim, touching it. Split into a ring (fits before the gear) and a lid (3 M3 x 10, after the coupler); 0.8 mm under-gear clearance; gear insertion path probed clear.

@@ -143,6 +143,32 @@ def check_spring(self_gmm: float) -> float:
     return s.rate_n_mm * a * b / 9.81e-3
 
 
+def check_assembly_paths():
+    """ADR-029: parts that must pass each other while being fitted, not just in the finished pose (module frame).
+    - The 80T gear drops onto the hub from above with the guard ring already screwed on: its swept path (OD + 0.3,
+      from gear_gap under its face upward) must miss the ring.
+    - The guard lid goes on over the coupler: the coupler's swept path must miss the lid.
+    - The top-hat retainer goes up the plate bore from the back: its swept path must miss the plate."""
+    from build123d import Align, Cylinder, Pos
+    bot = (Align.CENTER, Align.CENTER, Align.MIN)
+    g = P.gears
+    r_gear = g.module * (g.wheel.teeth + 2) / 2 + 0.3
+    path = Pos(0, 0, arm.Z_GEAR - P.guard.gear_gap) * Cylinder(r_gear, 120, align=bot)
+    v = (arm.gear_guard() & path).volume
+    if v > 0.01:
+        fails.append(f"assembly path: the 80T gear can't drop past the guard ring ({v:.1f} mm^3 in the way)")
+    cpath = Pos(0, 0, arm.Z_COUPLER_BOT) * Cylinder(P.module.coupler_od / 2 + 0.2, 120, align=bot)
+    v = (arm.gear_guard_lid() & cpath).volume
+    if v > 0.01:
+        fails.append(f"assembly path: the guard lid can't pass over the coupler ({v:.1f} mm^3)")
+    plate = arm.module_features(Cylinder(60, P.module.plate_thickness, align=bot), back_features=False)
+    rpath = Pos(0, 0, -50) * Cylinder(P.hub.retainer.od / 2 + 0.1, 50 + arm.RET_REACH, align=bot)
+    v = (plate & rpath).volume
+    if v > 0.01:
+        fails.append(f"assembly path: the top hat can't go up the plate bore ({v:.1f} mm^3)")
+    print("assembly paths: gear past guard ring, lid over coupler, top hat up the bore" + (" - see FAIL" if v > 0.01 else " - clear"))
+
+
 def main() -> int:
     check_bed_fit()
     check_interference(rig.assembly(), "rig")
@@ -150,6 +176,7 @@ def main() -> int:
     check_interference(asm, "arm")
     check_gears()
     check_torque(asm)
+    check_assembly_paths()
     if fails:
         print("FAIL\n  " + "\n  ".join(fails))
         return 1

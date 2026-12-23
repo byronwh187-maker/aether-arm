@@ -31,7 +31,14 @@ ASM: dict = {}
 
 
 def mesh(part, tol=0.05) -> pv.PolyData:
-    v, f = part.tessellate(tol, 0.25)
+    for t in (tol, tol * 0.8, tol * 1.3, tol * 0.5, 0.1, 0.3):   # OCCT sometimes leaves a face untriangulated
+        try:
+            v, f = part.tessellate(t, 0.25)
+            break
+        except AttributeError:
+            continue
+    else:
+        v, f = part.tessellate(tol, 0.2)
     pts = np.array([[p.X, p.Y, p.Z] for p in v])
     faces = np.hstack([np.full((len(f), 1), 3), np.array(f)]).ravel()
     return pv.PolyData(pts, faces).compute_normals(split_vertices=True, feature_angle=35)

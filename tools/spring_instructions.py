@@ -360,24 +360,25 @@ def page_retention(pdf, a):
     sh = a["shoulder_hub"].bounding_box().center()
     cut = Pos(100, 0, 0) * Box(200, 600, 600)
     img1 = OUT / "tmp" / "ret_shoulder.png"
-    p = joint_section(a, "shoulder", [("shoulder_upright", "#555a60", 1.0), ("shoulder_guard", "#D8B24A", 1.0)],
-                      img1, (1, 0, 0), (0, sh.Y - 4, sh.Z + 6), cut, size=(1300, 1100), zoom=1.05, crop=(120, 60, 82))
+    p = joint_section(a, "shoulder", [("shoulder_upright", "#555a60", 1.0), ("shoulder_guard", "#D8B24A", 1.0),
+                                      ("shoulder_medallion", "#B8892F", 1.0), ("shoulder_med_spacers", "#B8892F", 1.0)],
+                      img1, (1, 0, 0), (0, sh.Y + 8, sh.Z + 6), cut, size=(1300, 1100), zoom=1.05, crop=(120, 84, 82))
     rb = a["shoulder_retainer"].bounding_box()
     bb = a["shoulder_bearing"].bounding_box()
     gb = a["shoulder_wheel80"].bounding_box()
     pts1 = {"1": (0, bb.center().Y, bb.max.Z - 1), "2": (0, bb.min.Y - 0.5, sh.Z + 16.0),
             "3": (0, rb.center().Y, sh.Z - 16.0), "4": (0, rb.max.Y - 1.5, sh.Z - 11.25),
-            "5": (0, gb.min.Y - 0.4, gb.max.Z - 2), "6": (0, bb.center().Y, bb.min.Z + 1)}
+            "5": (0, gb.min.Y - 0.4, gb.max.Z - 2), "6": (0, rb.max.Y - 1.0, sh.Z - 17.5)}
     an1 = {n: to_display(p, v) for n, v in pts1.items()}
     p.close()
     T = place_image(ax, img1, 0.02, 0.47, 0.50, (1300, 1100))
     txt1 = {
         "1": "6806 bearing: outer race in the tower pocket (snug), sits on the pocket step",
         "2": "Hub shoulder presses DOWN on the inner race (push-in load path)",
-        "3": "NEW retainer cup (green): rim presses UP on the inner race only",
+        "3": "NEW top-hat retainer (green): rim presses UP on the inner race only; its tube runs down the bore",
         "4": "3 x M3 x 8 up into NEW inserts in the hub axle end: inner race clamped between shoulder and cup",
         "5": "Gear-guard lid 0.8 mm above the 80T rim: the backstop if the arm is pulled outward",
-        "6": "Optional: 3 drops of medium CA round the outer race at assembly (stops creep)",
+        "6": "Flange 0.4 mm off the plate's back face: a pull-out load goes hub -> cup -> flange -> PLATE, not into the bearing's fit",
     }
     callouts_col(ax, [(T(*an1[n]), T(*an1[n])[1], n, txt1[n]) for n in pts1], 0.56, 0.89, 0.068)
     ax.text(0.03, 0.93, "Shoulder joint (elbow is the same), cut through the axis", fontsize=10, weight="bold")
@@ -387,7 +388,7 @@ def page_retention(pdf, a):
     hb = a["base_hub"].bounding_box().center()
     p = joint_section(a, "base", [("base_housing", "#555a60", 1.0), ("base_deck", BRASS, 1.0), ("pan_stop", "#C0392B", 1.0),
                                   ("platter", BRONZE, 1.0)],
-                      img2, (0, -1, 0), (8, 0, hb.Z + 18), cut2, size=(1300, 1000), zoom=1.05, crop=(110, 120, 70))
+                      img2, (0, -1, 0), (8, 0, hb.Z + 2), cut2, size=(1300, 1000), zoom=1.05, crop=(110, 120, 100))
     ps = a["pan_stop"].bounding_box()
     wb = a["base_wheel80"].bounding_box()
     rb2 = a["base_retainer"].bounding_box()
@@ -399,20 +400,20 @@ def page_retention(pdf, a):
         "7": "NEW pan stop ring (red) hangs under the deck",
         "8": "0.8 mm gap over the base 80T rim: lifting the arm pulls the gear onto the ring, not the bearing out",
         "9": "3 x M3 x 6 up through the ring flange into 2.6 mm pilots in the deck underside (drill a printed deck, ring as guide)",
-        "10": "Retainer cup on the pan hub too: fit from under the base through the floor hole",
+        "10": "Top-hat retainer on the pan hub too: up through the floor hole, flange under the floor",
     }
     callouts_col(ax, [(T2(*an2[n]), T2(*an2[n])[1], n, txt2[n]) for n in pts2], 0.56, 0.36, 0.075)
     ax.text(0.03, 0.43, "Pan joint (base), cut through the axis", fontsize=10, weight="bold")
     ax.text(1.0, 0.93, "LOAD PATHS", fontsize=11, weight="bold")
     notes = [
         "Push in (toward the plate): hub shoulder -> inner race -> balls -> outer race -> pocket step. Was already fine.",
-        "Pull out (away from the plate): hub -> retainer cup -> inner race -> balls -> outer race. The outer race is a "
-        "snug fit, so the positive stop is the 80T rim against the guard lid (shoulder, elbow) or the pan stop ring "
-        "(pan), each 0.8 mm away. Before ADR-027 the hub could slide out of the inner race, and the pan rotor could "
-        "lift 13.5 mm.",
+        "Pull out (away from the plate): hub -> 3 screws -> top-hat tube -> flange -> the plate's back face (0.4 mm "
+        "float). The bearing's push fit in its pocket carries none of it. Backstops: the guard lids, and at the pan "
+        "the stop ring under the deck (0.8 mm). Before ADR-027 the hub could slide out of the inner race, and the pan "
+        "rotor could lift 13.5 mm.",
         "Bending (the arm's weight): carried by the 6806 and, at the pan, by the 4 in lazy-Susan under the platter.",
-        "Nothing here changes a printed plate: reprint the 3 hubs (axle-end inserts), print 3 cups and the ring.",
-        "Cup screws are M3 x 8: 3 mm floor + 5 mm into a 5.5 mm insert hole. An M3 x 10 would bottom out.",
+        "No printed plate changes: reprint the 3 hubs (axle-end inserts); print 3 top hats, the ring and 6 medallion spacers (3 mm). Medallion screws become M3 x 10 countersunk.",
+        "Top-hat screws are M3 x 8, driven through the tube (2.5 mm key, ~30 mm reach). Before fitting: open the thin skin over the wire hole and the 3 screw holes (knife / screw tip).",
         "Order: bearing in, hub pressed into the bearing from the front, cup and 3 screws from the back, then the gear, "
         "coupler and 6 clamp screws as before. Shoulder and elbow: the medallion goes on after the cup.",
     ]

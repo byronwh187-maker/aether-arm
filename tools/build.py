@@ -41,6 +41,7 @@ PLATES = {
     "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "retainer_base", "pan_stop"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "retainer_shoulder"],
     "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "retainer_elbow"],
+    "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow", "medallion_spacers"],
     "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow",
                             "upper_arm_cover", "forearm_cover"],
     "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
@@ -50,7 +51,7 @@ PLATES = {
 # Print orientation: rotate so the best flat face sits on the bed.
 PRINT_ROT = {
     "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
-    "guard_shoulder": Rot(180, 0, 0),  # lid down, posts up
+    "guard_shoulder": Rot(180, 0, 0),  # skirt top down, posts up (ADR-029: the lid is its own part)
     "guard_elbow": Rot(180, 0, 0),
     "spring_cover": Rot(90, 0, 0),     # flat
     "pan_stop": Rot(180, 0, 0),        # flange on the bed, lip up (45 deg inner cone carries the lip)

@@ -37,10 +37,10 @@ GROUPS = {
     "Platter and spring mast": ["platter", "spring_mast", "spring_cover"],
     "Shoulder (upright + joint)": ["shoulder_upright", "shoulder_bearing", "shoulder_hub", "shoulder_wheel80",
                                    "shoulder_coupler", "shoulder_sled", "shoulder_servo", "shoulder_rexshaft",
-                                   "shoulder_pinion40", "shoulder_guard", "shoulder_medallion"],
+                                   "shoulder_pinion40", "shoulder_guard", "shoulder_guard_lid", "shoulder_medallion", "shoulder_med_spacers"],
     "Upper arm + elbow joint": ["upper_arm", "upper_arm_cover", "elbow_bearing", "elbow_hub", "elbow_wheel80",
                                 "elbow_coupler", "elbow_sled", "elbow_servo", "elbow_rexshaft", "elbow_pinion40",
-                                "elbow_guard", "elbow_medallion"],
+                                "elbow_guard", "elbow_guard_lid", "elbow_medallion", "elbow_med_spacers"],
     "Forearm and wrist": ["forearm", "forearm_cover", "wrist_bracket", "wrist_pitch_servo", "wrist_roll_servo"],
     "Gripper": ["gripper_base", "gripper_rack", "gripper_pinion", "gripper_servo"],
 }
@@ -80,8 +80,10 @@ def fasteners(a):
     sets["foot"] = [screw(12, (x, y, pl.max.Z + P.base.upright_foot.thickness), "-z") for x, y, _ in holes(a["platter"], F.m3_insert_hole / 2)]
     sets["mast"] = [screw(8, (x, y, pl.min.Z + 2.5), "+z") for x, y, _ in holes(a["spring_mast"], F.m3_insert_hole / 2)]
     sets["upper"] = [screw(10, (x, cp.min.Y - t, z), "+y") for x, _, z in holes(a["shoulder_coupler"], F.m3_insert_hole / 2)]
-    sets["guard"] = [screw(12, (x, up.max.Y, z), "-y") for x, _, z in holes(a["shoulder_guard"], P.guard.post.screw_pilot / 2)]
-    sets["medallion"] = [screw(8, (x, md.max.Y, z), "-y", csk=True) for x, _, z in holes(a["shoulder_medallion"], F.m3_clearance / 2)]
+    sets["guard"] = [screw(12, (x, up.max.Y, z), "-y") for x, y, z in holes(a["shoulder_guard"], P.guard.post.screw_pilot / 2) if y > 0]
+    ld = a["shoulder_guard_lid"].bounding_box()
+    sets["lid"] = [screw(10, (x, ld.min.Y, z), "+y") for x, _, z in holes(a["shoulder_guard_lid"], F.m3_clearance / 2)]
+    sets["medallion"] = [screw(10, (x, md.max.Y, z), "-y", csk=True) for x, _, z in holes(a["shoulder_medallion"], F.m3_clearance / 2)]
     return sets
 
 
@@ -206,7 +208,7 @@ def main():
     a = arm.assembly()
     SETS.update(fasteners(a))
     shoulder = GROUPS["Shoulder (upright + joint)"]
-    sh_body = [k for k in shoulder if k not in ("shoulder_guard", "shoulder_medallion")]
+    sh_body = [k for k in shoulder if k not in ("shoulder_guard_lid", "shoulder_medallion", "shoulder_med_spacers")]
     upper = GROUPS["Upper arm + elbow joint"]
     base_ctx = [k for k in GROUPS["Base and electronics bay"]]
     with PdfPages(OUT / "Shoulder_assembly.pdf") as pdf:
@@ -237,22 +239,22 @@ def main():
         CALLTEXT.clear()
         CALLTEXT.update({
             "1": "Shoulder upright on the platter",
-            "2": "Brass gear guard over the shoulder mesh (after the mesh is set)",
-            "3": "3 x M3 x 12 from the BACK of the upright, through the plate into the guard posts (thread straight in, snug)",
-            "4": "Brass medallion over the back of the joint, cable notch pointing down",
-            "5": "3 x M3 x 8 countersunk through the medallion into the upright's back inserts",
+            "2": "Brass guard LID over the mesh, after the gear, coupler and mesh are set (the guard RING went on before the gear)",
+            "3": "3 x M3 x 10 DOWN through the lid bosses into the ring's buttresses (thread straight in, snug)",
+            "4": "Brass medallion on 3 x 3 mm spacers (it stands over the retainer flange), cable notch pointing down",
+            "5": "3 x M3 x 10 countersunk through the medallion and spacers into the upright's back inserts",
             "6": "Upper arm (with the elbow joint built in) onto the shoulder coupler face",
             "7": "4 x M3 x 10 through the upper arm into the shoulder coupler's 4 inserts",
         })
         exploded_page(pdf, a, "STEP B - guard, medallion and upper arm onto the shoulder",
-                      {"up": (sh_body, (0, 0, 0), "#C9A23A"), "guard": (["shoulder_guard"], (0, -60, 0), "#D8B24A"),
-                       "med": (["shoulder_medallion"], (0, 55, 0), "#B8892F"), "ua": (upper, (0, -150, 0), "#7A5BC7")},
-                      {"guard": ((0, 45, 0), "#151515"), "medallion": ((0, 85, 0), "#151515"), "upper": ((0, -190, 0), "#151515")},
-                      {"1": ("part", ("up", "shoulder_upright")), "2": ("part", ("guard", "shoulder_guard")),
-                       "3": ("set", "guard"), "4": ("part", ("med", "shoulder_medallion")), "5": ("set", "medallion"),
+                      {"up": (sh_body, (0, 0, 0), "#C9A23A"), "guard": (["shoulder_guard_lid"], (0, -60, 0), "#D8B24A"),
+                       "med": (["shoulder_medallion", "shoulder_med_spacers"], (0, 55, 0), "#B8892F"), "ua": (upper, (0, -150, 0), "#7A5BC7")},
+                      {"lid": ((0, -85, 0), "#151515"), "medallion": ((0, 85, 0), "#151515"), "upper": ((0, -190, 0), "#151515")},
+                      {"1": ("part", ("up", "shoulder_upright")), "2": ("part", ("guard", "shoulder_guard_lid")),
+                       "3": ("set", "lid"), "4": ("part", ("med", "shoulder_medallion")), "5": ("set", "medallion"),
                        "6": ("part", ("ua", "upper_arm")), "7": ("set", "upper")},
                       (1.0, -0.55, 0.45), "sh_stepB.png",
-                      ["Fit the guard BEFORE the upper arm: the arm covers the guard's front.",
+                      ["The guard is two parts (ADR-029): the RING (posts + skirt, 3 M3 x 12 from the back) goes on BEFORE the gear, because the gear can't pass a closed lid; the LID goes on last, before the upper arm, which covers it.",
                        "Set the shoulder servo's ID and centre it before fitting the pinion, so the arm's zero pose is upright.",
                        "The upper arm goes on pointing straight up (zero pose).",
                        "Then rig the spring (adult): see Spring_mast_and_retention.pdf (spring 56 mm loop to loop with the arm upright).",
@@ -261,9 +263,9 @@ def main():
         # (3) steps
         steps = [
             (base_ctx + ["platter", "spring_mast"], "1. Base built, deck on, lazy-Susan and platter bolted to the coupler tube; mast screwed to the platter from underneath (2 M3 x 8)."),
-            (sh_body, "2. Build the shoulder joint into the upright: bearing, hub, gear (web down), coupler, 6 M3 x 8; sled + servo; pinion on its cut REX shaft."),
+            (sh_body, "2. Build the shoulder joint into the upright: bearing, hub, top hat (3 M3 x 8), guard RING (3 M3 x 12 from the back), gear (web down), coupler, 6 M3 x 8; sled + servo; pinion."),
             (base_ctx + ["platter", "spring_mast"] + sh_body, "3. Stand the upright on the platter and bolt the foot down: 4 M3 x 12 into the platter inserts."),
-            (base_ctx + ["platter", "spring_mast"] + shoulder, "4. Set the mesh, then fit the guard (3 M3 x 12 from the back) and the medallion (3 M3 x 8 countersunk)."),
+            (base_ctx + ["platter", "spring_mast"] + shoulder, "4. Set the mesh, then fit the guard LID (3 M3 x 10 down into the ring) and the medallion on its 3 spacers (3 M3 x 10 countersunk)."),
             (base_ctx + ["platter", "spring_mast"] + shoulder + upper, "5. Bolt the upper arm to the shoulder coupler, pointing up: 4 M3 x 10. Rig the spring (Spring_mast_and_retention.pdf)."),
             (list(a.keys()), "6. Done with the shoulder: the forearm, wrist and gripper follow on day 6."),
         ]
