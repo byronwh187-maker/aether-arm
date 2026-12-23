@@ -95,3 +95,7 @@
 
 ## 2026-12-22 Pan joint: clamp screws couldn't be fitted (ADR-024)
 - Byron found the base coupler tube capped its own clamp counterbores. Fix: the counterbores run through the tube. The platter fixing is now 3 inserts at r 16 between them, with flush counterbored M3 x 8 in the platter (two old screw heads sat under the upright foot). Reprint base_coupler_tube and platter.
+
+## 2026-12-23 Shoulder attachment check (ADR-025)
+- Building the shoulder instructions, a clearance probe showed 3 of 4 upright foot screws had no room for their heads or a hex key: one under the sled, two against the plate and gussets. The shoulder also covers the platter-to-tube screws, so the platter must be fixed first. Fix: the foot lugs extend past both sides with 4 accessible bolts. Reprint the upright (plus the platter, already due).
+- Mast-to-platter screws corrected to M3 x 8 (an M3 x 10 bottoms out in the mast's insert).

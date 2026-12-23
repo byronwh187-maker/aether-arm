@@ -351,8 +351,9 @@ MAST_SCREWS_X = (-14.0, 14.0)
 # ---------------- shoulder upright ----------------
 # Upright local frame = module frame; servo hangs below the shoulder axis (local +X -> world -Z).
 SH_H = BASE.shoulder_height
-UPRIGHT_FOOT = (-45.0, 30.0, 4.0, 30.0)   # world x0, x1, y0, y1 of the foot on the platter
-UPRIGHT_FOOT_BOLTS = [(-38.0, 11.0), (-38.0, 23.0), (22.0, 11.0), (22.0, 23.0)]
+UPRIGHT_FOOT = (-45.0, 30.0, 4.0, 30.0)   # world x0, x1, y0, y1 of the plate root on the platter
+UPRIGHT_FOOT_LUGS = (-57.0, 52.0)          # the foot plate runs out past both sides as bolt lugs (Dec 23, ADR-025)
+UPRIGHT_FOOT_BOLTS = [(-51.0, 8.0), (-51.0, 19.0), (46.0, 8.0), (46.0, 19.0)]   # outside the upright body: clear head and key access from above
 UPRIGHT_Y0 = 30.0                          # world y of the plate's back face
 
 
@@ -385,7 +386,8 @@ def shoulder_upright() -> Part:
                            (-40, SH_H + 1), keep_out=[_sled_keepout(t)])
     # foot: at local x = SH_H (the platter), spanning local z from the back face to the front
     z_back, z_front = UPRIGHT_Y0 - fy1, UPRIGHT_Y0 - fy0          # world y -> local z = y0 - y
-    foot = Pos(SH_H - 3, (fx0 + fx1) / 2, (z_back + z_front) / 2) * Box(6, fx1 - fx0, z_front - z_back)
+    lx0, lx1 = UPRIGHT_FOOT_LUGS
+    foot = Pos(SH_H - 3, (lx0 + lx1) / 2, (z_back + z_front) / 2) * Box(6, lx1 - lx0, z_front - z_back)
     # curved gussets (quarter-ellipse webs) tie the plate to the foot outside the sled
     for y in (fx0 + 3, fx1 - 3):
         g = make_face(Polyline((SH_H - 3, t), (SH_H - 3, z_front - 2), *[

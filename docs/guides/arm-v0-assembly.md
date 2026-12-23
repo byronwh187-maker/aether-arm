@@ -36,7 +36,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | base_housing (one piece: base + electronics bay) | X2D, day4_base_housing | PETG-CF, black | flat on its floor, 0.2 mm, 4 walls, 15% gyroid, brim or the 4 corner mouse ears, tree supports only for the arched windows; about 12 to 14 h | 8 M3 inserts (4 deck, 4 lid); 4 M2.5 × 6 for the Pi |
 | base_deck | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | 4 M3 × 10 |
 | platter | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | 4 M3 inserts; 4" lazy-Susan bearing |
-| spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 10 from under the platter, 1 M3 × 20 pin |
+| spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 8 from under the platter, 1 M3 × 20 pin |
 | shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 12 per guard; 3 M3 inserts per medallion |
 | hubs, couplers, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | per joint: 6 inserts in the hub top, 4 in the coupler top, 6 M3 × 8 clamp screws, 4 M3 × 10 link screws (see Hub_joint_assembly.pdf); per sled 2 M3 × 10, 1 insert, 1 M3 nut, 4 PA3.0 × 5 |
 | guard_shoulder, guard_elbow | P2S, day5_brass_trim | PLA, brass | lid down, 0.2 mm, 4 walls, 20% | no inserts: M3 screws thread into the posts |
@@ -80,12 +80,12 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 4. **(kids)** Slide the base servo sled into the housing slots, with the pinion and cut shaft already fitted (see above). Set the mesh with a business card of play, then tighten the 2 M3 × 10.
 5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess. Adult: set 3 M3 inserts in the tube top (the 3 plain holes). Bolt the platter to the tube with 3 M3 × 8 down through its counterbored holes (ADR-024).
 6. Spin it by hand. It should turn freely with a small, even click of gear backlash.
-7. Screw the spring mast to the platter from underneath (2 M3 × 10 into its inserts). Leave the spring out until day 5.
+7. Screw the spring mast to the platter from underneath (2 M3 × 8 into its inserts; an M3 × 10 bottoms out in the mast). Leave the spring out until day 5.
 
 ## Day 5: shoulder and upper arm (about 6 h of printing)
 
 1. Print the shoulder and upper-arm plates. Adult sets the inserts.
-2. **(kids)** Build the shoulder gear joint into the upright the same way (bearing, hub, gear web down, coupler grooved face down, 6 M3 × 8) and fit its servo sled. Bolt the upright foot to the platter with 4 M3 × 10.
+2. **(kids)** Build the shoulder gear joint into the upright the same way (bearing, hub, gear web down, coupler grooved face down, 6 M3 × 8) and fit its servo sled. The platter must already be screwed to the coupler tube (the shoulder covers those screws). Bolt the upright to the platter with 4 M3 × 10 down through the foot lugs, outside the upright body, into the platter's inserts (pictures: `Shoulder_assembly.pdf`, ADR-025).
 3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Bolt the bottom of the upper arm to the shoulder coupler (4 M3 × 10).
 4. Fit each brass gear guard after its gear mesh is set: three M3 × 12 screws come up through the plate and thread straight into the guard posts (snug, don't strip them). Screw the brass medallions onto the back of the shoulder and elbow (the shoulder one has its cable notch pointing down).
 5. **Rig the spring (adult).** With the arm resting level on a support:
