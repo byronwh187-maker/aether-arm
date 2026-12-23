@@ -81,6 +81,9 @@ hub:                   # printed hollow hub that clamps the 80T gear by friction
   clamp_ring_od: 46.0
   clamp_ring_thickness: 4.0
   clamp_bolts: 6
+  retainer: {od: 33.0, floor: 3.0, wall_gap: 0.2, clamp_gap: 0.3, screw_r: 11.25, screw_angles: [30, 150, 270]}
+                             # ADR-027 axle retainer cup: rim (r15.2-16.5) bears on the 6806 inner race only; fits the
+                             # 34 mm bore below the pocket with 0.5 mm radial clearance; 3 M3 x 8 into axle-end inserts
   clamp_bolt_circle: 22.0
 
 joints:                # name, drive, gear ratio, limits in degrees
@@ -140,6 +143,11 @@ base:
   feet_height: 8.0
   platter_d: 130.0
   platter_thickness: 6.0
+  upright_foot: {thickness: 8.0, inner_gusset: 6.0, inner_reach: 30.0, outer_reach: 28.0, key_clear: 7.0, lug_corner_r: 6.0}
+                             # Dec 23 (ADR-026): shoulder upright root: 8 mm foot (6 under the sled), 6 mm inner gussets,
+                             # in-plane outer webs from the plate edges onto the lugs (28 tall), a 7 mm clear column over each bolt
+  pan_stop: {gap: 0.8, lip: 3.0, tube_r_in: 27.0, tube_r_out: 29.5, flange: 3.0, flange_r: 38.0, screw_r: 34.0, pilot: 2.6,
+             screw_angles: [90, 210, 330]}   # ADR-027 ring under the deck: M3 x 6 up through the flange into deck pilots
   shoulder_height: 70.0      # shoulder axis above platter top
   foot_hole: 6.2             # separate press-in feet (ADR-018): base and pod print flat
   tie_anchors: [[8.0, -48.0, 0.0], [8.0, 48.0, 0.0]]   # x, y, angle on the base floor
@@ -179,9 +187,14 @@ spring:                # shoulder counterbalance, zero-length type (ADR-013)
   mast_y: -64.5              # world y of the mast centre plane (clear of the upper arm shell); Dec 21: -7 with the taller coupler
   mast_thickness: 17.0
   mast_root_depth: 44.0      # profile depth at the platter (moment root)
-  mast_tip_depth: 18.0
+  mast_tip_depth: 26.0       # ADR-028: was 18; room for the slot cover screws in the top block
+  bore_top_gap: 4.5          # ADR-028: bore top below the mouth (was 6): spring room for the 4 mm bottom pin
   bore_d: 12.0               # fits springs up to 11 mm OD
-  pin_heights: [3.0, 10.0]   # spring hook pins above the platter (choose to suit the spring)
+  pin_heights: [4.0, 11.0]   # spring hook pins above the platter (choose to suit the spring); M3 x 25 + nyloc
+                             # ADR-028: up from 3/10 so the nut clears the platter and the head clears the cover
+  foot: {length: 56.0, height: 8.0, platter_margin: 4.0}   # ADR-028 stadium foot; platter lobe = foot + margin
+  slot: {width: 11.6, z0: 17.0, top_block: 9.0, cover: 2.0, cover_z0: 14.5, cover_inset: 1.0, screw_depth: 7.0,
+         portholes: [32.0, 52.0, 72.0], porthole_d: 7.0}   # ADR-028 side-loading slot + bolt-on porthole cover
   selected:                  # spring to buy; placeholder spec until ordered (check.py validates it)
     status: "Century Spring 80622 (MW Components 80622CS), to order"
     rate_n_mm: 0.89

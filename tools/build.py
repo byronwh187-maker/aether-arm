@@ -35,12 +35,12 @@ PLATES = {
     # Arm v0 (break days 4 to 6). Two-tone plan (ADR-013): black PETG-CF structure on the X2D,
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
-    "p2s_day4_base_deck": ["base_deck"],
+    "p2s_day4_base_deck": ["base_deck", "spring_cover"],
     "p2s_day4_pod_lid": ["pod_lid"],
     "p2s_day4_feet": [f"foot_{i + 1}" for i in range(6)],
-    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base"],
-    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder"],
-    "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow"],
+    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "retainer_base", "pan_stop"],
+    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "retainer_shoulder"],
+    "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "retainer_elbow"],
     "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow",
                             "upper_arm_cover", "forearm_cover"],
     "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
@@ -52,6 +52,8 @@ PRINT_ROT = {
     "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
     "guard_shoulder": Rot(180, 0, 0),  # lid down, posts up
     "guard_elbow": Rot(180, 0, 0),
+    "spring_cover": Rot(90, 0, 0),     # flat
+    "pan_stop": Rot(180, 0, 0),        # flange on the bed, lip up (45 deg inner cone carries the lip)
 }
 
 

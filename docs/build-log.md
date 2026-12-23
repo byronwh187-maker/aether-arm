@@ -99,3 +99,13 @@
 ## 2026-12-23 Shoulder attachment check (ADR-025)
 - Building the shoulder instructions, a clearance probe showed 3 of 4 upright foot screws had no room for their heads or a hex key: one under the sled, two against the plate and gussets. The shoulder also covers the platter-to-tube screws, so the platter must be fixed first. Fix: the foot lugs extend past both sides with 4 accessible bolts. Reprint the upright (plus the platter, already due).
 - Mast-to-platter screws corrected to M3 x 8 (an M3 x 10 bottoms out in the mast's insert).
+
+## 2026-12-23 Upright root reinforced (ADR-026)
+- Byron asked for more meat where the upright meets the platter. The foot is now 8 mm thick (6 mm under the sled), the inner gussets are 6 mm thick with a 30 mm reach, and new full-thickness webs in the plate's plane tie the lugs back to the plate (a first try with fins at the lug ends tied into nothing, which the render caught). The lug corners are rounded so the foot stays inside the platter. Each foot bolt keeps a 7 mm clear column for the head and key. Foot screws are now M3 x 12.
+
+## 2026-12-23 Joint axial retention (ADR-027)
+- Byron asked what stops a joint sliding out of its bearing. Answer: nothing positive on pull-out. The hub was friction-only in the inner race, and the pan rotor could lift 13.5 mm. Fix: a retainer cup on every hub axle (3 M3 x 8 into new axle-end inserts) clamps the inner race, and a pan stop ring under the deck sits 0.8 mm over the base gear. No printed plates change. Reprint the 3 hubs.
+
+## 2026-12-23 Spring mast fit (ADR-028)
+- Byron spotted the square mast base on the round platter. The foot hung about 8 mm off the edge, its screws broke out of the platter, and the closed bore left no way to fit the spring. Fix: a platter lobe, a stadium foot, an outboard spring slot with a porthole cover, pins at 4/11 mm, and a rigging rule (56 mm loop to loop, arm upright). New sheet: Spring_mast_and_retention.pdf.
+- Checks: shoulder 16.0 / 16.2 kg*cm, elbow 13.1, 574 g beyond the shoulder (budget 575), spring 70%, interference clear, sweeps clear.

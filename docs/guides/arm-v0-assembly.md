@@ -9,7 +9,7 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 - **Pinch points:** the steel pinion and aluminum gear mesh at every geared joint. The pinion hub's M5 set screw spins inside the guard chimney; keep the guards on whenever the arm runs. The rack and pinion in the gripper can also pinch. Keep fingers out of gear meshes and jaws whenever the 12 V supply is plugged in. Only an adult plugs in power.
 - **Hot parts:** the nozzle (up to 300 °C) and the bed (up to 100 °C) stay hot after a print ends. Wait for the bed to cool below 40 °C before removing plates. Heat-set inserts go in with a soldering iron at about 230 °C, so this is an adult job; kids can place the inserts on the holes first.
 - **Truss windows** in the gripper and arm are finger-sized: keep fingers out of them while the arm moves.
-- **The shoulder spring stores energy.** Only an adult hooks, tensions or unhooks it, with the arm resting horizontal on a support. Never let go of a tensioned cord, and keep faces away from the mast top while rigging. Replace the cord at the first frayed strand.
+- **The shoulder spring stores energy.** Only an adult hooks, tensions or unhooks it, with a second person holding the arm upright (cord tension is lowest there, about 10 N). The porthole cover stays on whenever the arm is powered: a stretched spring closing is a pinch point. Never let go of a tensioned cord, and keep faces away from the mast top while rigging. Replace the cord at the first frayed strand.
 - **Gear guards stay on.** The brass guards cover the gear meshes. Don't power the arm with a guard removed.
 - **Sharp carbon-fiber edges:** PETG-CF leaves sharp edges and fine dust when trimmed or sanded. Adults do the deburring, with gloves and a mask, then wipe the parts. Throw supports away rather than snapping them by hand near the face.
 - **Servos can move suddenly** on power-up. Start every test with the arm clear of hands and the e-stop (pull the 12 V plug) within reach.
@@ -34,11 +34,11 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | Part | Printer, plate | Material, colour | Settings | Hardware |
 | --- | --- | --- | --- | --- |
 | base_housing (one piece: base + electronics bay) | X2D, day4_base_housing | PETG-CF, black | flat on its floor, 0.2 mm, 4 walls, 15% gyroid, brim or the 4 corner mouse ears, tree supports only for the arched windows; about 12 to 14 h | 8 M3 inserts (4 deck, 4 lid); 4 M2.5 × 6 for the Pi |
-| base_deck | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | 4 M3 × 10 |
-| platter | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | 4 M3 inserts; 4" lazy-Susan bearing |
-| spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 8 from under the platter, 1 M3 × 20 pin |
+| base_deck, spring_cover | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | deck: 4 M3 × 10, 3 pilots under it for the pan stop (ADR-027); cover: 4 M2 × 8 |
+| platter, pan_stop | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid; pan_stop flange down | platter: 4 M3 inserts, lobe under the mast (ADR-028); 4" lazy-Susan bearing. pan_stop: 3 M3 × 6 up into the deck |
+| spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 8 from under the platter, 1 M3 × 25 pin + M3 nyloc (ADR-028) |
 | shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 12 per guard; 3 M3 inserts per medallion |
-| hubs, couplers, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | per joint: 6 inserts in the hub top, 4 in the coupler top, 6 M3 × 8 clamp screws, 4 M3 × 10 link screws (see Hub_joint_assembly.pdf); per sled 2 M3 × 10, 1 insert, 1 M3 nut, 4 PA3.0 × 5 |
+| hubs, couplers, retainer cups, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | per joint: 6 inserts in the hub top, 3 in the hub's axle end, 4 in the coupler top, 3 M3 × 8 retainer screws (ADR-027), 6 M3 × 8 clamp screws, 4 M3 × 10 link screws (see Hub_joint_assembly.pdf); per sled 2 M3 × 10, 1 insert, 1 M3 nut, 4 PA3.0 × 5 |
 | guard_shoulder, guard_elbow | P2S, day5_brass_trim | PLA, brass | lid down, 0.2 mm, 4 walls, 20% | no inserts: M3 screws thread into the posts |
 | medallion_shoulder, medallion_elbow | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 8 countersunk each |
 | upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
@@ -75,23 +75,24 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 ## Day 4: base and turntable (about 5 h of printing)
 
 1. Print the housing, deck and turntable plates. **(kids)** Check each print against `out/renders/arm_v0_side.png`.
-2. Adult: set M3 inserts into the 4 housing corner posts, the 4 platter holes, the 6 holes in the top face of each hub and the 4 plain holes in the top face of each coupler. The coupler's 6 counterbored holes take no inserts: they are clearance holes for the clamp screws.
-3. **(kids)** Build the base gear joint (step by step in `Hub_joint_assembly.pdf`). Press a 6806 bearing into the pocket on top of the housing's tower, push the hub's axle down into it, drop the 80T gear on the hub **flat (web) face down**, then set the base coupler tube in the gear's rim pocket, tube up, and drop **6 M3 × 8** down the counterbores that run through the tube, into the hub's inserts (2.5 mm key, about 26 mm reach). The coupler clamps the gear's web against the hub flange. (M3 × 10 is too long: it bottoms out in the hub before it clamps.)
+2. Adult: set M3 inserts into the 4 housing corner posts, the 4 platter holes, the 6 holes in the top face of each hub, the 3 holes in the bottom (axle end) of each hub, the 4 plain holes in the top face of each coupler. The coupler's 6 counterbored holes take no inserts: they are clearance holes for the clamp screws.
+3. **(kids)** Build the base gear joint (step by step in `Hub_joint_assembly.pdf`). Press a 6806 bearing into the pocket on top of the housing's tower, push the hub's axle down into it, drop the 80T gear on the hub **flat (web) face down**, then set the base coupler tube in the gear's rim pocket, tube up, and drop **6 M3 × 8** down the counterbores that run through the tube, into the hub's inserts (2.5 mm key, about 26 mm reach). The coupler clamps the gear's web against the hub flange. (M3 × 10 is too long: it bottoms out in the hub before it clamps.) Turn the housing on its side and fit the **retainer cup** up through the floor hole, rim against the bearing's inner race, with **3 M3 × 8** into the axle-end inserts (ADR-027).
 4. **(kids)** Slide the base servo sled into the housing slots, with the pinion and cut shaft already fitted (see above). Set the mesh with a business card of play, then tighten the 2 M3 × 10.
-5. Screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess. Adult: set 3 M3 inserts in the tube top (the 3 plain holes). Bolt the platter to the tube with 3 M3 × 8 down through its counterbored holes (ADR-024).
+5. Screw the **pan stop ring** to the deck's underside first: 3 M3 × 6 up through its flange into the 3 pilots (on a deck printed before Dec 23, drill 2.6 mm × 3.5 mm deep through the ring's holes). Then screw the deck onto the housing (4 M3 × 10). Drop the 4-inch lazy-Susan bearing into its recess. Adult: set 3 M3 inserts in the tube top (the 3 plain holes). Bolt the platter to the tube with 3 M3 × 8 down through its counterbored holes (ADR-024).
 6. Spin it by hand. It should turn freely with a small, even click of gear backlash.
 7. Screw the spring mast to the platter from underneath (2 M3 × 8 into its inserts; an M3 × 10 bottoms out in the mast). Leave the spring out until day 5.
 
 ## Day 5: shoulder and upper arm (about 6 h of printing)
 
 1. Print the shoulder and upper-arm plates. Adult sets the inserts.
-2. **(kids)** Build the shoulder gear joint into the upright the same way (bearing, hub, gear web down, coupler grooved face down, 6 M3 × 8) and fit its servo sled. The platter must already be screwed to the coupler tube (the shoulder covers those screws). Bolt the upright to the platter with 4 M3 × 10 down through the foot lugs, outside the upright body, into the platter's inserts (pictures: `Shoulder_assembly.pdf`, ADR-025).
+2. **(kids)** Build the shoulder gear joint into the upright the same way (bearing, hub, gear web down, coupler grooved face down, 6 M3 × 8) and fit its servo sled. The platter must already be screwed to the coupler tube (the shoulder covers those screws). Fit the shoulder's retainer cup from the back face (3 M3 × 8) before the medallion. Bolt the upright to the platter with **4 M3 × 12** down through the 8 mm foot lugs, outside the gussets, into the platter's inserts (pictures: `Shoulder_assembly.pdf`, ADR-025/026).
 3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Bolt the bottom of the upper arm to the shoulder coupler (4 M3 × 10).
 4. Fit each brass gear guard after its gear mesh is set: three M3 × 12 screws come up through the plate and thread straight into the guard posts (snug, don't strip them). Screw the brass medallions onto the back of the shoulder and elbow (the shoulder one has its cable notch pointing down).
-5. **Rig the spring (adult).** With the arm resting level on a support:
-   - Hook the spring onto the lower (3 mm) pin in the mast.
-   - Tie the cord to the spring and feed it up through the guide.
-   - Tie it to the eyelet post with the spring just starting to stretch when the arm is upright. That rigging makes the spring act as if it had zero free length.
+5. **Rig the spring (adult).** With a second person holding the arm upright:
+   - Cover off. Tie the cord to the spring's top loop, feed it up the slot, through the guide and out of the mouth.
+   - Lower the spring into the slot and pin its bottom loop on the lower (4 mm) hole: M3 × 25 from the outboard face, nyloc inboard, snug.
+   - Arm held upright: tie the cord to the eyelet post so the spring is **56 mm loop to loop** (stretched 12 mm). That rigging makes the spring act as if it had zero free length. Pictures and numbers: `Spring_mast_and_retention.pdf` (ADR-028).
+   - Cover on: 4 M2 × 8.
    - Check: lift the arm level and let go gently. It should sink slowly, not drop and not spring up.
 6. Close the upper arm with the brass cover (3 M2 × 8).
 7. Before fitting each pinion, give the servo its ID and center it from the Pi (follow the `bringup-servo` skill):

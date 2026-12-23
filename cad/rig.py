@@ -140,7 +140,26 @@ def hub() -> Part:
     for i in range(H.clamp_bolts):
         loc = Location((0, 0, total - P.fasteners.m3_insert_depth), (0, 0, 360 / H.clamp_bolts * i))
         part -= loc * Pos(H.clamp_bolt_circle / 2, 0, 0) * Cylinder(P.fasteners.m3_insert_hole / 2, P.fasteners.m3_insert_depth, align=BOT)
+    for a in H.retainer.screw_angles:    # ADR-027: inserts in the axle end for the retainer cup (clamps the inner race)
+        loc = Location((0, 0, 0), (0, 0, a))
+        part -= loc * Pos(H.retainer.screw_r, 0, 0) * Cylinder(P.fasteners.m3_insert_hole / 2, P.fasteners.m3_insert_depth, align=BOT)
     return part
+
+
+def axle_retainer() -> Part:
+    """ADR-027: cup over the end of the hub axle, below the bearing. Its rim bears on the inner race only, so 3 M3 x 8
+    screws up into the axle end clamp the inner race between the hub shoulder and the cup: the hub can't slide in the
+    bearing either way. Local z = 0 at the cup floor's underside; the rim top meets the bearing."""
+    R = H.retainer
+    axle_r = (B.id + T.axle_on_bearing) / 2
+    rim_in = axle_r + R.wall_gap
+    h = R.floor + (H.axle_length - B.width) + R.clamp_gap
+    cup = Cylinder(R.od / 2, h, align=BOT) - Cylinder(H.wire_bore / 2 + 0.2, h, align=BOT)
+    cup -= Pos(0, 0, R.floor) * Cylinder(rim_in, h, align=BOT)
+    for a in R.screw_angles:
+        loc = Location((0, 0, 0), (0, 0, a))
+        cup -= loc * Pos(R.screw_r, 0, 0) * Cylinder(P.fasteners.m3_clearance / 2, R.floor, align=BOT)
+    return cup
 
 
 def clamp_ring() -> Part:

@@ -29,6 +29,8 @@ from build123d import (
     Rot,
     SlotCenterToCenter,
     extrude,
+    revolve,
+    Axis,
     make_face,
     mirror,
 )
@@ -36,7 +38,7 @@ from build123d import (
 from . import organic as og
 from . import pod
 from .params import P
-from .rig import clamp_ring, hub, servo_sled
+from .rig import axle_retainer, clamp_ring, hub, servo_sled
 from .vitamins import bearing, pinion40, pinion_height, rexshaft, servo_shift, sts3215, wheel80
 
 BOT = (Align.CENTER, Align.CENTER, Align.MIN)
@@ -56,6 +58,7 @@ Z_HUB_TOP = Z_GEAR + pinion_height()               # steel pinion hub top (teeth
 Z_SHAFT_SEAT = Z_SERVO + P.servo.shape.spline_boss[1]   # REX shaft head seats on the servo's spline boss
 SHAFT_LEN = Z_HUB_TOP - Z_SHAFT_SEAT               # REX servo shaft after cutting it flush with the hub top
 Z_COUPLER_TOP = Z_GEAR_TOP + M.coupler_thickness
+Z_RETAINER = Z_BEARING_TOP - B6.width - (H.retainer.floor + H.axle_length - B6.width + H.retainer.clamp_gap)  # ADR-027 cup underside
 CD = G.center_distance
 SLED_W = SW + T.slip_fit + 2 * P.test_rig.sled_wall
 SLED_L = SL + T.slip_fit + 2 * P.test_rig.sled_wall
@@ -314,11 +317,35 @@ def base_deck() -> Part:
     for sx in (-1, 1):
         for sy in (-1, 1):
             d -= Pos(sx * POST, sy * POST, 0) * Cylinder(F.m3_clearance / 2, 4, align=BOT)
+    for a in PS_STOP.screw_angles:       # ADR-027: pilots for the pan stop ring screws (drill 2.6 x 3.5 in a printed deck)
+        d -= Location((0, 0, 0), (0, 0, a)) * Pos(PS_STOP.screw_r, 0, 0) * Cylinder(PS_STOP.pilot / 2, 3.5, align=BOT)
     return d
 
 
+PS_STOP = P.base.pan_stop
+
+
+def pan_stop() -> Part:
+    """ADR-027: thrust stop for the pan joint. Hangs under the deck and comes down to 'gap' above the base 80T rim (like
+    the gear-guard lids on the other joints), so lifting the arm pulls the gear against this ring instead of pulling the
+    hub and bearing out of the housing. Local z = 0 at the deck underside; it hangs down (negative z)."""
+    s = PS_STOP
+    h = Z_DECK - (Z_GEAR_TOP + s.gap)
+    r_in, r_tube, r_out, r_fl = M.coupler_od / 2 + 1.2, s.tube_r_in, s.tube_r_out, s.flange_r
+    prof = Polyline((r_in, -h), (r_tube + 2.5, -h), (r_tube + 2.5, -s.flange), (r_fl, -s.flange), (r_fl, 0), (r_tube, 0),
+                    (r_tube, -h + s.lip + (r_tube - r_in)), (r_in, -h + s.lip), close=True)
+    ring = revolve(Plane.XZ * make_face(prof), Axis.Z)
+    for a in s.screw_angles:
+        loc = Location((0, 0, 0), (0, 0, a))
+        ring -= loc * Pos(s.screw_r, 0, -s.flange) * Cylinder(F.m3_clearance / 2, s.flange, align=BOT)
+    return ring
+
+
 def platter() -> Part:
-    p = Cylinder(BASE.platter_d / 2, BASE.platter_thickness, align=BOT)
+    # ADR-028: a lobe under the spring mast so its whole foot lands on the platter with a full margin
+    lobe = Pos(0, P.spring.mast_y) * og.offset(_mast_foot_plan(), P.spring.foot.platter_margin)
+    outline = og.smooth(Circle(BASE.platter_d / 2) + lobe, concave=18, convex=0)
+    p = extrude(outline, amount=BASE.platter_thickness)
     p -= Cylinder(H.wire_bore / 2, BASE.platter_thickness, align=BOT)
     for a in BASE_PLATTER_SCREWS:      # 3 M3 x 8 down into the coupler tube; heads counterbored flush (the upright foot sits over one)
         loc = Location((0, 0, 0), (0, 0, a))
@@ -345,14 +372,14 @@ def platter() -> Part:
     return p
 
 
-MAST_SCREWS_X = (-14.0, 14.0)
+MAST_SCREWS_X = (-P.spring.foot.length / 2 + P.spring.mast_thickness / 2, P.spring.foot.length / 2 - P.spring.mast_thickness / 2)  # foot-end centres (ADR-028)
 
 
 # ---------------- shoulder upright ----------------
 # Upright local frame = module frame; servo hangs below the shoulder axis (local +X -> world -Z).
 SH_H = BASE.shoulder_height
 UPRIGHT_FOOT = (-45.0, 30.0, 4.0, 30.0)   # world x0, x1, y0, y1 of the plate root on the platter
-UPRIGHT_FOOT_LUGS = (-57.0, 52.0)          # the foot plate runs out past both sides as bolt lugs (Dec 23, ADR-025)
+UPRIGHT_FOOT_LUGS = (-57.0, 55.0)          # the foot plate runs out past both sides as bolt lugs (ADR-025/026)
 UPRIGHT_FOOT_BOLTS = [(-51.0, 8.0), (-51.0, 19.0), (46.0, 8.0), (46.0, 19.0)]   # outside the upright body: clear head and key access from above
 UPRIGHT_Y0 = 30.0                          # world y of the plate's back face
 
@@ -384,18 +411,44 @@ def shoulder_upright() -> Part:
     part = module_features(og.plate(outline, t))
     part += og.tapered_rim(outline, LK.rim_width, t, lambda x: LK.rim_height * (0.6 + 0.4 * x / SH_H),
                            (-40, SH_H + 1), keep_out=[_sled_keepout(t)])
-    # foot: at local x = SH_H (the platter), spanning local z from the back face to the front
+    # foot: at local x = SH_H (the platter), spanning local z from the back face to the front.
+    # Dec 23 (ADR-026): the foot is the root of the upright's bending, so it is 8 mm thick wherever the sled leaves
+    # room (6 mm under the sled), with thick quarter-ellipse gussets either side of the sled and a second pair of
+    # gussets running out to the ends of the bolt lugs. The 4 bolts stay clear of every web for the head and key.
+    FT = P.base.upright_foot
     z_back, z_front = UPRIGHT_Y0 - fy1, UPRIGHT_Y0 - fy0          # world y -> local z = y0 - y
     lx0, lx1 = UPRIGHT_FOOT_LUGS
     foot = Pos(SH_H - 3, (lx0 + lx1) / 2, (z_back + z_front) / 2) * Box(6, lx1 - lx0, z_front - z_back)
-    # curved gussets (quarter-ellipse webs) tie the plate to the foot outside the sled
-    for y in (fx0 + 3, fx1 - 3):
+    # the sled's real footprint (+1 mm): the foot stays 6 mm under it and no web grows into it
+    sy0, sy1 = -SOFF - SLED_L / 2 - 1.2 - 1.0, -SOFF + SLED_L / 2 + 1.0
+    sled_keep = Pos(CD, (sy0 + sy1) / 2, 0) * Box(SLED_W + 2, sy1 - sy0, 200, align=BOT)
+    extra = FT.thickness - 6
+    foot += (Pos(SH_H - 6 - extra / 2, (lx0 + lx1) / 2, (z_back + z_front) / 2) * Box(extra, lx1 - lx0, z_front - z_back)) - sled_keep
+
+    def gusset(y, thick, reach):
         g = make_face(Polyline((SH_H - 3, t), (SH_H - 3, z_front - 2), *[
-            (SH_H - 3 - 22 * (1 - math.cos(a)), t + (z_front - 2 - t) * (1 - math.sin(a)))
-            for a in [math.radians(k * 15) for k in range(1, 6)]], (SH_H - 25, t), close=True))
-        foot += Pos(0, y, 0) * extrude(Plane.XZ * g, amount=2, both=True)
+            (SH_H - 3 - reach * (1 - math.cos(a)), t + (z_front - 2 - t) * (1 - math.sin(a)))
+            for a in [math.radians(k * 15) for k in range(1, 6)]], (SH_H - 3 - reach, t), close=True))
+        return Pos(0, y, 0) * extrude(Plane.XZ * g, amount=thick / 2, both=True)
+
+    # inner pair (either side of the sled, where the old 4 mm webs were), thicker and taller
+    for y in (fx0 + 2 - FT.inner_gusset / 2 + 3, fx1 - FT.inner_gusset / 2):   # left one sits just outboard of the sled end
+        foot += gusset(y, FT.inner_gusset, FT.inner_reach) - sled_keep
+    # round the lug corners in plan so the whole foot stays on the platter
+    plan = Plane.YZ * Pos((lx0 + lx1) / 2, (z_back + z_front) / 2) * RectangleRounded(lx1 - lx0, z_front - z_back, FT.lug_corner_r)
+    foot &= extrude(plan, amount=SH_H + 1)
+    # outer webs in the plate's own plane (local z 0..t, i.e. the plate thickness, behind the bolts): from the plate's
+    # side edges down and out onto the lugs, a concave quarter-ellipse hypotenuse. They tie the lugs into the plate.
+    x_top = SH_H - FT.thickness
+    for edge, end in ((fx0 + 4.0, lx0 + 2.0), (fx1 - 4.0, lx1 - 2.0)):
+        hgt = FT.outer_reach
+        pts = [(x_top + 0.5, end), (x_top + 0.5, edge), (x_top - hgt, edge)]
+        pts += [(x_top - hgt * (1 - math.sin(a)), edge + (end - edge) * (1 - math.cos(a))) for a in [math.radians(k * 15) for k in range(1, 6)]]
+        foot += extrude(make_face(Polyline(*pts, close=True)), amount=t)
     for x, y in UPRIGHT_FOOT_BOLTS:
-        foot -= Pos(SH_H - 3, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, 6)
+        foot -= Pos(SH_H - 3 - extra / 2, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, FT.thickness + 0.02)
+        # keep a clear column above each bolt for the head and a hex key (no web may grow into it)
+        foot -= Pos(SH_H - FT.thickness - 40, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(FT.key_clear / 2, 40, align=BOT)
     return part + foot
 
 
@@ -714,10 +767,13 @@ def mast_height() -> float:
     return SH_H + P.spring.anchor_above_axis + 2.0             # the rounded mouth is the zero-length point
 
 
-def spring_mast() -> Part:
-    """Cantilever from the platter: profile deepens toward the root (moment), hollow for the extension spring.
-    The cord leaves through a rounded guide 'anchor_above_axis' above the shoulder axis: the zero-length anchor.
-    Local frame: platter top at z = 0, centre plane y = 0, x along the arm's swing plane."""
+def _mast_foot_plan():
+    """Stadium footprint of the mast foot (ADR-028): round ends, so it lands on the platter lobe with an even margin."""
+    sp = P.spring
+    return SlotCenterToCenter(sp.foot.length - sp.mast_thickness, sp.mast_thickness)
+
+
+def _mast_profile():
     sp = P.spring
     hgt = mast_height()
 
@@ -725,19 +781,57 @@ def spring_mast() -> Part:
         return og.moment_depth(z, hgt, sp.mast_root_depth, sp.mast_tip_depth, tip_moment=0.3)
 
     col = og.beam_outline(0, hgt, depth)                      # built along x, turned upright below
-    prof = og.smooth(Rot(0, 0, 90) * col + Pos(0, 3) * Rectangle(60, 6), concave=10, convex=3)
-    mast = extrude(Plane.XZ * prof, amount=sp.mast_thickness / 2, both=True)
+    return og.smooth(Rot(0, 0, 90) * col + Pos(0, sp.foot.height / 2) * Rectangle(sp.foot.length, sp.foot.height),
+                     concave=12, convex=3)
+
+
+def spring_mast() -> Part:
+    """Cantilever from the platter: profile deepens toward the root (moment), hollow for the extension spring.
+    The cord leaves through a rounded guide 'anchor_above_axis' above the shoulder axis: the zero-length anchor.
+    ADR-028: stadium foot fully on the platter lobe, 2 M3 from below at the foot ends, an outboard slot so the
+    spring can be hooked and pinned, closed by a bolt-on porthole cover (no fingers near a stretched spring).
+    Local frame: platter top at z = 0, centre plane y = 0, x along the arm's swing plane; -y faces outboard."""
+    sp, SL = P.spring, P.spring.slot
+    hgt = mast_height()
+    mast = extrude(Plane.XZ * _mast_profile(), amount=sp.mast_thickness / 2, both=True)
+    plan = extrude(_mast_foot_plan(), amount=sp.foot.height + 4) + Pos(0, 0, sp.foot.height + 4) * Box(200, 200, 300, align=BOT)
+    mast &= plan
     r = sp.bore_d / 2
     bore = Circle(r) + make_face(Polyline((-r * 0.707, r * 0.707), (0, r * 1.414), (r * 0.707, r * 0.707), close=True))
     bore &= Pos(0, -10 + (sp.mast_thickness / 2 - 2)) * Rectangle(40, 20)    # teardrop clipped: 2 mm wall
-    mast -= Pos(0, 0, 1) * extrude(bore, amount=hgt - 7)
-    mast -= Pos(0, 0, hgt - 7) * Cylinder(2.0, 8, align=BOT)                  # cord guide
+    mast -= Pos(0, 0, 1) * extrude(bore, amount=hgt - 1 - sp.bore_top_gap)  # ADR-028: bore runs to 4.5 below the mouth
+    mast -= Pos(0, 0, hgt - sp.bore_top_gap - 1) * Cylinder(2.0, 8, align=BOT)   # cord guide
     mast -= Pos(0, 0, hgt - 1.5) * Cone(2.0, 3.5, 1.6, align=BOT)            # rounded mouth
+    # outboard loading slot: the spring goes in sideways, its bottom loop drops to the pins (closed ring below the slot)
+    mast -= Pos(0, -sp.mast_thickness / 4 - 1, SL.z0) * Box(SL.width, sp.mast_thickness / 2 + 2, hgt - SL.top_block - SL.z0, align=BOT)
     for z in sp.pin_heights:
         mast -= Pos(0, 0, z) * Rot(90, 0, 0) * Cylinder(F.m3_clearance / 2, 40)
     for x in MAST_SCREWS_X:
         mast -= Pos(x, 0, 0) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+    for x, z in _mast_cover_screws():
+        mast -= Pos(x, -sp.mast_thickness / 2, z) * Rot(-90, 0, 0) * Cylinder(F.m2_tap / 2, SL.screw_depth, align=BOT)
     return mast
+
+
+def _mast_cover_screws():
+    SL = P.spring.slot
+    xs = SL.width / 2 + 2.8
+    return [(-xs, SL.z0 + 3), (xs, SL.z0 + 3), (-xs, mast_height() - 4.5), (xs, mast_height() - 4.5)]
+
+
+def spring_cover() -> Part:
+    """ADR-028: 2 mm porthole cover over the mast's spring slot, 4 x M2 x 8. Portholes show the spring working.
+    Same local frame as spring_mast(); the cover sits on the outboard (-y) face."""
+    sp, SL = P.spring, P.spring.slot
+    hgt = mast_height()
+    face = og.offset(_mast_profile(), -SL.cover_inset) & Pos(0, (SL.cover_z0 + hgt - 1) / 2) * Rectangle(200, hgt - 1 - SL.cover_z0)
+    face = og.smooth(face, 0, 3)
+    c = Pos(0, -sp.mast_thickness / 2 - SL.cover / 2, 0) * extrude(Plane.XZ * face, amount=SL.cover / 2, both=True)
+    for z in SL.portholes:
+        c -= Pos(0, 0, z) * Rot(90, 0, 0) * Cylinder(SL.porthole_d / 2, 40)
+    for x, z in _mast_cover_screws():
+        c -= Pos(x, 0, z) * Rot(90, 0, 0) * Cylinder(1.2, 40)
+    return c
 
 
 # ---------------- assembly ----------------
@@ -747,6 +841,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     def module_stack(prefix: str, loc: Location):
         parts[f"{prefix}_bearing"] = loc * Pos(0, 0, Z_BEARING_TOP - B6.width) * bearing(B6)
         parts[f"{prefix}_hub"] = loc * Pos(0, 0, Z_BEARING_TOP - H.axle_length) * hub()
+        parts[f"{prefix}_retainer"] = loc * Pos(0, 0, Z_RETAINER) * axle_retainer()
         parts[f"{prefix}_wheel80"] = loc * Pos(0, 0, Z_GEAR) * wheel80()
         parts[f"{prefix}_sled"] = loc * Pos(CD, -SOFF, M.plate_thickness) * servo_sled()
         parts[f"{prefix}_servo"] = loc * Pos(CD, -SOFF, Z_SERVO) * sts3215()
@@ -759,6 +854,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     module_stack("base", base_loc)
     parts["base_coupler"] = base_loc * Pos(0, 0, Z_COUPLER_BOT) * coupler(BASE_TUBE)
     parts["base_deck"] = base_loc * Pos(0, 0, Z_DECK) * base_deck()
+    parts["pan_stop"] = base_loc * Pos(0, 0, Z_DECK) * pan_stop()
     parts["platter"] = base_loc * Pos(0, 0, Z_PLATTER) * platter()
     # rear electronics pod (ADR-017)
     z_lid_top = Z_DECK + P.pod.lid.thickness
@@ -783,6 +879,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["shoulder_medallion"] = up * Rot(180, 0, 0) * medallion(cable_notch=True)
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
     parts["spring_mast"] = Pos(0, P.spring.mast_y, z_plat) * spring_mast()
+    parts["spring_cover"] = Pos(0, P.spring.mast_y, z_plat) * spring_cover()
     shoulder_out = up * Location((0, 0, Z_COUPLER_TOP))
 
     # upper arm + elbow
@@ -823,13 +920,15 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
     "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_pi_stack",
              "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b", "base_servo_board",
-             "base_rexshaft",
+             "base_rexshaft", "pan_stop",
              *[f"base_foot_{i + 1}" for i in range(6)]],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
-            "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast", "shoulder_rexshaft"],
+            "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast", "shoulder_rexshaft",
+            "base_retainer", "spring_cover"],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
-              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft"],
-    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "forearm", "forearm_cover", "wrist_pitch_servo"],
+              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft",
+              "shoulder_retainer"],
+    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_cover", "wrist_pitch_servo"],
     "wrist": ["wrist_bracket", "wrist_roll_servo"],
     "hand": ["gripper_base", "gripper_servo", "gripper_pinion"],
     "rack": ["gripper_rack"],
@@ -909,6 +1008,11 @@ def all_parts() -> dict[str, Part]:
         "guard_shoulder": gear_guard(), "guard_elbow": gear_guard(),
         "medallion_shoulder": medallion(cable_notch=True), "medallion_elbow": medallion(),
         "spring_mast": spring_mast(),
+        "spring_cover": spring_cover(),
+        "pan_stop": pan_stop(),
+        "retainer_base": axle_retainer(),
+        "retainer_shoulder": axle_retainer(),
+        "retainer_elbow": axle_retainer(),
         "wrist_bracket": wrist_bracket(),
         "gripper_base": gripper_base(),
         "gripper_rack": gripper_rack(),

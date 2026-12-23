@@ -135,7 +135,7 @@ def check_spring(self_gmm: float) -> float:
         fails.append(f"spring cancels {fraction:.0%} of the arm weight: an unpowered arm could spring up")
     if s.od > sp.bore_d - 1:
         fails.append(f"spring OD {s.od} does not fit the {sp.bore_d} mm mast bore")
-    room = arm.mast_height() - 6 - min(sp.pin_heights)
+    room = arm.mast_height() - sp.bore_top_gap - min(sp.pin_heights)
     if s.free_length + x_max > room:
         fails.append(f"spring does not fit the mast: {s.free_length + x_max:.0f} mm > {room:.0f} mm")
     if abs(s.rate_n_mm - k_req) / k_req > 0.2:

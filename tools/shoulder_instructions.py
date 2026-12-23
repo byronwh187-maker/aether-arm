@@ -34,7 +34,7 @@ F = P.fasteners
 GROUPS = {
     "Base and electronics bay": ["base_housing", "base_deck", "pod_lid", "base_foot_1", "base_foot_2", "base_foot_3",
                                  "base_foot_4", "base_foot_5", "base_foot_6", "base_coupler"],
-    "Platter and spring mast": ["platter", "spring_mast"],
+    "Platter and spring mast": ["platter", "spring_mast", "spring_cover"],
     "Shoulder (upright + joint)": ["shoulder_upright", "shoulder_bearing", "shoulder_hub", "shoulder_wheel80",
                                    "shoulder_coupler", "shoulder_sled", "shoulder_servo", "shoulder_rexshaft",
                                    "shoulder_pinion40", "shoulder_guard", "shoulder_medallion"],
@@ -77,7 +77,7 @@ def fasteners(a):
     md = a["shoulder_medallion"].bounding_box()
     t = P.links.skin
     sets = {}
-    sets["foot"] = [screw(10, (x, y, pl.max.Z + t), "-z") for x, y, _ in holes(a["platter"], F.m3_insert_hole / 2)]
+    sets["foot"] = [screw(12, (x, y, pl.max.Z + P.base.upright_foot.thickness), "-z") for x, y, _ in holes(a["platter"], F.m3_insert_hole / 2)]
     sets["mast"] = [screw(8, (x, y, pl.min.Z + 2.5), "+z") for x, y, _ in holes(a["spring_mast"], F.m3_insert_hole / 2)]
     sets["upper"] = [screw(10, (x, cp.min.Y - t, z), "+y") for x, _, z in holes(a["shoulder_coupler"], F.m3_insert_hole / 2)]
     sets["guard"] = [screw(12, (x, up.max.Y, z), "-y") for x, _, z in holes(a["shoulder_guard"], P.guard.post.screw_pilot / 2)]
@@ -217,7 +217,7 @@ def main():
             "2": "Spring mast: sits on the platter, behind the shoulder",
             "3": "2 x M3 x 8 UP from under the platter into the mast's inserts (fit before the platter goes on)",
             "4": "Shoulder upright with its joint already built (hub, gear, coupler, sled, servo, pinion)",
-            "5": "4 x M3 x 10 DOWN through the foot lugs (outside the upright body) into the platter inserts",
+            "5": "4 x M3 x 12 DOWN through the 8 mm foot lugs (outside the gussets) into the platter inserts",
         })
         exploded_page(pdf, a, "STEP A - shoulder upright onto the platter",
                       {"plat": (["platter"], (0, 0, 0), "#6B4F2E"), "mast": (["spring_mast"], (0, 0, 0), "#8A6A40"),
@@ -228,7 +228,7 @@ def main():
                       (0.55, -1.2, 0.35), "sh_stepA.png",
                       ["Order matters: the platter goes onto the coupler tube FIRST (3 M3 x 8 from the top); the shoulder then hangs over those screws.",
                        "The foot screws sit on lugs outside the upright body, so a hex key reaches them straight down (ADR-025).",
-                       "The foot screws are M3 x 10: 6 mm foot + 4 mm into the insert.",
+                       "The foot screws are M3 x 12: 8 mm foot + 4 mm into the insert (ADR-026 thickened the foot).",
                        "Mast screws are M3 x 8 (not M3 x 10: a 10 bottoms out in the mast's 5.5 mm insert hole).",
                        "Build the shoulder gear joint into the upright first (Hub_joint_assembly.pdf, shoulder page).",
                        "The servo cable leaves the sled's side exit toward the tower and runs down the upright to the base."],
@@ -255,16 +255,16 @@ def main():
                       ["Fit the guard BEFORE the upper arm: the arm covers the guard's front.",
                        "Set the shoulder servo's ID and centre it before fitting the pinion, so the arm's zero pose is upright.",
                        "The upper arm goes on pointing straight up (zero pose).",
-                       "Then rig the spring (adult): hook the spring on the mast's lower pin, cord up through the guide, tie to the eyelet post on the upper arm with the spring just starting to stretch when the arm is upright.",
+                       "Then rig the spring (adult): see Spring_mast_and_retention.pdf (spring 56 mm loop to loop with the arm upright).",
                        "Check: lift the arm level and let go gently; it should sink slowly."],
                       zoom=1.0, context=["platter", "spring_mast"])
         # (3) steps
         steps = [
             (base_ctx + ["platter", "spring_mast"], "1. Base built, deck on, lazy-Susan and platter bolted to the coupler tube; mast screwed to the platter from underneath (2 M3 x 8)."),
             (sh_body, "2. Build the shoulder joint into the upright: bearing, hub, gear (web down), coupler, 6 M3 x 8; sled + servo; pinion on its cut REX shaft."),
-            (base_ctx + ["platter", "spring_mast"] + sh_body, "3. Stand the upright on the platter and bolt the foot down: 4 M3 x 10 into the platter inserts."),
+            (base_ctx + ["platter", "spring_mast"] + sh_body, "3. Stand the upright on the platter and bolt the foot down: 4 M3 x 12 into the platter inserts."),
             (base_ctx + ["platter", "spring_mast"] + shoulder, "4. Set the mesh, then fit the guard (3 M3 x 12 from the back) and the medallion (3 M3 x 8 countersunk)."),
-            (base_ctx + ["platter", "spring_mast"] + shoulder + upper, "5. Bolt the upper arm to the shoulder coupler, pointing up: 4 M3 x 10. Rig the spring cord (adult)."),
+            (base_ctx + ["platter", "spring_mast"] + shoulder + upper, "5. Bolt the upper arm to the shoulder coupler, pointing up: 4 M3 x 10. Rig the spring (Spring_mast_and_retention.pdf)."),
             (list(a.keys()), "6. Done with the shoulder: the forearm, wrist and gripper follow on day 6."),
         ]
         fig, ax = sheet("STEP BY STEP - attaching the shoulder")

@@ -20,10 +20,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pyvista as pv
-from build123d import Align, Box, Cylinder, Location, Pos
+from build123d import Align, Box, Cylinder, Location, Pos, Rot
 from matplotlib.backends.backend_pdf import PdfPages
 
 from cad import arm
+from cad.rig import axle_retainer
 from cad.params import P
 from cad.rig import hub
 from cad.vitamins import bearing, wheel80
@@ -70,6 +71,16 @@ def stack(base: bool = False):
         loc = Location((0, 0, 0), (0, 0, 360 / H.clamp_bolts * i))
         hub_ins.append(loc * Pos(r, 0, hub_top - INSERT_L) * insert())
         clamp.append(loc * Pos(r, 0, arm.Z_COUPLER_BOT + 2.8 + 3.0) * shcs(8))
+    # ADR-027: retainer cup under the bearing, 3 M3 x 8 up into 3 more inserts in the hub's axle end
+    rr = H.retainer.screw_r
+    ret_ins, ret_scr = [], []
+    for a in H.retainer.screw_angles:
+        loc = Location((0, 0, 0), (0, 0, a))
+        ret_ins.append(loc * Pos(rr, 0, hub_z) * insert())
+        ret_scr.append(loc * Pos(rr, 0, arm.Z_RETAINER - 3.0) * Rot(180, 0, 0) * shcs(8))
+    parts["retainer"] = Pos(0, 0, arm.Z_RETAINER) * axle_retainer()
+    parts["axle_inserts"] = sum(ret_ins[1:], ret_ins[0])
+    parts["retainer_screws"] = sum(ret_scr[1:], ret_scr[0])
     parts["hub_inserts"] = sum(hub_ins[1:], hub_ins[0])
     parts["clamp_screws"] = sum(clamp[1:], clamp[0])
     cins, lscr = [], []
@@ -99,11 +110,13 @@ def stack(base: bool = False):
 
 COL = {"tower": "#3A3D42", "bearing": "#9AA0A6", "hub": "#7A5BC7", "hub_inserts": "#C8A040", "wheel": "#C4CAD1",
        "coupler": "#9C6B3C", "coupler_inserts": "#C8A040", "clamp_screws": "#202020", "link": "#5D6168",
-       "link_screws": "#202020"}
+       "link_screws": "#202020", "retainer": "#2E9E5B", "axle_inserts": "#C8A040", "retainer_screws": "#202020"}
 EXPLODE = {"tower": 0, "bearing": 34, "hub": 70, "hub_inserts": 92, "wheel": 120, "coupler": 160,
-           "coupler_inserts": 182, "clamp_screws": 205, "link": 235, "link_screws": 265}
+           "coupler_inserts": 182, "clamp_screws": 205, "link": 235, "link_screws": 265,
+           "axle_inserts": 50, "retainer": -72, "retainer_screws": -108}
 EXPLODE_BASE = {"tower": 0, "bearing": 34, "hub": 70, "hub_inserts": 92, "wheel": 120, "coupler": 160,
-                "clamp_screws": 210, "coupler_inserts": 235, "link": 260, "link_screws": 290}
+                "clamp_screws": 210, "coupler_inserts": 235, "link": 260, "link_screws": 290,
+                "axle_inserts": 50, "retainer": -72, "retainer_screws": -108}
 CALL_BASE = [("tower", "1", "Housing tower: 6806 pocket on top"),
              ("bearing", "2", "6806 bearing: press into the tower pocket, flush"),
              ("hub", "3", "hub_base (AA-16): axle DOWN into the bearing, flange and boss up"),
@@ -113,7 +126,10 @@ CALL_BASE = [("tower", "1", "Housing tower: 6806 pocket on top"),
              ("clamp_screws", "7", "6 x M3 x 8: drop each down a counterbore through the tube and drive into the hub (long 2.5 mm hex key, about 26 mm reach)"),
              ("coupler_inserts", "8", "3 x M3 heat-set inserts: into the 3 plain holes in the tube top. Adult"),
              ("link", "9", "Platter (AA-13): through the deck, onto the lazy-Susan bearing, 3 counterbored holes over the inserts"),
-             ("link_screws", "10", "3 x M3 x 8: down through the platter into the tube inserts; heads sit flush (the upright foot covers one)")]
+             ("link_screws", "10", "3 x M3 x 8: down through the platter into the tube inserts; heads sit flush (the upright foot covers one)"),
+             ("axle_inserts", "11", "NEW (ADR-027): 3 x M3 heat-set inserts in the hub's axle END (bottom face). Adult"),
+             ("retainer", "12", "NEW retainer cup (ADR-027): fit from UNDER the base, through the floor hole, rim UP against the bearing inner race"),
+             ("retainer_screws", "13", "3 x M3 x 8 UP through the cup into the axle-end inserts: clamps the inner race")]
 CALL = [("tower", "1", "Joint plate tower (part of the housing, upright or upper arm): 6806 pocket on top"),
         ("bearing", "2", "6806 bearing: press into the tower pocket, flush"),
         ("hub", "3", "Hub (AA-16 / 19 / 22): axle DOWN into the bearing, flange and boss up"),
@@ -123,7 +139,10 @@ CALL = [("tower", "1", "Joint plate tower (part of the housing, upright or upper
         ("coupler_inserts", "7", "4 x M3 heat-set inserts: into the coupler's TOP face (the 4 plain holes)"),
         ("clamp_screws", "8", "6 x M3 x 8 socket head: DOWN through the 6 counterbored holes into the hub inserts"),
         ("link", "9", "Link plate (upright foot / upper arm / forearm): 4 clearance holes"),
-        ("link_screws", "10", "4 x M3 x 10 socket head: DOWN through the link into the coupler inserts")]
+        ("link_screws", "10", "4 x M3 x 10 socket head: DOWN through the link into the coupler inserts"),
+             ("axle_inserts", "11", "NEW (ADR-027): 3 x M3 heat-set inserts in the hub's axle END (bottom face). Adult"),
+             ("retainer", "12", "NEW retainer cup (ADR-027): fit from the back face, behind the medallion, rim UP against the bearing inner race"),
+             ("retainer_screws", "13", "3 x M3 x 8 UP through the cup into the axle-end inserts: clamps the inner race")]
 
 
 def to_display(p, xyz):
@@ -196,27 +215,27 @@ def page_exploded(pdf, parts, base: bool = False):
         ax.text(lx, ly, n, color="white", ha="center", va="center", fontsize=10, weight="bold", zorder=6)
         ax.text(lx + 0.025, ly, textwrap.fill(text, 50), fontsize=9, va="center")
     ax.text(1.08, 0.93, "HARDWARE PER JOINT", fontsize=11, weight="bold")
-    rows = ([("1", "6806 bearing (30 x 42 x 7)"), ("9", "M3 heat-set inserts (6 in the hub, 3 in the tube top)"),
-             ("9", "M3 x 8 socket head cap screws (6 gear clamp, 3 platter)")] if base else
-            [("1", "6806 bearing (30 x 42 x 7)"), ("10", "M3 heat-set inserts (6 in the hub, 4 in the coupler)"),
-             ("6", "M3 x 8 socket head cap screws (gear clamp)"), ("4", "M3 x 10 socket head cap screws (link to coupler)")])
+    rows = ([("1", "6806 bearing (30 x 42 x 7)"), ("12", "M3 heat-set inserts (6 hub top, 3 hub axle end, 3 tube top)"),
+             ("12", "M3 x 8 socket head cap screws (6 gear clamp, 3 platter, 3 retainer)"), ("1", "retainer cup (printed, ADR-027)")] if base else
+            [("1", "6806 bearing (30 x 42 x 7)"), ("13", "M3 heat-set inserts (6 hub top, 3 hub axle end, 4 coupler)"),
+             ("9", "M3 x 8 socket head cap screws (6 gear clamp, 3 retainer)"), ("1", "retainer cup (printed, ADR-027)"), ("4", "M3 x 10 socket head cap screws (link to coupler)")])
     for i, (q, d) in enumerate(rows):
         ax.text(1.08, 0.90 - i * 0.04, textwrap.fill(f"{q} x {d}", 40), fontsize=9, va="top")
-    notes = ["ALL screws go in from the top, heads up.",
-             "Inserts go only in the TOP face of the hub (6) and the TOP of the coupler tube (3).",
+    notes = ["Screws go in from the top, heads up, EXCEPT the 3 retainer screws: up from under the base (ADR-027).",
+             "Inserts go in the TOP face of the hub (6), the hub's axle END (3, ADR-027) and the TOP of the coupler tube (3).",
              "The 6 counterbores run right through the tube: they are clearance holes, no inserts. Fit the 6 clamp screws BEFORE the platter.",
              "The tube's 3 small plain holes, between the counterbores, take the 3 inserts.",
              "Use M3 x 8 everywhere here. You need a 2.5 mm hex key with about 26 mm reach for the clamp screws.",
              "Order: hub, gear, tube and clamp screws, then the deck over it, then the lazy-Susan bearing and the platter."] if base else [
-             "ALL screws go in from the top, heads up.",
-             "Inserts go only in the TOP face of the hub and the TOP face of the coupler.",
+             "Screws go in from the top, EXCEPT the 3 retainer screws: up from the back face before the medallion (ADR-027).",
+             "Inserts go in the TOP face of the hub (6), the hub's axle END (3, ADR-027) and the TOP face of the coupler (4).",
              "The coupler's 6 counterbored holes are clearance holes for the clamp screws: no inserts there.",
              "The coupler's 4 small plain holes in its top face take the 4 inserts.",
              "The coupler's underside has a ring groove (it saves weight): that face goes DOWN onto the gear.",
              "Use M3 x 8 for the clamp: an M3 x 10 bottoms out in the hub before it clamps the gear.",
              "You need a 2.5 mm hex key that reaches about 13 mm down into the counterbores."]
-    ax.text(1.08, 0.70, "NOTES", fontsize=11, weight="bold")
-    yy = 0.67
+    ax.text(1.08, 0.64, "NOTES", fontsize=11, weight="bold")
+    yy = 0.61
     for n_ in notes:
         t_ = textwrap.fill(n_, 42)
         ax.text(1.08, yy, "- " + t_, fontsize=9, va="top", color="#333")
