@@ -30,17 +30,17 @@ PLATES = {
                          "coupon_inserts_screws", "coupon_gear_bore"],
     "p2s_day1_servo_gauges": ["gauge_servo_0p2", "gauge_servo_0p3", "gauge_servo_0p4",
                               "rig_shim_0p5", "rig_shim_1p0", "rig_shim_2p0"],
-    "x2d_day2_gear_rig": ["rig_base_plate", "rig_servo_sled", "rig_hub", "rig_clamp_ring", "pinion_shim"],
-    "x2d_sled_reprint": ["sled_base", "sled_shoulder", "sled_elbow", "rig_servo_sled", "pinion_shim"],
+    "x2d_day2_gear_rig": ["rig_base_plate", "rig_hub", "rig_clamp_ring"],   # rig sled + shim: x2d_sled_reprint
+    "x2d_sleds": ["sled_base", "sled_shoulder", "sled_elbow", "rig_servo_sled", "pinion_shim"],   # every sled lives here (ADR-022)
     # Arm v0 (break days 4 to 6). Two-tone plan (ADR-013): black PETG-CF structure on the X2D,
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
     "p2s_day4_base_deck": ["base_deck"],
     "p2s_day4_pod_lid": ["pod_lid"],
     "p2s_day4_feet": [f"foot_{i + 1}" for i in range(6)],
-    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "sled_base"],
-    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
-    "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],
+    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base"],
+    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder"],
+    "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow"],
     "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow",
                             "upper_arm_cover", "forearm_cover"],
     "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
