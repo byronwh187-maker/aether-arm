@@ -134,9 +134,22 @@ def gear_guard() -> Part:
     z_chim = Z_COUPLER_TOP - 0.6
     g += Pos(0, 0, Z_LID) * extrude(chim, amount=z_chim - Z_LID)
     g -= Pos(0, 0, Z_LID - 0.01) * extrude(hole, amount=z_chim - Z_LID + 0.02)
+    # standoff posts (ADR-023): load-following taper from the screw foot to the skirt, a flared root that spreads
+    # into the skirt, and a pilaster that carries on up the outside of the skirt and fuses with the lid
+    PS = GD.post
+    keep_out = Pos(0, 0, Z_GUARD) * extrude(inner, amount=Z_LID - Z_GUARD + GD.lid + 1)   # gear clearance stays clear
     for x, y in _guard_posts():
-        g += Pos(x, y, t) * Cylinder(GD.post_r, Z_GUARD - t, align=BOT)              # ends at the skirt, below the gear
-        g -= Pos(x, y, t) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+        h_foot = PS.foot_h                                                         # stays slim where the plate's rim wraps it
+        h_col = Z_GUARD - PS.flare_h - t - h_foot
+        post = Pos(x, y, t) * Cylinder(GD.post_r, h_foot + 0.01, align=BOT)
+        post += Pos(x, y, t + h_foot) * Cone(GD.post_r, PS.root_r, h_col, align=BOT)      # no step: taper starts at the foot
+        post += Pos(x, y, t + h_foot + h_col) * Cone(PS.root_r, PS.flare_r, PS.flare_h, align=BOT)
+        # buttress: the flare's full footprint carries on up the outside of the skirt into the lid (no ledge, no
+        # overhang when printed lid-down), so the post's bending goes into the lid, not into a 1.8 mm skirt edge
+        post += Pos(x, y, Z_GUARD - 0.01) * Cylinder(PS.flare_r, Z_LID + GD.lid - Z_GUARD, align=BOT)
+        post -= keep_out
+        g += post
+        g -= Pos(x, y, t) * Cylinder(PS.screw_pilot / 2, PS.screw_depth, align=BOT)     # M3 threads straight in (no insert)
     return g
 
 

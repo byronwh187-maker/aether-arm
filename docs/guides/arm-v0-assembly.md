@@ -37,9 +37,9 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | base_deck | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | 4 M3 × 10 |
 | platter | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | 4 M3 inserts; 4" lazy-Susan bearing |
 | spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 10 from under the platter, 1 M3 × 20 pin |
-| shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 10 per guard; 3 M3 inserts per medallion |
+| shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 12 per guard; 3 M3 inserts per medallion |
 | hubs, couplers, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | 6 M3 × 10 per joint clamp; per sled 2 M3 × 10, 1 insert, 1 M3 nut, 4 PA3.0 × 5 |
-| guard_shoulder, guard_elbow | P2S, day5_brass_trim | PLA, brass | lid down, 0.2 mm, 3 walls, 20% | 3 M3 inserts in the posts |
+| guard_shoulder, guard_elbow | P2S, day5_brass_trim | PLA, brass | lid down, 0.2 mm, 4 walls, 20% | no inserts: M3 screws thread into the posts |
 | medallion_shoulder, medallion_elbow | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 8 countersunk each |
 | upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
 | forearm, wrist_bracket | X2D, day6_forearm_wrist | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts; 4 M2 horn screws |
@@ -87,7 +87,7 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 1. Print the shoulder and upper-arm plates. Adult sets the inserts.
 2. **(kids)** Build the shoulder gear joint into the upright (bearing, hub, gear, coupler) and fit its servo sled. Bolt the upright foot to the platter with 4 M3 × 10.
 3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Bolt the bottom of the upper arm to the shoulder coupler (4 M3 × 10).
-4. Fit each brass gear guard after its gear mesh is set: three M3 × 10 screws come up through the plate into the guard posts. Screw the brass medallions onto the back of the shoulder and elbow (the shoulder one has its cable notch pointing down).
+4. Fit each brass gear guard after its gear mesh is set: three M3 × 12 screws come up through the plate and thread straight into the guard posts (snug, don't strip them). Screw the brass medallions onto the back of the shoulder and elbow (the shoulder one has its cable notch pointing down).
 5. **Rig the spring (adult).** With the arm resting level on a support:
    - Hook the spring onto the lower (3 mm) pin in the mast.
    - Tie the cord to the spring and feed it up through the guide.

@@ -195,7 +195,12 @@ guard:                 # gear guard drum over each geared joint's mesh (ADR-013)
   clearance: 1.6
   lid: 1.6
   skirt_below_gear: 0.0       # skirt starts at the gear face: the servo top is 0.5 mm below it
-  post_r: 3.0
+  post_r: 3.0               # (legacy) plate lobe size is post_r + 3
+  post: {foot_h: 9.0, root_r: 5.0, flare_r: 7.5, flare_h: 7.0, screw_pilot: 2.6, screw_depth: 8.0}
+                             # Dec 22 (ADR-023): tapered standoff, wider toward the skirt, a 7 mm flared root into the skirt,
+                             # and a buttress of the flare's full width up the outside of the skirt into the lid, so the post is
+                             # not butted on a 1.8 mm wall; the foot stays post_r for foot_h where the plate wraps it.
+                             # M3 x 12 thread into a 2.6 mm pilot: the old 4.2 mm insert hole left a 0.9 mm wall in the foot
   post_circle: 35.3          # standoff posts sit under the skirt wall, below the gear (clear of it)
 
 medallion:             # brass end cap with our own gear motif (ADR-013)

@@ -84,3 +84,7 @@
 - New sled: rim seat, open floor and cable pocket with a side exit and tie shelf, 4 self-tapping screws, same plate slots (insert + nut). Same seat in the forearm, wrist bracket and gripper. Strap dropped. Pinion shim now 5.7 mm; cut shaft about 18 mm, M3 x 20.
 - Spline offset per datasheet 12.5 mm (was measured 11.43); pocket shifted inside the sled so printed plates still fit.
 - Byron has printed the base housing and is printing the upper arm plate; both unaffected.
+
+## 2026-12-22 Guard standoffs broke (ADR-023)
+- Bench: every standoff on the printed day-5 guards snapped at the skirt. They were 6 mm posts about 40 mm long, butted onto a 1.8 mm wall.
+- Fix: a taper from 6 to 10 mm, a 15 mm flared root, and a full-width buttress up the skirt into the lid. M3 x 12 thread into a 2.6 mm pilot (no insert, wall 0.9 -> 1.7 mm). Plate interface unchanged. Print with 4 walls.
