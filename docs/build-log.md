@@ -88,3 +88,7 @@
 ## 2026-12-22 Guard standoffs broke (ADR-023)
 - Bench: every standoff on the printed day-5 guards snapped at the skirt. They were 6 mm posts about 40 mm long, butted onto a 1.8 mm wall.
 - Fix: a taper from 6 to 10 mm, a 15 mm flared root, and a full-width buttress up the skirt into the lid. M3 x 12 thread into a 2.6 mm pilot (no insert, wall 0.9 -> 1.7 mm). Plate interface unchanged. Print with 4 walls.
+
+## 2026-12-22 Hub joint assembly instructions
+- Byron couldn't tell from the guide where the hub-joint inserts go or which way the screws run. Added `tools/hub_instructions.py` -> `Hub_joint_assembly.pdf`: an exploded view with hardware callouts, a section through the clamp screws, and 8 steps.
+- Found and fixed in the guide: the clamp screws are **M3 x 8**, not M3 x 10. With the deep counterbore (2.8 mm under the head) and the 5.5 mm insert hole, an M3 x 10 bottoms out before it clamps. The base bearing goes in the housing tower, not the deck. Inserts go only in the hub top (6) and the coupler top (4).
