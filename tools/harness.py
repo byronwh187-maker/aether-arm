@@ -50,7 +50,7 @@ def joint_torques(asm) -> dict[str, float]:
                 for n in arm.LINKS["wrist"] + arm.LINKS["hand"] + arm.LINKS["rack"])
     t["wrist_pitch"] = (wrist + P.arm.payload_g * (tip_x - px)) / 10000
     t["wrist_roll"] = 1.0            # payload off the roll axis by a few mm
-    t["gripper"] = 15 * 10 / 98.1    # 15 N grip on a 10 mm pinion radius
+    t["gripper"] = 2 * 15 * P.gripper.pinion_module * P.gripper.pinion_teeth / 2 / 98.1    # 15 N at each jaw, 2 racks on one pinion
     t["base_pan"] = 1.5              # bearing friction and acceleration of the arm's inertia
     return t
 

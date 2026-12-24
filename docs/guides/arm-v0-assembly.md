@@ -8,7 +8,7 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 
 - **Pinch points:** the steel pinion and aluminum gear mesh at every geared joint. The pinion hub's M5 set screw spins inside the guard chimney; keep the guards on whenever the arm runs. The rack and pinion in the gripper can also pinch. Keep fingers out of gear meshes and jaws whenever the 12 V supply is plugged in. Only an adult plugs in power.
 - **Hot parts:** the nozzle (up to 300 °C) and the bed (up to 100 °C) stay hot after a print ends. Wait for the bed to cool below 40 °C before removing plates. Heat-set inserts go in with a soldering iron at about 230 °C, so this is an adult job; kids can place the inserts on the holes first.
-- **Truss windows** in the gripper and arm are finger-sized: keep fingers out of them while the arm moves.
+- **Truss windows** in the fingers and arm are finger-sized: keep fingers out of them while the arm moves.
 - **The shoulder spring stores energy.** Only an adult hooks, tensions or unhooks it, with a second person holding the arm upright (cord tension is lowest there, about 10 N). The porthole cover stays on whenever the arm is powered: a stretched spring closing is a pinch point. Never let go of a tensioned cord, and keep faces away from the mast top while rigging. Replace the cord at the first frayed strand.
 - **Gear guards stay on.** The brass guards cover the gear meshes. Don't power the arm with a guard removed.
 - **Sharp carbon-fiber edges:** PETG-CF leaves sharp edges and fine dust when trimmed or sanded. Adults do the deburring, with gloves and a mask, then wipe the parts. Throw supports away rather than snapping them by hand near the face.
@@ -24,8 +24,10 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 | `x2d_day4_turntable` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid |
 | `x2d_day5_shoulder` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid, supports on for the foot |
 | `x2d_day5_upper_arm` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid |
-| `x2d_day6_forearm_wrist` | X2D | PETG-CF (forearm), brass PLA (cover) | 0.2 mm, 4 walls, 25% gyroid. Shell prints skin-down with no supports |
-| `p2s_day6_gripper` | P2S | PLA or PETG | 0.16 mm for the pinion and rack teeth, 4 walls, tree supports under the rack teeth, cradle and truss rail |
+| `x2d_day6_forearm` | X2D | PETG-CF | 0.2 mm, 4 walls, 25% gyroid. Prints skin-down with no supports |
+| `x2d_day6_wrist_gripper` | X2D | PETG-CF | wrist bracket, gripper base, rail deck. 0.2 mm, 5 walls, 40% gyroid, no supports |
+| `p2s_day6_gripper` | P2S | PETG | pinion, 2 racks, 2 fingers. 0.16 mm, 5 walls, 40%, no supports |
+| `p2s_day6_gripper_cover` | P2S | PLA, brass | 0.2 mm |
 
 Use the X2D's second nozzle for brass-colored PLA accents if you want the steampunk look. Structure stays PETG-CF.
 
@@ -42,8 +44,9 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | guard_shoulder, guard_elbow (rings) + guard_lid_shoulder, guard_lid_elbow | P2S, day5_brass_trim | PLA, brass | ring: skirt top down, posts up; lid: flat, bosses up; 0.2 mm, 4 walls, 20% | no inserts: ring 3 M3 × 12 from the back into the posts; lid 3 M3 × 10 down into the ring (ADR-029) |
 | medallion_shoulder, medallion_elbow, medallion_spacers | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 10 countersunk each, through 3 printed 3 mm spacers (they stand the medallion over the retainer flange, ADR-027) |
 | upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
-| forearm, wrist_bracket | X2D, day6_forearm_wrist | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts; 4 M2 horn screws |
-| gripper_base, rack, pinion | P2S, day6_gripper | PETG, black | 0.16 mm for teeth, 4 walls, tree supports | horn screws, 1 M3 |
+| forearm | X2D, day6_forearm | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts |
+| wrist_bracket, gripper_base, gripper_deck | X2D, day6_wrist_gripper | PETG-CF, black | 0.2 mm, 5 walls, 40% | bracket: 4 M3 × 6 + 4 PA3.0 × 5 (with the servos); base: 4 M3 inserts, 4 M3 × 8, 2 PA3.0 × 5; deck: 4 M3 × 8 countersunk (ADR-030) |
+| gripper pinion, racks, fingers, cover | P2S, day6_gripper + day6_gripper_cover | PETG, black; cover brass PLA | 0.16 mm, 5 walls | racks: 2 M3 inserts each; pinion: 4 M3 × 6 (with the servo); fingers: 4 M3 × 8; cover: 2 M3 × 8 countersunk |
 | feet × 6 | P2S, day4_feet | TPU if you have it, else PETG | flat face down, peg up, 0.2 mm, 100% | press in by hand; optional 10 mm rubber bumpers in the recess |
 | pod_lid | P2S, day4_pod_lid | PLA, brass | dome up, 0.2 mm, 3 walls, 15%, tree supports inside the dome | 4 M3 × 8; the e-stop's own panel nut |
 
@@ -105,9 +108,9 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 ## Day 6: forearm, wrist and gripper (about 4 h of printing)
 
 1. Print the forearm/wrist and gripper plates.
-2. Bolt the forearm to the elbow coupler through the open shell (4 M3 × 10). **(kids)** Feed the wrist servo cables into the shell through the root hole and out at the cradle. Close the shell with the brass cover and 3 M2 × 8 self-tapping screws. The closed box is what makes the forearm stiff in twist, so always fit the cover before running the arm. Mount the wrist-pitch servo in the forearm cradle and the wrist bracket on its horn (4 M2 screws on the 14 mm horn circle).
-3. Mount the wrist-roll servo in the bracket, then the gripper base on its horn.
-4. **(kids)** Slide the rack into the T-slot. Press the 20T printed pinion onto the gripper servo horn. Check that the jaws open and close by hand before power.
+2. Bolt the forearm to the elbow coupler through the open shell (4 M3 × 10). **(kids)** Feed the wrist servo cables into the shell through the root hole and out at the cradle. Close the shell with the brass cover and 3 M2 × 8 self-tapping screws. The closed box is what makes the forearm stiff in twist, so always fit the cover before running the arm. Mount the wrist-pitch servo in the forearm cradle and centre it before fitting its horn.
+3. Build the wrist and gripper on the bench, following `Gripper_assembly.pdf` (ADR-030): roll servo in the bracket (4 PA3.0 × 5), gripper base on its horn (4 M3 × 8 from inside the box), gripper servo, rail deck (4 M3 × 8 countersunk, flush).
+4. **(kids)** Slide the two racks in from opposite sides until each thick end sticks out 14 mm past the deck. Drop the pinion between them, nudge until it lines up with the horn, 4 M3 × 6. Brass cover, then the fingers (2 M3 × 8 each). **Pinch point:** racks and pinion; unplug 12 V first and keep the cover on. Last, bolt the bracket to the wrist-pitch horn (4 M3 × 6).
 5. First powered test: one joint at a time with `aether servo jog <joint> 5`, payload off, 12 V supply current-limited to 1 A where possible. The countdown before each move is the cue for everyone to step back.
 
 ## Electronics pod (day 4 print, day 6 fit; adult does all power wiring)

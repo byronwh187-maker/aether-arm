@@ -96,7 +96,7 @@ joints:                # name, drive, gear ratio, limits in degrees
   - {name: elbow,       servo_id: 3, ratio: 2.0, min: -135, max: 135}
   - {name: wrist_pitch, servo_id: 4, ratio: 1.0, min: -100, max: 100}
   - {name: wrist_roll,  servo_id: 5, ratio: 1.0, min: -180, max: 180}
-  - {name: gripper,     servo_id: 6, ratio: 1.0, min: 0,    max: 100}
+  - {name: gripper,     servo_id: 6, ratio: 1.0, min: -108, max: 108}   # pinion deg: 0 = 50 mm open, +-110 = 100 / 0 mm (ADR-030)
 
 arm:                   # proposed geometry, refined in Sprint 2
   reach: 300
@@ -168,21 +168,55 @@ links:                 # ADR-011: skins, rims and webs for load-following struct
   thickness: 6.0
   rib: 8.0
 
-horn:                  # STS3215 included disc horn; verify bolt circle on arrival
-  od: 24.0
+horn:                  # STS3215 metal disc horn, from the servo STEP (ADR-030): 4 M3 threaded holes, M3 x 6 supplied
+  od: 20.0
   bolt_circle: 14.0
   bolts: 4
+  face: 34.6             # horn face above the servo's bottom rim (was spline top + 4.5 = 38.2, wrong)
+  disc: 2.5              # disc thickness; a screw may go 4.0 past the face before it touches the case
+  centre_head: [6.0, 1.8]   # centre screw head: diameter, height above the horn face
+  head_bore: 6.2         # counterbore for the M3 heads
 
-wrist:
-  bracket_reach: 45.0
+wrist:                 # ADR-030
+  plate: 6.0
+  servo_lift: 1.5        # raised floor under the roll servo
+  rim_x: 14.8            # roll servo's bottom rim from the pitch axis (back wall clears the horn screws)
+  back_wall: 6.0
+  wall: 3.0
+  side_h: 16.0
+  under_head: 3.0        # plate left under the 4 M3 x 6 horn screw heads
+  gusset_y: [9.2, -20.5]
 
-gripper:
-  pinion_teeth: 20
+gripper:               # ADR-030: centred parallel jaws, two racks on one pinion on the roll axis
+  pinion_teeth: 26       # M3 heads fit inside the tooth roots (root r 11.75)
   pinion_module: 1.0
-  rack_travel: 25.0          # per jaw, so 0 to 100 mm opening with 25 mm finger offset
-  jaw_length: 45.0
-  jaw_width: 18.0
-  plate: [70, 90, 5]
+  pinion_under_head: 3.2
+  rack_travel: 50.0      # per jaw: opening 0 to 100 mm
+  jaw_length: 42.0       # finger beyond its foot
+  jaw_width: 20.0        # finger width across the grip (z)
+  tip_t: 6.0
+  base_t: 5.0
+  rim_lift: 3.0          # cable space under the servo; the horn disc is base_t + rim_lift = 8 mm solid
+  disc_r: 14.5
+  under_head: 4.5        # solid plastic under the 4 M3 x 8 horn screws
+  wall: 2.4
+  column_y: [-31.0, 6.5]
+  column_r: 4.2
+  deck_t: 3.2
+  rail_len: 70.0
+  rail_w: 3.0
+  slide_clear: 0.25
+  rack_h: 7.6
+  rack_tail: 56.0
+  backlash: 0.15
+  screw_in: 6.2          # finger screw line, out from the tooth root
+  foot_l: 24.0
+  foot_t: 6.0
+  foot_screws: [6.0, 18.0]
+  post_y: 21.0
+  post_r: 4.0
+  cover_t: 2.0           # takes flush countersunk M3: the fingers sweep 0.5 mm above it
+  cover_w: 34.0
 
 spring:                # shoulder counterbalance, zero-length type (ADR-013)
   anchor_above_axis: 23.2    # cord guide on the mast, above the shoulder axis (tuned to the 0.89 N/mm spring; Dec 21 +0.3 for the steel pinion)
@@ -259,7 +293,7 @@ pod:                   # rear electronics bay, printed in one piece with the bas
 finish:                # DFMA edge finishing of print files (ADR-018), applied by `aether build`
   convex_r: 0.8          # fillet on every convex edge (falls back to 0.4 / 0.2 on thin ribs)
   bed_chamfer: 0.4       # 45 deg chamfer on first-layer edges: no elephant's foot on mating faces
-  chamfer_only: [gripper_pinion, gripper_rack]   # gear teeth keep their involutes
+  chamfer_only: [gripper_pinion, gripper_rack_a, gripper_rack_b]   # gear teeth keep their involutes
 
 electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single plug ADR-017)
   supply: {volts: 12.0, amps: 10.0}
@@ -283,7 +317,7 @@ electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single p
 physics:               # simulation assumptions (rung 3). Every number here is an assumption until measured.
   printed_density_g_cm3: 1.30        # PETG-CF solid density
   fill_factor: 0.55                  # 5 walls + 30% gyroid, as an effective share of solid
-  vitamin_mass_g: {servo: 55, pinion40: 31, rexshaft: 3, wheel80: 21, bearing: 20}
+  vitamin_mass_g: {servo: 55, pinion40: 31, rexshaft: 3, wheel80: 21, bearing: 20, horn: 3}
   hardware_allowance: 0.05           # screws, inserts, cables: +5% on each link's mass
   servo_stall_nm: 2.94               # 30 kg*cm at 12 V (datasheet)
   servo_rated_nm: 0.98               # 10 kg*cm (datasheet)

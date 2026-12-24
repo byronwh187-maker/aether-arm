@@ -116,3 +116,6 @@
 
 ## 2026-12-23 (late) Guard couldn't go round the gear (ADR-029)
 - Byron: the reinforced guard can't be fitted with the 80T in place. Confirmed: the lid ring is smaller than the gear, and the posts sat under the gear rim, touching it. Split into a ring (fits before the gear) and a lid (3 M3 x 10, after the coupler); 0.8 mm under-gear clearance; gear insertion path probed clear.
+
+## 2026-12-23 (night) Gripper v2 and wrist bracket (ADR-030)
+- Byron asked how the gripper gear is driven and how it attaches, and wanted a stronger interface. The horn in the model was wrong (M2 holes, 24 mm, 3.6 mm too high), so the v1 pinion, gripper base and wrist bracket would not have bolted on. Redesigned: two centred jaws, boxed base, guided racks, bolt-on fingers, new bracket. Sheet: Gripper_assembly.pdf.

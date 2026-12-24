@@ -19,11 +19,11 @@ from cad import arm, coupons, rig
 from cad.params import P
 
 # Pairs whose envelopes overlap by design (name suffixes): gear teeth mesh; pinion sits on the spline.
-EXPECTED_SUFFIX = {("wheel80", "pinion40"), ("servo", "pinion40"), ("servo", "rexshaft"), ("pinion40", "rexshaft")}
+EXPECTED_SUFFIX = {("wheel80", "pinion40"), ("servo", "pinion40"), ("servo", "rexshaft"), ("pinion40", "rexshaft"), ("servo", "horn")}
 fails: list[str] = []
 
 PRINT_DENSITY = 1.30 * 0.55   # g/cm3: PETG-CF times an effective fill factor (5 walls, 30% gyroid)
-VITAMIN_G = {"servo": 55.0, "pinion40": 31.0, "rexshaft": 3.0, "wheel80": 21.0, "bearing": 20.0}   # steel pinion (Dec 21)
+VITAMIN_G = {"servo": 55.0, "pinion40": 31.0, "rexshaft": 3.0, "wheel80": 21.0, "bearing": 20.0, "horn": 3.0}   # steel pinion (Dec 21)
 
 
 def _expected(a: str, b: str) -> bool:
@@ -149,7 +149,7 @@ def check_assembly_paths():
       from gear_gap under its face upward) must miss the ring.
     - The guard lid goes on over the coupler: the coupler's swept path must miss the lid.
     - The top-hat retainer goes up the plate bore from the back: its swept path must miss the plate."""
-    from build123d import Align, Cylinder, Pos
+    from build123d import Align, Cylinder, Pos, Rot
     bot = (Align.CENTER, Align.CENTER, Align.MIN)
     g = P.gears
     r_gear = g.module * (g.wheel.teeth + 2) / 2 + 0.3
@@ -166,6 +166,23 @@ def check_assembly_paths():
     v = (plate & rpath).volume
     if v > 0.01:
         fails.append(f"assembly path: the top hat can't go up the plate bore ({v:.1f} mm^3)")
+    # ADR-030: gripper drive across its travel: racks, fingers, pinion mesh against the fixed parts
+    from cad import gripper as gp
+    fixed = {"deck": gp.gripper_deck(), "cover": gp.gripper_cover(), "base": gp.gripper_base()}
+    fixed["cover screws"] = Pos(gp.X_COVER + gp.GR.cover_t - 0.2, -gp.GR.post_y, 0) * gp.XP * Cylinder(2.9, 0.1, align=bot)
+    for o in (0, 20, 42, 60, 80, 100):
+        jaws = gp.jaw_parts(o)
+        pin = Rot(gp.mesh_angle(o / 2), 0, 0) * Pos(gp.X_HORN, 0, 0) * gp.XP * gp.gripper_pinion()
+        for jn, j in jaws.items():
+            for fn, f in {**fixed, "pinion": pin}.items():
+                c = j & f
+                w = sum(s.volume for s in c.solids()) if c else 0.0
+                if w > 0.05:
+                    fails.append(f"gripper at {o} mm: {jn} x {fn} {w:.2f} mm^3")
+        c = jaws["gripper_finger_a"] & jaws["gripper_finger_b"]
+        if c and sum(s.volume for s in c.solids()) > 0.05:
+            fails.append(f"gripper at {o} mm: fingers overlap")
+    print("gripper: jaws sweep 0-100 mm against deck, cover, base and pinion")
     print("assembly paths: gear past guard ring, lid over coupler, top hat up the bore" + (" - see FAIL" if v > 0.01 else " - clear"))
 
 

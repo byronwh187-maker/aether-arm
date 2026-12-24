@@ -73,7 +73,10 @@ def dadr(m, name):
 
 def set_pose(m, d, pose: dict):
     for k, v in pose.items():
-        d.qpos[qadr(m, k)] = v / 1000 if k == "gripper" else math.radians(v)
+        if k == "gripper":      # opening - 50 mm; each jaw moves half of it (ADR-030)
+            d.qpos[qadr(m, k)] = d.qpos[qadr(m, "gripper_b")] = v / 2000
+        else:
+            d.qpos[qadr(m, k)] = math.radians(v)
 
 
 STRETCH = {"shoulder": -90, "elbow": 90, "wrist_pitch": 0}
@@ -214,7 +217,7 @@ def pick_scenario() -> tuple:
         R = d0.xmat[hand].reshape(3, 3)
         tip = d0.site_xpos[mujoco.mj_name2id(m0, mujoco.mjtObj.mjOBJ_SITE, "tip")]
         gy = R @ np.array([0.0, 1.0, 0.0])
-        centre = tip + gy * (-0.005)                       # single-acting jaw: box sits 5 mm toward the fixed jaw
+        centre = tip.copy()                                       # both jaws close on the roll axis (ADR-030)
         yaw = math.degrees(math.atan2(gy[1], gy[0])) - 90
         return centre, yaw
     c_pick, yaw = jaw_centre(-30)
@@ -251,7 +254,7 @@ def pick_place() -> dict:
             s = 10 * s**3 - 15 * s**4 + 6 * s**5               # minimum-jerk blend
             for j in [*JOINTS, "gripper"]:
                 v = start[j] + (tgt[j] - start[j]) * s
-                d.ctrl[act[j]] = (v - 50) / 1000 if j == "gripper" else math.radians(v)
+                d.ctrl[act[j]] = (v - 50) / 2000 if j == "gripper" else math.radians(v)
             mujoco.mj_step(m, d)
             if int(d.time * 1000) % 10 == 0:
                 log["t"].append(d.time)

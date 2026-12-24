@@ -35,6 +35,7 @@ from build123d import (
     mirror,
 )
 
+from . import gripper as gp
 from . import organic as og
 from . import pod
 from .params import P
@@ -670,145 +671,9 @@ def _forearm_location(elbow_out: Location) -> Location:
     return Location(Plane(origin=(o.X, o.Y, o.Z), x_dir=(1, 0, 0), z_dir=(0, -1, 0)))
 
 
-# ---------------- wrist bracket (pitch output, holds roll servo) ----------------
+# wrist bracket and gripper: cad/gripper.py (ADR-030)
 HORN = P.horn
-WR = P.wrist
-
-
-def _horn_holes(part: Part, depth: float) -> Part:
-    part -= Cylinder(F.m3_clearance / 2, depth, align=BOT)
-    for i in range(HORN.bolts):
-        loc = Location((0, 0, 0), (0, 0, 45 + 360 / HORN.bolts * i))
-        part -= loc * Pos(HORN.bolt_circle / 2, 0, 0) * Cylinder(F.m2_tap / 2 + 0.3, depth, align=BOT)
-    return part
-
-
-def wrist_bracket() -> Part:
-    """Bolts to the pitch servo horn (origin, +Z out). Carries the roll servo, spline along +X."""
-    t = 5.0
-    reach = WR.bracket_reach
-    plate = og.plate(og.smooth(Circle(17) + Pos((reach - 6) / 2, -10) * Rectangle(reach + 4, 56), concave=10, convex=5), t)
-    plate = _horn_holes(plate, t)
-    # roll servo lies on the plate, spline pointing +X; servo height runs x = reach-35 .. reach
-    l = SS.length + T.slip_fit
-    x_rim = reach - SPLINE_TOP                    # servo's bottom rim plane (spline +X)
-    cx = x_rim + SS.far_height / 2
-    yb = -SOFF - DSH
-    cradle = Pos(cx, yb, t) * (Box(SS.far_height + 1, l + 6, 14, align=BOT) - Box(SS.far_height + 1, l, 14, align=BOT))
-    # back wall under the servo's bottom: the factory mounting (4 x PA3.0 x 5) and the seat reliefs
-    wall_t = 6.0
-    zc = t + SW / 2 + T.slip_fit / 2
-    wall = Pos(x_rim - wall_t / 2, yb, t) * Box(wall_t, l + 6, SS.width + 2, align=BOT)
-    seat = Location((x_rim, -SOFF, zc)) * Rot(0, 90, 0) * servo_seat_cuts(wall_t, "window")
-    return plate + cradle + wall - seat
-
-
-# ---------------- gripper (single-acting rack and pinion, fixed + moving jaw) ----------------
 GR = P.gripper
-PIN_Y = 65.0                    # pinion (gripper servo spline) position along the jaw axis
-PD = GR.pinion_module * GR.pinion_teeth
-X_PIN = 5 + SS.spline_top + 4.5   # pinion hub sits on the horn face (spline top from the datasheet)
-X_TEETH = X_PIN + 3             # teeth start after a 3 mm hub disk
-RACK_X = (X_TEETH - 0.5, X_TEETH + 6.5)
-Z_PITCH = PD / 2
-
-
-def _finger(x0: float, x1: float, z0: float, z1: float, root_x: float, z_tip: float, grip_y: float, outward: int) -> Part:
-    """Gripper finger: depth tapers from its root to the tip on a sqrt curve (cantilever moment), with a 3 mm skin
-    on the grip face and Warren-truss pockets behind it (semi-monocoque finger). Grip face at y = grip_y; the
-    finger body extends `outward` (+1 or -1) in Y for jaw_width."""
-    curve = [(root_x + (x1 - root_x) * k / 8, z0 + (z_tip - z0) * (1 - math.sqrt(1 - k / 8))) for k in range(9)]
-    prof = og.smooth(make_face(Polyline((x0, z1), (x1, z1), *reversed(curve), (x0, z0), close=True)), concave=6, convex=3)
-    jw = GR.jaw_width
-    body = Plane.XZ * extrude(prof, amount=jw)                    # spans y = 0 .. -jw
-    skin = 3.0
-    bays = max(2, round((x1 - x0) / 24))
-    win = og.truss_windows(prof, x0 + 4, x1 - 6, bays=bays, member=3.5, chord=4, depth=jw - skin - 2, z0=0)
-    if win is not None:
-        body -= Pos(0, -skin, 0) * (Plane.XZ * win)                # pockets open on the outer face
-    if outward > 0:
-        body = mirror(body, about=Plane.XZ)                         # spans y = 0 .. +jw instead
-    return Pos(0, grip_y, 0) * body
-
-
-def gripper_base() -> Part:
-    """Base plate trimmed to its load paths (horn -> servo cradle, rail, fixed jaw) with a Warren-truss web,
-    plus the cradle, the rail bar and a tapered fixed jaw."""
-    t = GR.plate[2]
-    y0, y1 = -55.0, 85.0
-    rail_z0 = Z_PITCH + 9.0
-    cy = PIN_Y - SOFF
-    w, l = SW + T.slip_fit, SL + T.slip_fit
-    jaw_top = rail_z0 + 10
-    regions = (Circle(20) + Pos(cy, 0) * Rectangle(l + 6, w + 6)
-               + Pos((y0 + y1) / 2, (rail_z0 - 5 + jaw_top) / 2) * Rectangle(y1 - y0, jaw_top - rail_z0 + 5)
-               + Pos(y0 + GR.jaw_width / 2, (jaw_top - 15) / 2) * Rectangle(GR.jaw_width, jaw_top + 15)
-               + og.beam_outline(y0 + GR.jaw_width, cy - l / 2, lambda u: 34.0, lambda u: 4.0))
-    outline = og.smooth(regions, concave=10, convex=3)
-    web = og.truss_windows(outline, y0 + GR.jaw_width + 3, cy - l / 2 - 5, bays=2, member=LK.truss_member, chord=5, depth=t)
-    plate = og.plate(outline, t)
-    if web is not None:
-        plate -= web
-    base = Plane.YZ * plate
-    for i in range(HORN.bolts):   # horn bolts through the base plate (horn on the back, at origin)
-        a = math.radians(45 + 360 / HORN.bolts * i)
-        base -= Pos(0, HORN.bolt_circle / 2 * math.cos(a), HORN.bolt_circle / 2 * math.sin(a)) * Rot(0, 90, 0) * Cylinder(1.3, 20, align=BOT)
-    base -= Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, 20, align=BOT)
-    # gripper servo cradle on the front face: spline +X at (y=PIN_Y, z=0); servo length runs along Y
-    lc = SS.length + T.slip_fit
-    cradle = Pos(t, cy - DSH, 0) * (Box(18, lc + 6, w + 6, align=(Align.MIN, Align.CENTER, Align.CENTER))
-                                    - Box(18, lc, w, align=(Align.MIN, Align.CENTER, Align.CENTER)))
-    # the servo's bottom rim sits on the plate face: seat reliefs, cable window to the back, 4 x PA3.0 x 5
-    base -= Location((t, PIN_Y - SOFF, 0)) * Rot(0, 90, 0) * servo_seat_cuts(t, "window")
-    # rail bar above the rack with a T-slot opening downward
-    # T-section rail: a slot block around the rack plus a 4 mm top web back to the plate, web cut as a Warren truss
-    cx = (RACK_X[0] + RACK_X[1]) / 2
-    rail_top = rail_z0 + 10
-    rail = Pos(cx, (y0 + y1) / 2, rail_z0) * Box(15, y1 - y0, 10, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    web_w = cx - 7.5 - t
-    web_sk = Pos((y0 + y1) / 2, t + web_w / 2) * Rectangle(y1 - y0, web_w + 2)
-    rail += Pos(t, (y0 + y1) / 2, rail_top - 4) * Box(web_w + 1, y1 - y0, 4, align=(Align.MIN, Align.CENTER, Align.MIN))
-    swap = Plane(origin=(0, 0, rail_top + 1), x_dir=(0, 1, 0), z_dir=(0, 0, -1))   # sketch u -> world y, v -> world x
-    rw = og.truss_windows(web_sk, y0 + GR.jaw_width + 2, y1 - 3, bays=5, member=LK.truss_member, chord=4, depth=4, z0=0)
-    if rw is not None:
-        rail -= swap * rw
-    rail -= Pos(cx, (y0 + y1) / 2, rail_z0) * Box(4.6, y1 - y0, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    rail -= Pos(cx, (y0 + y1) / 2, rail_z0 + 4) * Box(10.6, y1 - y0, 3.3, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    # fixed jaw at the -Y end, tapered from its root at the rail to the tip
-    jaw = _finger(t, GR.jaw_length + RACK_X[1], -15, jaw_top, RACK_X[1] + 4, 4, y0 + GR.jaw_width, -1)
-    return base + cradle + rail + jaw
-
-
-def gripper_rack(length: float = 110.0) -> Part:
-    """Moving jaw: rack (teeth down, module 1) + T-tab on top + finger at the -Y end. Frame: rack starts at y = 0."""
-    m = GR.pinion_module
-    x0, x1 = RACK_X
-    body = Pos(x0, 0, Z_PITCH + 1.0) * Box(x1 - x0, length, 8, align=(Align.MIN, Align.MIN, Align.MIN))
-    pitch = math.pi * m
-    pts = []
-    n = int(length // pitch)
-    ha, hd = m, 1.25 * m
-    tw = math.tan(math.radians(20))
-    for i in range(n):
-        yc = (i + 0.5) * pitch
-        pts += [(yc - pitch / 4 - hd * tw, Z_PITCH + 1.0), (yc - pitch / 4 + ha * tw, Z_PITCH - ha),
-                (yc + pitch / 4 - ha * tw, Z_PITCH - ha), (yc + pitch / 4 + hd * tw, Z_PITCH + 1.0)]
-    profile = Plane.YZ * make_face(Polyline((0, Z_PITCH + 1.0), *pts, (length, Z_PITCH + 1.0), close=True))
-    teeth = Pos(x0, 0, 0) * extrude(profile, amount=x1 - x0)
-    cx = (x0 + x1) / 2
-    tab = Pos(cx, 0, Z_PITCH + 9.0) * Box(4.0, length, 4.0, align=(Align.CENTER, Align.MIN, Align.MIN))
-    tab += Pos(cx, 0, Z_PITCH + 13.0) * Box(10.0, length, 2.7, align=(Align.CENTER, Align.MIN, Align.MIN))
-    finger = _finger(x0, x1 + GR.jaw_length, -15, Z_PITCH + 9, x1 + 4, 2, 0.0, +1)
-    return body + teeth + tab + finger
-
-
-def gripper_pinion() -> Part:
-    """Module-1 spur pinion with a hub disk that bolts to the gripper servo horn. Axis +X in gripper frame."""
-    g = SpurGear(module=GR.pinion_module, tooth_count=GR.pinion_teeth, pressure_angle=20, thickness=6)
-    g = Pos(0, 0, 3 + 3) * g                       # teeth z 3..9 (local), hub disk z 0..3
-    hubd = Cylinder(HORN.od / 2, 3, align=BOT)
-    p = _horn_holes(g + hubd, 9)
-    return p
 
 
 # ---------------- spring mast (zero-length shoulder counterbalance, ADR-013) ----------------
@@ -951,21 +816,25 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["forearm_cover"] = fa * Pos(0, 0, LK.shell_height) * forearm_cover()
     t = LK.thickness
     parts["wrist_pitch_servo"] = fa * Pos(A.forearm, -SOFF, t) * sts3215()
-    pitch_horn = fa * Location((A.forearm, 0, t + SPLINE_TOP + 4.5))
+    pitch_horn = fa * Location((A.forearm, 0, t + HORN.face))
 
     # wrist bracket + roll servo (spline +X in bracket frame)
-    parts["wrist_bracket"] = pitch_horn * wrist_bracket()
-    roll_servo_loc = pitch_horn * Location((WR.bracket_reach - SPLINE_TOP, 0, 5 + SW / 2 + T.slip_fit / 2)) * Rot(0, 90, 0)
-    parts["wrist_roll_servo"] = roll_servo_loc * Pos(0, -SOFF, 0) * sts3215()
-    roll_horn = pitch_horn * Location((WR.bracket_reach + 4.5, 0, 5 + SW / 2 + T.slip_fit / 2))
+    parts["wrist_pitch_horn"] = pitch_horn * gp.servo_horn()
+    parts["wrist_bracket"] = pitch_horn * gp.wrist_bracket()
+    parts["wrist_roll_servo"] = pitch_horn * Location((gp.WB_RIM, 0, gp.WB_ZC)) * Rot(0, 90, 0) * Pos(0, -SOFF, 0) * sts3215()
+    roll_horn = pitch_horn * Location((gp.ROLL_FACE, 0, gp.WB_ZC))
 
     # gripper: frame x forward along the roll axis; build parts in gripper frame then place
     gr = Location(Plane(origin=roll_horn.position, x_dir=(1, 0, 0), z_dir=(0, 0, 1)))
-    parts["gripper_base"] = gr * gripper_base()
-    parts["gripper_servo"] = gr * Pos(GR.plate[2], PIN_Y - SOFF, 0) * Rot(0, 90, 0) * sts3215()
-    parts["gripper_pinion"] = gr * Location((X_PIN, PIN_Y, 0)) * Rot(0, 90, 0) * gripper_pinion()
-    jaw_inner = -55.0 + GR.jaw_width + gripper_open
-    parts["gripper_rack"] = gr * Pos(0, jaw_inner, 0) * gripper_rack()
+    parts["wrist_roll_horn"] = gr * gp.XP * gp.servo_horn()
+    parts["gripper_base"] = gr * gp.gripper_base()
+    parts["gripper_servo"] = gr * Pos(gp.X_RIM, -SOFF, 0) * gp.XP * sts3215()
+    parts["gripper_horn"] = gr * Pos(gp.X_HORN, 0, 0) * gp.XP * gp.servo_horn()
+    parts["gripper_deck"] = gr * gp.gripper_deck()
+    parts["gripper_pinion"] = gr * Rot(gp.mesh_angle(gripper_open / 2), 0, 0) * Pos(gp.X_HORN, 0, 0) * gp.XP * gp.gripper_pinion()
+    parts["gripper_cover"] = gr * gp.gripper_cover()
+    for name, part in gp.jaw_parts(gripper_open).items():
+        parts[name] = gr * part
     return parts
 
 
@@ -982,9 +851,10 @@ LINKS = {   # which assembly parts ride on which link (parent order: base > pan 
               "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft",
               "shoulder_retainer", "elbow_med_spacers", "elbow_guard_lid"],
     "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_cover", "wrist_pitch_servo"],
-    "wrist": ["wrist_bracket", "wrist_roll_servo"],
-    "hand": ["gripper_base", "gripper_servo", "gripper_pinion"],
-    "rack": ["gripper_rack"],
+    "wrist": ["wrist_pitch_horn", "wrist_bracket", "wrist_roll_servo"],
+    "hand": ["wrist_roll_horn", "gripper_base", "gripper_servo", "gripper_horn", "gripper_deck", "gripper_pinion", "gripper_cover"],
+    "rack": ["gripper_rack_a", "gripper_finger_a"],
+    "rack_b": ["gripper_rack_b", "gripper_finger_b"],      # moves opposite to "rack" (ADR-030)
 }
 PINIONS = {"base_pinion40": ("base", "base_pan"), "shoulder_pinion40": ("pan", "shoulder"),
            "elbow_pinion40": ("upper", "elbow")}       # pinion part: (link it rides on, joint it drives)
@@ -1005,11 +875,11 @@ def kinematics() -> dict:
     ua = _upper_arm_location(up * Location((0, 0, Z_COUPLER_TOP)))
     fa = _forearm_location(ua * Location((0, 0, Z_COUPLER_TOP)))
     t = LK.thickness
-    pitch_horn = fa * Location((A.forearm, 0, t + SPLINE_TOP + 4.5))
-    roll_horn = pitch_horn * Location((WR.bracket_reach + 4.5, 0, 5 + SW / 2 + T.slip_fit / 2))
+    pitch_horn = fa * Location((A.forearm, 0, t + HORN.face))
+    roll_horn = pitch_horn * Location((gp.ROLL_FACE, 0, gp.WB_ZC))
     gr = Location(Plane(origin=roll_horn.position, x_dir=(1, 0, 0), z_dir=(0, 0, 1)))
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
-    tip = gr * Location((GR.jaw_length + RACK_X[1], -55.0 + GR.jaw_width + 25.0, 0))
+    tip = gr * Location((gp.X_TIP, 0, 0))
     gy = (gr * Location((0, 1, 0))).position - gr.position
     return {
         "joints": {
@@ -1019,7 +889,7 @@ def kinematics() -> dict:
             "wrist_pitch": ("wrist", pt(pitch_horn), axis(fa)),
             "wrist_roll": ("hand", pt(roll_horn), (1.0, 0.0, 0.0)),
         },
-        "gripper": ("rack", (gy.X, gy.Y, gy.Z), 50.0),     # prismatic: direction, zero-pose opening
+        "gripper": ("rack", (gy.X, gy.Y, gy.Z), 50.0),     # prismatic: jaw A direction, zero-pose opening; jaws move opening / 2 each
         "pinions": {name: (link, joint, pt(loc * Location((CD, 0, 0))), axis(loc))
                     for (name, (link, joint)), loc in zip(PINIONS.items(), (base_loc, up, ua), strict=True)},
         "cord": {"guide": (0.0, P.spring.mast_y, pt(up)[2] + P.spring.anchor_above_axis),
@@ -1068,10 +938,13 @@ def all_parts() -> dict[str, Part]:
         "retainer_shoulder": axle_retainer(RET_REACH),
         "retainer_elbow": axle_retainer(RET_REACH),
         "medallion_spacers": medallion_spacer_set(),
-        "wrist_bracket": wrist_bracket(),
-        "gripper_base": gripper_base(),
-        "gripper_rack": gripper_rack(),
-        "gripper_pinion": gripper_pinion(),
+        "wrist_bracket": gp.wrist_bracket(),
+        "gripper_base": gp.gripper_base(),
+        "gripper_deck": gp.gripper_deck(),
+        "gripper_pinion": gp.gripper_pinion(),
+        "gripper_cover": gp.gripper_cover(),
+        "gripper_rack_a": gp.gripper_rack(), "gripper_rack_b": gp.gripper_rack(),
+        "gripper_finger_a": gp.gripper_finger(), "gripper_finger_b": gp.gripper_finger(),
         "pinion_shim": pinion_shim(),
     }
 

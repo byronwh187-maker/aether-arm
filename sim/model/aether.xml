@@ -18,6 +18,8 @@
     <mesh name="base_ina219_a" file="meshes/base_ina219_a.stl"/>
     <mesh name="base_ina219_b" file="meshes/base_ina219_b.stl"/>
     <mesh name="base_servo_board" file="meshes/base_servo_board.stl"/>
+    <mesh name="base_rexshaft" file="meshes/base_rexshaft.stl"/>
+    <mesh name="pan_stop" file="meshes/pan_stop.stl"/>
     <mesh name="base_foot_1" file="meshes/base_foot_1.stl"/>
     <mesh name="base_foot_2" file="meshes/base_foot_2.stl"/>
     <mesh name="base_foot_3" file="meshes/base_foot_3.stl"/>
@@ -59,6 +61,11 @@
     <mesh name="shoulder_servo" file="meshes/shoulder_servo.stl"/>
     <mesh name="shoulder_guard" file="meshes/shoulder_guard.stl"/>
     <mesh name="shoulder_medallion" file="meshes/shoulder_medallion.stl"/>
+    <mesh name="shoulder_rexshaft" file="meshes/shoulder_rexshaft.stl"/>
+    <mesh name="base_retainer" file="meshes/base_retainer.stl"/>
+    <mesh name="spring_cover" file="meshes/spring_cover.stl"/>
+    <mesh name="shoulder_med_spacers" file="meshes/shoulder_med_spacers.stl"/>
+    <mesh name="shoulder_guard_lid" file="meshes/shoulder_guard_lid.stl"/>
     <mesh name="shoulder_pinion40" file="meshes/shoulder_pinion40.stl"/>
     <mesh name="spring_mast" file="meshes/spring_mast.stl"/>
     <mesh name="shoulder_hub" file="meshes/shoulder_hub.stl"/>
@@ -95,10 +102,15 @@
     <mesh name="elbow_servo" file="meshes/elbow_servo.stl"/>
     <mesh name="elbow_guard" file="meshes/elbow_guard.stl"/>
     <mesh name="elbow_medallion" file="meshes/elbow_medallion.stl"/>
+    <mesh name="elbow_rexshaft" file="meshes/elbow_rexshaft.stl"/>
+    <mesh name="shoulder_retainer" file="meshes/shoulder_retainer.stl"/>
+    <mesh name="elbow_med_spacers" file="meshes/elbow_med_spacers.stl"/>
+    <mesh name="elbow_guard_lid" file="meshes/elbow_guard_lid.stl"/>
     <mesh name="elbow_pinion40" file="meshes/elbow_pinion40.stl"/>
     <mesh name="elbow_hub" file="meshes/elbow_hub.stl"/>
     <mesh name="elbow_wheel80" file="meshes/elbow_wheel80.stl"/>
     <mesh name="elbow_coupler" file="meshes/elbow_coupler.stl"/>
+    <mesh name="elbow_retainer" file="meshes/elbow_retainer.stl"/>
     <mesh name="forearm" file="meshes/forearm.stl"/>
     <mesh name="forearm_c0" file="meshes/forearm_c0.stl"/>
     <mesh name="forearm_c1" file="meshes/forearm_c1.stl"/>
@@ -126,6 +138,7 @@
     <mesh name="forearm_c23" file="meshes/forearm_c23.stl"/>
     <mesh name="forearm_cover" file="meshes/forearm_cover.stl"/>
     <mesh name="wrist_pitch_servo" file="meshes/wrist_pitch_servo.stl"/>
+    <mesh name="wrist_pitch_horn" file="meshes/wrist_pitch_horn.stl"/>
     <mesh name="wrist_bracket" file="meshes/wrist_bracket.stl"/>
     <mesh name="wrist_bracket_c0" file="meshes/wrist_bracket_c0.stl"/>
     <mesh name="wrist_bracket_c1" file="meshes/wrist_bracket_c1.stl"/>
@@ -148,69 +161,79 @@
     <mesh name="wrist_bracket_c18" file="meshes/wrist_bracket_c18.stl"/>
     <mesh name="wrist_bracket_c19" file="meshes/wrist_bracket_c19.stl"/>
     <mesh name="wrist_bracket_c20" file="meshes/wrist_bracket_c20.stl"/>
+    <mesh name="wrist_bracket_c21" file="meshes/wrist_bracket_c21.stl"/>
+    <mesh name="wrist_bracket_c22" file="meshes/wrist_bracket_c22.stl"/>
+    <mesh name="wrist_bracket_c23" file="meshes/wrist_bracket_c23.stl"/>
     <mesh name="wrist_roll_servo" file="meshes/wrist_roll_servo.stl"/>
+    <mesh name="wrist_roll_horn" file="meshes/wrist_roll_horn.stl"/>
     <mesh name="gripper_base" file="meshes/gripper_base.stl"/>
-    <mesh name="gripper_base_c0" file="meshes/gripper_base_c0.stl"/>
-    <mesh name="gripper_base_c1" file="meshes/gripper_base_c1.stl"/>
-    <mesh name="gripper_base_c2" file="meshes/gripper_base_c2.stl"/>
-    <mesh name="gripper_base_c3" file="meshes/gripper_base_c3.stl"/>
-    <mesh name="gripper_base_c4" file="meshes/gripper_base_c4.stl"/>
-    <mesh name="gripper_base_c5" file="meshes/gripper_base_c5.stl"/>
-    <mesh name="gripper_base_c6" file="meshes/gripper_base_c6.stl"/>
-    <mesh name="gripper_base_c7" file="meshes/gripper_base_c7.stl"/>
-    <mesh name="gripper_base_c8" file="meshes/gripper_base_c8.stl"/>
-    <mesh name="gripper_base_c9" file="meshes/gripper_base_c9.stl"/>
-    <mesh name="gripper_base_c10" file="meshes/gripper_base_c10.stl"/>
-    <mesh name="gripper_base_c11" file="meshes/gripper_base_c11.stl"/>
-    <mesh name="gripper_base_c12" file="meshes/gripper_base_c12.stl"/>
-    <mesh name="gripper_base_c13" file="meshes/gripper_base_c13.stl"/>
-    <mesh name="gripper_base_c14" file="meshes/gripper_base_c14.stl"/>
-    <mesh name="gripper_base_c15" file="meshes/gripper_base_c15.stl"/>
-    <mesh name="gripper_base_c16" file="meshes/gripper_base_c16.stl"/>
-    <mesh name="gripper_base_c17" file="meshes/gripper_base_c17.stl"/>
-    <mesh name="gripper_base_c18" file="meshes/gripper_base_c18.stl"/>
-    <mesh name="gripper_base_c19" file="meshes/gripper_base_c19.stl"/>
-    <mesh name="gripper_base_c20" file="meshes/gripper_base_c20.stl"/>
-    <mesh name="gripper_base_c21" file="meshes/gripper_base_c21.stl"/>
-    <mesh name="gripper_base_c22" file="meshes/gripper_base_c22.stl"/>
-    <mesh name="gripper_base_c23" file="meshes/gripper_base_c23.stl"/>
     <mesh name="gripper_servo" file="meshes/gripper_servo.stl"/>
+    <mesh name="gripper_horn" file="meshes/gripper_horn.stl"/>
+    <mesh name="gripper_deck" file="meshes/gripper_deck.stl"/>
     <mesh name="gripper_pinion" file="meshes/gripper_pinion.stl"/>
-    <mesh name="gripper_rack" file="meshes/gripper_rack.stl"/>
-    <mesh name="gripper_rack_c0" file="meshes/gripper_rack_c0.stl"/>
-    <mesh name="gripper_rack_c1" file="meshes/gripper_rack_c1.stl"/>
-    <mesh name="gripper_rack_c2" file="meshes/gripper_rack_c2.stl"/>
-    <mesh name="gripper_rack_c3" file="meshes/gripper_rack_c3.stl"/>
-    <mesh name="gripper_rack_c4" file="meshes/gripper_rack_c4.stl"/>
-    <mesh name="gripper_rack_c5" file="meshes/gripper_rack_c5.stl"/>
-    <mesh name="gripper_rack_c6" file="meshes/gripper_rack_c6.stl"/>
-    <mesh name="gripper_rack_c7" file="meshes/gripper_rack_c7.stl"/>
-    <mesh name="gripper_rack_c8" file="meshes/gripper_rack_c8.stl"/>
-    <mesh name="gripper_rack_c9" file="meshes/gripper_rack_c9.stl"/>
-    <mesh name="gripper_rack_c10" file="meshes/gripper_rack_c10.stl"/>
-    <mesh name="gripper_rack_c11" file="meshes/gripper_rack_c11.stl"/>
-    <mesh name="gripper_rack_c12" file="meshes/gripper_rack_c12.stl"/>
-    <mesh name="gripper_rack_c13" file="meshes/gripper_rack_c13.stl"/>
-    <mesh name="gripper_rack_c14" file="meshes/gripper_rack_c14.stl"/>
-    <mesh name="gripper_rack_c15" file="meshes/gripper_rack_c15.stl"/>
-    <mesh name="gripper_rack_c16" file="meshes/gripper_rack_c16.stl"/>
-    <mesh name="gripper_rack_c17" file="meshes/gripper_rack_c17.stl"/>
-    <mesh name="gripper_rack_c18" file="meshes/gripper_rack_c18.stl"/>
-    <mesh name="gripper_rack_c19" file="meshes/gripper_rack_c19.stl"/>
-    <mesh name="gripper_rack_c20" file="meshes/gripper_rack_c20.stl"/>
-    <mesh name="gripper_rack_c21" file="meshes/gripper_rack_c21.stl"/>
-    <mesh name="gripper_rack_c22" file="meshes/gripper_rack_c22.stl"/>
-    <mesh name="gripper_rack_c23" file="meshes/gripper_rack_c23.stl"/>
+    <mesh name="gripper_cover" file="meshes/gripper_cover.stl"/>
+    <mesh name="gripper_rack_a" file="meshes/gripper_rack_a.stl"/>
+    <mesh name="gripper_finger_a" file="meshes/gripper_finger_a.stl"/>
+    <mesh name="gripper_finger_a_c0" file="meshes/gripper_finger_a_c0.stl"/>
+    <mesh name="gripper_finger_a_c1" file="meshes/gripper_finger_a_c1.stl"/>
+    <mesh name="gripper_finger_a_c2" file="meshes/gripper_finger_a_c2.stl"/>
+    <mesh name="gripper_finger_a_c3" file="meshes/gripper_finger_a_c3.stl"/>
+    <mesh name="gripper_finger_a_c4" file="meshes/gripper_finger_a_c4.stl"/>
+    <mesh name="gripper_finger_a_c5" file="meshes/gripper_finger_a_c5.stl"/>
+    <mesh name="gripper_finger_a_c6" file="meshes/gripper_finger_a_c6.stl"/>
+    <mesh name="gripper_finger_a_c7" file="meshes/gripper_finger_a_c7.stl"/>
+    <mesh name="gripper_finger_a_c8" file="meshes/gripper_finger_a_c8.stl"/>
+    <mesh name="gripper_finger_a_c9" file="meshes/gripper_finger_a_c9.stl"/>
+    <mesh name="gripper_finger_a_c10" file="meshes/gripper_finger_a_c10.stl"/>
+    <mesh name="gripper_finger_a_c11" file="meshes/gripper_finger_a_c11.stl"/>
+    <mesh name="gripper_finger_a_c12" file="meshes/gripper_finger_a_c12.stl"/>
+    <mesh name="gripper_finger_a_c13" file="meshes/gripper_finger_a_c13.stl"/>
+    <mesh name="gripper_finger_a_c14" file="meshes/gripper_finger_a_c14.stl"/>
+    <mesh name="gripper_finger_a_c15" file="meshes/gripper_finger_a_c15.stl"/>
+    <mesh name="gripper_finger_a_c16" file="meshes/gripper_finger_a_c16.stl"/>
+    <mesh name="gripper_finger_a_c17" file="meshes/gripper_finger_a_c17.stl"/>
+    <mesh name="gripper_finger_a_c18" file="meshes/gripper_finger_a_c18.stl"/>
+    <mesh name="gripper_finger_a_c19" file="meshes/gripper_finger_a_c19.stl"/>
+    <mesh name="gripper_finger_a_c20" file="meshes/gripper_finger_a_c20.stl"/>
+    <mesh name="gripper_finger_a_c21" file="meshes/gripper_finger_a_c21.stl"/>
+    <mesh name="gripper_finger_a_c22" file="meshes/gripper_finger_a_c22.stl"/>
+    <mesh name="gripper_finger_a_c23" file="meshes/gripper_finger_a_c23.stl"/>
+    <mesh name="gripper_rack_b" file="meshes/gripper_rack_b.stl"/>
+    <mesh name="gripper_finger_b" file="meshes/gripper_finger_b.stl"/>
+    <mesh name="gripper_finger_b_c0" file="meshes/gripper_finger_b_c0.stl"/>
+    <mesh name="gripper_finger_b_c1" file="meshes/gripper_finger_b_c1.stl"/>
+    <mesh name="gripper_finger_b_c2" file="meshes/gripper_finger_b_c2.stl"/>
+    <mesh name="gripper_finger_b_c3" file="meshes/gripper_finger_b_c3.stl"/>
+    <mesh name="gripper_finger_b_c4" file="meshes/gripper_finger_b_c4.stl"/>
+    <mesh name="gripper_finger_b_c5" file="meshes/gripper_finger_b_c5.stl"/>
+    <mesh name="gripper_finger_b_c6" file="meshes/gripper_finger_b_c6.stl"/>
+    <mesh name="gripper_finger_b_c7" file="meshes/gripper_finger_b_c7.stl"/>
+    <mesh name="gripper_finger_b_c8" file="meshes/gripper_finger_b_c8.stl"/>
+    <mesh name="gripper_finger_b_c9" file="meshes/gripper_finger_b_c9.stl"/>
+    <mesh name="gripper_finger_b_c10" file="meshes/gripper_finger_b_c10.stl"/>
+    <mesh name="gripper_finger_b_c11" file="meshes/gripper_finger_b_c11.stl"/>
+    <mesh name="gripper_finger_b_c12" file="meshes/gripper_finger_b_c12.stl"/>
+    <mesh name="gripper_finger_b_c13" file="meshes/gripper_finger_b_c13.stl"/>
+    <mesh name="gripper_finger_b_c14" file="meshes/gripper_finger_b_c14.stl"/>
+    <mesh name="gripper_finger_b_c15" file="meshes/gripper_finger_b_c15.stl"/>
+    <mesh name="gripper_finger_b_c16" file="meshes/gripper_finger_b_c16.stl"/>
+    <mesh name="gripper_finger_b_c17" file="meshes/gripper_finger_b_c17.stl"/>
+    <mesh name="gripper_finger_b_c18" file="meshes/gripper_finger_b_c18.stl"/>
+    <mesh name="gripper_finger_b_c19" file="meshes/gripper_finger_b_c19.stl"/>
+    <mesh name="gripper_finger_b_c20" file="meshes/gripper_finger_b_c20.stl"/>
+    <mesh name="gripper_finger_b_c21" file="meshes/gripper_finger_b_c21.stl"/>
+    <mesh name="gripper_finger_b_c22" file="meshes/gripper_finger_b_c22.stl"/>
+    <mesh name="gripper_finger_b_c23" file="meshes/gripper_finger_b_c23.stl"/>
   </asset>
   <worldbody>
     <light pos="0.4 -0.6 1.2" dir="-0.3 0.4 -1"/>
     <geom name="table" type="plane" size="1 1 0.01" contype="2" conaffinity="0" rgba="0.92 0.9 0.86 1"/>
     <body name="base" pos="0 0 0">
-      <geom name="base_housing" type="mesh" mesh="base_housing" mass="0.25684" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
+      <geom name="base_housing" type="mesh" mesh="base_housing" mass="0.27122" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_bearing" type="mesh" mesh="base_bearing" mass="0.02100" contype="1" conaffinity="1" rgba="0.72 0.74 0.78 1"/>
-      <geom name="base_sled" type="mesh" mesh="base_sled" mass="0.01157" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
+      <geom name="base_sled" type="mesh" mesh="base_sled" mass="0.00908" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_servo" type="mesh" mesh="base_servo" mass="0.05775" contype="1" conaffinity="1" rgba="0.12 0.13 0.15 1"/>
-      <geom name="base_deck" type="mesh" mesh="base_deck" mass="0.05091" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
+      <geom name="base_deck" type="mesh" mesh="base_deck" mass="0.05088" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="pod_lid" type="mesh" mesh="pod_lid" mass="0.03285" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="pod_pi_stack" type="mesh" mesh="pod_pi_stack" mass="0.10706" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="pod_battery" type="mesh" mesh="pod_battery" mass="0.05282" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
@@ -220,21 +243,23 @@
       <geom name="base_ina219_a" type="mesh" mesh="base_ina219_a" mass="0.00124" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_ina219_b" type="mesh" mesh="base_ina219_b" mass="0.00124" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_servo_board" type="mesh" mesh="base_servo_board" mass="0.00707" contype="1" conaffinity="1" rgba="0.12 0.13 0.15 1"/>
+      <geom name="base_rexshaft" type="mesh" mesh="base_rexshaft" mass="0.00315" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
+      <geom name="pan_stop" type="mesh" mesh="pan_stop" mass="0.00973" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_foot_1" type="mesh" mesh="base_foot_1" mass="0.00096" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_foot_2" type="mesh" mesh="base_foot_2" mass="0.00096" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_foot_3" type="mesh" mesh="base_foot_3" mass="0.00096" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_foot_4" type="mesh" mesh="base_foot_4" mass="0.00096" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_foot_5" type="mesh" mesh="base_foot_5" mass="0.00096" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_foot_6" type="mesh" mesh="base_foot_6" mass="0.00096" contype="1" conaffinity="1" rgba="0.17 0.18 0.2 1"/>
-      <geom name="base_pinion40" type="mesh" mesh="base_pinion40" mass="0.01890" contype="1" conaffinity="1" rgba="0.78 0.6 0.25 1"/>
+      <geom name="base_pinion40" type="mesh" mesh="base_pinion40" mass="0.03255" contype="1" conaffinity="1" rgba="0.78 0.6 0.25 1"/>
     </body>
     <body name="pan" pos="0 0 0.008">
       <joint name="base_pan" type="hinge" axis="0 0 1" range="-150 150" armature="0.00080" damping="0.05" frictionloss="0.02"/>
-      <geom name="base_hub" type="mesh" mesh="base_hub" mass="0.01280" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="base_hub" type="mesh" mesh="base_hub" mass="0.01175" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
       <geom name="base_wheel80" type="mesh" mesh="base_wheel80" mass="0.02205" contype="1" conaffinity="3" rgba="0.72 0.74 0.78 1"/>
-      <geom name="base_coupler" type="mesh" mesh="base_coupler" mass="0.01678" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
-      <geom name="platter" type="mesh" mesh="platter" mass="0.04997" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
-      <geom name="shoulder_upright" type="mesh" mesh="shoulder_upright" mass="0.06541" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
+      <geom name="base_coupler" type="mesh" mesh="base_coupler" mass="0.02432" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="platter" type="mesh" mesh="platter" mass="0.05392" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="shoulder_upright" type="mesh" mesh="shoulder_upright" mass="0.07293" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
       <geom name="shoulder_upright_c0" type="mesh" mesh="shoulder_upright_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
       <geom name="shoulder_upright_c1" type="mesh" mesh="shoulder_upright_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
       <geom name="shoulder_upright_c2" type="mesh" mesh="shoulder_upright_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
@@ -260,22 +285,27 @@
       <geom name="shoulder_upright_c22" type="mesh" mesh="shoulder_upright_c22" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
       <geom name="shoulder_upright_c23" type="mesh" mesh="shoulder_upright_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
       <geom name="shoulder_bearing" type="mesh" mesh="shoulder_bearing" mass="0.02100" contype="1" conaffinity="3" rgba="0.72 0.74 0.78 1"/>
-      <geom name="shoulder_sled" type="mesh" mesh="shoulder_sled" mass="0.01157" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="shoulder_sled" type="mesh" mesh="shoulder_sled" mass="0.00908" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
       <geom name="shoulder_servo" type="mesh" mesh="shoulder_servo" mass="0.05775" contype="1" conaffinity="3" rgba="0.12 0.13 0.15 1"/>
-      <geom name="shoulder_guard" type="mesh" mesh="shoulder_guard" mass="0.00879" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+      <geom name="shoulder_guard" type="mesh" mesh="shoulder_guard" mass="0.00901" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
       <geom name="shoulder_medallion" type="mesh" mesh="shoulder_medallion" mass="0.00400" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
-      <geom name="shoulder_pinion40" type="mesh" mesh="shoulder_pinion40" mass="0.01890" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+      <geom name="shoulder_rexshaft" type="mesh" mesh="shoulder_rexshaft" mass="0.00315" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="base_retainer" type="mesh" mesh="base_retainer" mass="0.00488" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="spring_cover" type="mesh" mesh="spring_cover" mass="0.00359" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+      <geom name="shoulder_med_spacers" type="mesh" mesh="shoulder_med_spacers" mass="0.00007" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+      <geom name="shoulder_guard_lid" type="mesh" mesh="shoulder_guard_lid" mass="0.00519" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+      <geom name="shoulder_pinion40" type="mesh" mesh="shoulder_pinion40" mass="0.03255" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
       <body name="mast" pos="0 0 0">
-        <geom name="spring_mast" type="mesh" mesh="spring_mast" mass="0.03605" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
-        <site name="cord_guide" pos="0 -0.0575 0.1704" size="0.002"/>
+        <geom name="spring_mast" type="mesh" mesh="spring_mast" mass="0.03356" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+        <site name="cord_guide" pos="0 -0.0645 0.17867" size="0.002"/>
       </body>
-      <body name="upper" pos="-0 0.03 0.1475">
+      <body name="upper" pos="-0 0.03 0.15547">
         <joint name="shoulder" type="hinge" axis="0 -1 0" range="-90 90" armature="0.00080" damping="0.05" frictionloss="0.02"/>
-        <geom name="shoulder_hub" type="mesh" mesh="shoulder_hub" mass="0.01280" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+        <geom name="shoulder_hub" type="mesh" mesh="shoulder_hub" mass="0.01175" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
         <geom name="shoulder_wheel80" type="mesh" mesh="shoulder_wheel80" mass="0.02205" contype="1" conaffinity="3" rgba="0.72 0.74 0.78 1"/>
-        <geom name="shoulder_coupler" type="mesh" mesh="shoulder_coupler" mass="0.00601" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+        <geom name="shoulder_coupler" type="mesh" mesh="shoulder_coupler" mass="0.01093" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
         <body name="upper_link" pos="0 0 0">
-          <geom name="upper_arm" type="mesh" mesh="upper_arm" mass="0.07633" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
+          <geom name="upper_arm" type="mesh" mesh="upper_arm" mass="0.07669" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
           <geom name="upper_arm_c0" type="mesh" mesh="upper_arm_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
           <geom name="upper_arm_c1" type="mesh" mesh="upper_arm_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
           <geom name="upper_arm_c2" type="mesh" mesh="upper_arm_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
@@ -302,18 +332,23 @@
           <geom name="upper_arm_c23" type="mesh" mesh="upper_arm_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
           <geom name="upper_arm_cover" type="mesh" mesh="upper_arm_cover" mass="0.00794" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
           <geom name="elbow_bearing" type="mesh" mesh="elbow_bearing" mass="0.02100" contype="1" conaffinity="3" rgba="0.72 0.74 0.78 1"/>
-          <geom name="elbow_sled" type="mesh" mesh="elbow_sled" mass="0.01157" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+          <geom name="elbow_sled" type="mesh" mesh="elbow_sled" mass="0.00908" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
           <geom name="elbow_servo" type="mesh" mesh="elbow_servo" mass="0.05775" contype="1" conaffinity="3" rgba="0.12 0.13 0.15 1"/>
-          <geom name="elbow_guard" type="mesh" mesh="elbow_guard" mass="0.00879" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+          <geom name="elbow_guard" type="mesh" mesh="elbow_guard" mass="0.00901" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
           <geom name="elbow_medallion" type="mesh" mesh="elbow_medallion" mass="0.00426" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
-          <geom name="elbow_pinion40" type="mesh" mesh="elbow_pinion40" mass="0.01890" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
-          <body name="fore" pos="0 -0.0585 0.14">
+          <geom name="elbow_rexshaft" type="mesh" mesh="elbow_rexshaft" mass="0.00315" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+          <geom name="shoulder_retainer" type="mesh" mesh="shoulder_retainer" mass="0.00488" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+          <geom name="elbow_med_spacers" type="mesh" mesh="elbow_med_spacers" mass="0.00007" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+          <geom name="elbow_guard_lid" type="mesh" mesh="elbow_guard_lid" mass="0.00519" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+          <geom name="elbow_pinion40" type="mesh" mesh="elbow_pinion40" mass="0.03255" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+          <body name="fore" pos="0 -0.06647 0.14">
             <joint name="elbow" type="hinge" axis="0 -1 0" range="-135 135" armature="0.00080" damping="0.05" frictionloss="0.02"/>
-            <geom name="elbow_hub" type="mesh" mesh="elbow_hub" mass="0.01280" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+            <geom name="elbow_hub" type="mesh" mesh="elbow_hub" mass="0.01175" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
             <geom name="elbow_wheel80" type="mesh" mesh="elbow_wheel80" mass="0.02205" contype="1" conaffinity="3" rgba="0.72 0.74 0.78 1"/>
-            <geom name="elbow_coupler" type="mesh" mesh="elbow_coupler" mass="0.00601" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+            <geom name="elbow_coupler" type="mesh" mesh="elbow_coupler" mass="0.01093" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
             <body name="fore_link" pos="0 0 0">
-              <geom name="forearm" type="mesh" mesh="forearm" mass="0.04041" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
+              <geom name="elbow_retainer" type="mesh" mesh="elbow_retainer" mass="0.00488" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+              <geom name="forearm" type="mesh" mesh="forearm" mass="0.03853" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
               <geom name="forearm_c0" type="mesh" mesh="forearm_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
               <geom name="forearm_c1" type="mesh" mesh="forearm_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
               <geom name="forearm_c2" type="mesh" mesh="forearm_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
@@ -340,9 +375,10 @@
               <geom name="forearm_c23" type="mesh" mesh="forearm_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
               <geom name="forearm_cover" type="mesh" mesh="forearm_cover" mass="0.00936" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
               <geom name="wrist_pitch_servo" type="mesh" mesh="wrist_pitch_servo" mass="0.05775" contype="1" conaffinity="3" rgba="0.12 0.13 0.15 1"/>
-              <body name="wrist" pos="0.125 -0.104 0">
+              <body name="wrist" pos="0.125 -0.10707 0">
                 <joint name="wrist_pitch" type="hinge" axis="0 -1 0" range="-100 100" armature="0.00020" damping="0.05" frictionloss="0.02"/>
-                <geom name="wrist_bracket" type="mesh" mesh="wrist_bracket" mass="0.01351" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
+                <geom name="wrist_pitch_horn" type="mesh" mesh="wrist_pitch_horn" mass="0.00315" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+                <geom name="wrist_bracket" type="mesh" mesh="wrist_bracket" mass="0.02134" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
                 <geom name="wrist_bracket_c0" type="mesh" mesh="wrist_bracket_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
                 <geom name="wrist_bracket_c1" type="mesh" mesh="wrist_bracket_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
                 <geom name="wrist_bracket_c2" type="mesh" mesh="wrist_bracket_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
@@ -364,70 +400,83 @@
                 <geom name="wrist_bracket_c18" type="mesh" mesh="wrist_bracket_c18" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
                 <geom name="wrist_bracket_c19" type="mesh" mesh="wrist_bracket_c19" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
                 <geom name="wrist_bracket_c20" type="mesh" mesh="wrist_bracket_c20" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                <geom name="wrist_bracket_c21" type="mesh" mesh="wrist_bracket_c21" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                <geom name="wrist_bracket_c22" type="mesh" mesh="wrist_bracket_c22" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                <geom name="wrist_bracket_c23" type="mesh" mesh="wrist_bracket_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
                 <geom name="wrist_roll_servo" type="mesh" mesh="wrist_roll_servo" mass="0.05775" contype="1" conaffinity="3" rgba="0.12 0.13 0.15 1"/>
-                <body name="hand" pos="0.0495 -0.0175 0">
+                <body name="hand" pos="0.0494 -0.02 0">
                   <joint name="wrist_roll" type="hinge" axis="1 0 0" range="-180 180" armature="0.00020" damping="0.05" frictionloss="0.02"/>
-                  <geom name="gripper_base" type="mesh" mesh="gripper_base" mass="0.07210" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
-                  <geom name="gripper_base_c0" type="mesh" mesh="gripper_base_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c1" type="mesh" mesh="gripper_base_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c2" type="mesh" mesh="gripper_base_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c3" type="mesh" mesh="gripper_base_c3" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c4" type="mesh" mesh="gripper_base_c4" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c5" type="mesh" mesh="gripper_base_c5" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c6" type="mesh" mesh="gripper_base_c6" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c7" type="mesh" mesh="gripper_base_c7" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c8" type="mesh" mesh="gripper_base_c8" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c9" type="mesh" mesh="gripper_base_c9" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c10" type="mesh" mesh="gripper_base_c10" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c11" type="mesh" mesh="gripper_base_c11" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c12" type="mesh" mesh="gripper_base_c12" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c13" type="mesh" mesh="gripper_base_c13" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c14" type="mesh" mesh="gripper_base_c14" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c15" type="mesh" mesh="gripper_base_c15" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c16" type="mesh" mesh="gripper_base_c16" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c17" type="mesh" mesh="gripper_base_c17" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c18" type="mesh" mesh="gripper_base_c18" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c19" type="mesh" mesh="gripper_base_c19" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c20" type="mesh" mesh="gripper_base_c20" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c21" type="mesh" mesh="gripper_base_c21" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c22" type="mesh" mesh="gripper_base_c22" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                  <geom name="gripper_base_c23" type="mesh" mesh="gripper_base_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                  <geom name="wrist_roll_horn" type="mesh" mesh="wrist_roll_horn" mass="0.00315" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+                  <geom name="gripper_base" type="mesh" mesh="gripper_base" mass="0.02199" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
                   <geom name="gripper_servo" type="mesh" mesh="gripper_servo" mass="0.05775" contype="1" conaffinity="3" rgba="0.12 0.13 0.15 1"/>
-                  <geom name="gripper_pinion" type="mesh" mesh="gripper_pinion" mass="0.00223" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+                  <geom name="gripper_horn" type="mesh" mesh="gripper_horn" mass="0.00315" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+                  <geom name="gripper_deck" type="mesh" mesh="gripper_deck" mass="0.01249" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+                  <geom name="gripper_pinion" type="mesh" mesh="gripper_pinion" mass="0.00248" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
+                  <geom name="gripper_cover" type="mesh" mesh="gripper_cover" mass="0.00237" contype="1" conaffinity="3" rgba="0.78 0.6 0.25 1"/>
                   <body name="rack" pos="0 0 0">
-                    <joint name="gripper" type="slide" axis="0 1 0" range="-0.050 0.050" damping="5" frictionloss="0.5"/>
-                    <geom name="gripper_rack" type="mesh" mesh="gripper_rack" mass="0.01790" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
-                    <geom name="gripper_rack_c0" type="mesh" mesh="gripper_rack_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c1" type="mesh" mesh="gripper_rack_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c2" type="mesh" mesh="gripper_rack_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c3" type="mesh" mesh="gripper_rack_c3" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c4" type="mesh" mesh="gripper_rack_c4" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c5" type="mesh" mesh="gripper_rack_c5" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c6" type="mesh" mesh="gripper_rack_c6" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c7" type="mesh" mesh="gripper_rack_c7" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c8" type="mesh" mesh="gripper_rack_c8" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c9" type="mesh" mesh="gripper_rack_c9" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c10" type="mesh" mesh="gripper_rack_c10" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c11" type="mesh" mesh="gripper_rack_c11" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c12" type="mesh" mesh="gripper_rack_c12" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c13" type="mesh" mesh="gripper_rack_c13" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c14" type="mesh" mesh="gripper_rack_c14" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c15" type="mesh" mesh="gripper_rack_c15" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c16" type="mesh" mesh="gripper_rack_c16" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c17" type="mesh" mesh="gripper_rack_c17" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c18" type="mesh" mesh="gripper_rack_c18" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c19" type="mesh" mesh="gripper_rack_c19" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c20" type="mesh" mesh="gripper_rack_c20" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c21" type="mesh" mesh="gripper_rack_c21" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c22" type="mesh" mesh="gripper_rack_c22" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
-                    <geom name="gripper_rack_c23" type="mesh" mesh="gripper_rack_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <joint name="gripper" type="slide" axis="0 1 0" range="-0.025 0.025" damping="5" frictionloss="0.5"/>
+                    <geom name="gripper_rack_a" type="mesh" mesh="gripper_rack_a" mass="0.00507" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+                    <geom name="gripper_finger_a" type="mesh" mesh="gripper_finger_a" mass="0.01038" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
+                    <geom name="gripper_finger_a_c0" type="mesh" mesh="gripper_finger_a_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c1" type="mesh" mesh="gripper_finger_a_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c2" type="mesh" mesh="gripper_finger_a_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c3" type="mesh" mesh="gripper_finger_a_c3" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c4" type="mesh" mesh="gripper_finger_a_c4" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c5" type="mesh" mesh="gripper_finger_a_c5" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c6" type="mesh" mesh="gripper_finger_a_c6" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c7" type="mesh" mesh="gripper_finger_a_c7" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c8" type="mesh" mesh="gripper_finger_a_c8" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c9" type="mesh" mesh="gripper_finger_a_c9" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c10" type="mesh" mesh="gripper_finger_a_c10" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c11" type="mesh" mesh="gripper_finger_a_c11" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c12" type="mesh" mesh="gripper_finger_a_c12" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c13" type="mesh" mesh="gripper_finger_a_c13" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c14" type="mesh" mesh="gripper_finger_a_c14" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c15" type="mesh" mesh="gripper_finger_a_c15" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c16" type="mesh" mesh="gripper_finger_a_c16" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c17" type="mesh" mesh="gripper_finger_a_c17" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c18" type="mesh" mesh="gripper_finger_a_c18" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c19" type="mesh" mesh="gripper_finger_a_c19" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c20" type="mesh" mesh="gripper_finger_a_c20" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c21" type="mesh" mesh="gripper_finger_a_c21" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c22" type="mesh" mesh="gripper_finger_a_c22" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_a_c23" type="mesh" mesh="gripper_finger_a_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
                   </body>
-                  <site name="tip" pos="0.099 -0.012 0" size="0.003"/>
+                  <body name="rack_b" pos="0 0 0">
+                    <joint name="gripper_b" type="slide" axis="-0 -1 -0" range="-0.025 0.025" damping="5" frictionloss="0.5"/>
+                    <geom name="gripper_rack_b" type="mesh" mesh="gripper_rack_b" mass="0.00507" contype="1" conaffinity="3" rgba="0.17 0.18 0.2 1"/>
+                    <geom name="gripper_finger_b" type="mesh" mesh="gripper_finger_b" mass="0.01038" contype="0" conaffinity="0" rgba="0.17 0.18 0.2 1"/>
+                    <geom name="gripper_finger_b_c0" type="mesh" mesh="gripper_finger_b_c0" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c1" type="mesh" mesh="gripper_finger_b_c1" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c2" type="mesh" mesh="gripper_finger_b_c2" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c3" type="mesh" mesh="gripper_finger_b_c3" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c4" type="mesh" mesh="gripper_finger_b_c4" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c5" type="mesh" mesh="gripper_finger_b_c5" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c6" type="mesh" mesh="gripper_finger_b_c6" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c7" type="mesh" mesh="gripper_finger_b_c7" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c8" type="mesh" mesh="gripper_finger_b_c8" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c9" type="mesh" mesh="gripper_finger_b_c9" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c10" type="mesh" mesh="gripper_finger_b_c10" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c11" type="mesh" mesh="gripper_finger_b_c11" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c12" type="mesh" mesh="gripper_finger_b_c12" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c13" type="mesh" mesh="gripper_finger_b_c13" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c14" type="mesh" mesh="gripper_finger_b_c14" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c15" type="mesh" mesh="gripper_finger_b_c15" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c16" type="mesh" mesh="gripper_finger_b_c16" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c17" type="mesh" mesh="gripper_finger_b_c17" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c18" type="mesh" mesh="gripper_finger_b_c18" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c19" type="mesh" mesh="gripper_finger_b_c19" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c20" type="mesh" mesh="gripper_finger_b_c20" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c21" type="mesh" mesh="gripper_finger_b_c21" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c22" type="mesh" mesh="gripper_finger_b_c22" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                    <geom name="gripper_finger_b_c23" type="mesh" mesh="gripper_finger_b_c23" mass="0.00001" contype="1" conaffinity="3" group="3" rgba="1 0 0 0.2"/>
+                  </body>
+                  <site name="tip" pos="0.1018 0 0" size="0.003"/>
                 </body>
               </body>
             </body>
           </body>
-          <site name="cord_eyelet" pos="0 -0.0875 0.04" size="0.002"/>
+          <site name="cord_eyelet" pos="0 -0.0945 0.04" size="0.002"/>
         </body>
       </body>
     </body>
@@ -435,6 +484,9 @@
   <contact>
     <exclude body1="base" body2="pan"/>
   </contact>
+  <equality>
+    <joint name="jaws" joint1="gripper_b" joint2="gripper" polycoef="0 1 0 0 0" solref="0.004 1"/>
+  </equality>
   <tendon>
     <spatial name="spring" stiffness="890.0" springlength="0" width="0.001" rgba="0.75 0.2 0.15 1">
       <site site="cord_guide"/>

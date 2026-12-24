@@ -44,8 +44,10 @@ PLATES = {
     "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow", "medallion_spacers"],
     "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow",
                             "upper_arm_cover", "forearm_cover"],
-    "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
-    "p2s_day6_gripper": ["gripper_base", "gripper_rack", "gripper_pinion"],
+    "x2d_day6_forearm": ["forearm"],
+    "x2d_day6_wrist_gripper": ["wrist_bracket", "gripper_base", "gripper_deck"],
+    "p2s_day6_gripper": ["gripper_pinion", "gripper_rack_a", "gripper_rack_b", "gripper_finger_a", "gripper_finger_b"],
+    "p2s_day6_gripper_cover": ["gripper_cover"],
 }
 
 # Print orientation: rotate so the best flat face sits on the bed.
@@ -53,6 +55,8 @@ PRINT_ROT = {
     "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
     "guard_shoulder": Rot(180, 0, 0),  # skirt top down, posts up (ADR-029: the lid is its own part)
     "guard_elbow": Rot(180, 0, 0),
+    **{n: Rot(0, -90, 0) for n in ("gripper_base", "gripper_deck", "gripper_rack_a", "gripper_rack_b", "gripper_cover")},   # back face down
+    "gripper_pinion": Rot(180, 0, 0),  # tooth face down, hub up: no overhanging teeth
     "spring_cover": Rot(90, 0, 0),     # flat
     "pan_stop": Rot(180, 0, 0),        # flange on the bed, lip up (45 deg inner cone carries the lip)
 }

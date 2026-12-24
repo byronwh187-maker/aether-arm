@@ -42,7 +42,8 @@ GROUPS = {
                                 "elbow_coupler", "elbow_sled", "elbow_servo", "elbow_rexshaft", "elbow_pinion40",
                                 "elbow_guard", "elbow_guard_lid", "elbow_medallion", "elbow_med_spacers"],
     "Forearm and wrist": ["forearm", "forearm_cover", "wrist_bracket", "wrist_pitch_servo", "wrist_roll_servo"],
-    "Gripper": ["gripper_base", "gripper_rack", "gripper_pinion", "gripper_servo"],
+    "Gripper": ["gripper_base", "gripper_servo", "gripper_deck", "gripper_pinion", "gripper_cover", "gripper_rack_a", "gripper_rack_b",
+                "gripper_finger_a", "gripper_finger_b"],
 }
 GCOL = ["#3A3D42", "#6B4F2E", "#C9A23A", "#7A5BC7", "#2E7D6B", "#B0413E"]
 
