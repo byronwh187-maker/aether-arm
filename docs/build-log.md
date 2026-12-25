@@ -119,3 +119,6 @@
 
 ## 2026-12-23 (night) Gripper v2 and wrist bracket (ADR-030)
 - Byron asked how the gripper gear is driven and how it attaches, and wanted a stronger interface. The horn in the model was wrong (M2 holes, 24 mm, 3.6 mm too high), so the v1 pinion, gripper base and wrist bracket would not have bolted on. Redesigned: two centred jaws, boxed base, guided racks, bolt-on fingers, new bracket. Sheet: Gripper_assembly.pdf.
+
+## 2026-12-24 Power harness drawing (ADR-031)
+- Five-sheet set from the wall outlet to every servo: schematic, cut list, terminations, layout, tests. Splits now use lever connectors and the servo board is fed at its screw terminal. Not yet built or measured.

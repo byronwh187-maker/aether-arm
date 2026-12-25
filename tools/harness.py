@@ -47,7 +47,7 @@ def joint_torques(asm) -> dict[str, float]:
     px = k["joints"]["wrist_pitch"][1][0]
     tip_x = k["tip"][0]
     wrist = sum(check._mass_g(n, asm[n]) * (asm[n].center().X - px)
-                for n in arm.LINKS["wrist"] + arm.LINKS["hand"] + arm.LINKS["rack"])
+                for n in arm.LINKS["wrist"] + arm.LINKS["hand"] + arm.LINKS["rack"] + arm.LINKS["rack_b"])
     t["wrist_pitch"] = (wrist + P.arm.payload_g * (tip_x - px)) / 10000
     t["wrist_roll"] = 1.0            # payload off the roll axis by a few mm
     t["gripper"] = 2 * 15 * P.gripper.pinion_module * P.gripper.pinion_teeth / 2 / 98.1    # 15 N at each jaw, 2 racks on one pinion
@@ -165,9 +165,9 @@ def wireviz_yaml(cables: list[dict]) -> str:
                   "pinlabels": ["NC IN", "NC OUT", "NO A", "NO B"]},
         "BUCK": {"type": "12 V to 5 V 5 A buck", "subtype": "USB-C output", "pinlabels": ["IN +12V", "IN GND", "USB-C"]},
         "HAT": {"type": "SunFounder Fusion HAT+ on the Pi 5", "subtype": "powers the Pi through the header; 2 x 18650 inside",
-                "pinlabels": ["USB-C 5V in", "I2C 3V3", "I2C GND", "I2C SDA", "I2C SCL", "GPIO (pull-up)", "GND"]},
+                "pinlabels": ["USB-C 5V in", "I2C 3V3", "I2C GND", "I2C SDA", "I2C SCL", "GPIO17 (pull-up)", "GND"]},
         "BOARD": {"type": "Bus Servo Adapter (A)", "subtype": f"max {E.board.max_amps:.0f} A, jumper B for USB",
-                  "pinlabels": ["DC +12V", "DC GND", "P1 GND", "P1 VCC", "P1 SIG", "P2 GND", "P2 VCC", "P2 SIG", "USB-C"]},
+                  "pinlabels": ["screw +12V", "screw GND", "P1 GND", "P1 VCC", "P1 SIG", "P2 GND", "P2 VCC", "P2 SIG", "USB-C"]},
         "PI": {"type": "Raspberry Pi 5", "subtype": "USB (CH343 serial)", "pinlabels": ["USB"]},
     }
     ids = {r["to"]: r["to"].upper() for r in cables}
@@ -183,16 +183,16 @@ def wireviz_yaml(cables: list[dict]) -> str:
             conns[name] = {"type": "STS3215 12 V servo", "subtype": "two linked 5264 ports", "pinlabels": servo_pins}
     cab = {
         "PWR0": {"wirecount": 2, "gauge": "18 AWG", "length": 0.15, "colors": ["RD", "BK"], "notes": "inside the adapter"},
-        "PWRIN": {"wirecount": 2, "gauge": "18 AWG", "length": 0.1, "colors": ["RD", "BK"], "notes": "inlet to fuse split"},
-        "PWR1": {"wirecount": 1, "gauge": "18 AWG", "length": 0.1, "colors": ["RD"], "notes": "+12 V only: switched"},
-        "PWR2": {"wirecount": 1, "gauge": "18 AWG", "length": 0.15, "colors": ["RD"]},
-        "PWR3": {"wirecount": 2, "gauge": "18 AWG", "length": 0.3, "colors": ["RD", "BK"], "notes": "through the bulkhead opening"},
-        "PWRPI": {"wirecount": 1, "gauge": "20 AWG", "length": 0.1, "colors": ["RD"]},
-        "PWRPI2": {"wirecount": 2, "gauge": "20 AWG", "length": 0.1, "colors": ["RD", "BK"]},
+        "PWRIN": {"wirecount": 2, "gauge": "18 AWG", "length": 0.11, "colors": ["RD", "BK"], "notes": "P3/P4: inlet to lever nuts J1/J2"},
+        "PWR1": {"wirecount": 1, "gauge": "18 AWG", "length": 0.12, "colors": ["RD"], "notes": "P5: +12 V only, switched"},
+        "PWR2": {"wirecount": 1, "gauge": "18 AWG", "length": 0.23, "colors": ["RD"], "notes": "P6"},
+        "PWR3": {"wirecount": 2, "gauge": "18 AWG", "length": 0.3, "colors": ["RD", "BK"], "notes": "P7 (red 300 mm), P8 (black 120 mm from J2), to the screw terminal"},
+        "PWRPI": {"wirecount": 1, "gauge": "20 AWG", "length": 0.12, "colors": ["RD"]},
+        "PWRPI2": {"wirecount": 2, "gauge": "20 AWG", "length": 0.12, "colors": ["RD", "BK"]},
         "USBC": {"wirecount": 1, "length": 0.15, "colors": ["BK"], "type": "short USB-C cable (on the buck)"},
-        "I2C_A": {"wirecount": 4, "length": 0.3, "colors": ["RD", "BK", "BU", "YE"], "type": "Dupont jumpers", "notes": "3V3, GND, SDA, SCL"},
-        "I2C_B": {"wirecount": 4, "length": 0.3, "colors": ["RD", "BK", "BU", "YE"], "type": "Dupont jumpers"},
-        "SENSE": {"wirecount": 2, "length": 0.15, "colors": ["GN", "BK"], "notes": "e-stop pressed: GPIO reads low"},
+        "I2C_A": {"wirecount": 4, "length": 0.2, "colors": ["RD", "BK", "BU", "YE"], "type": "Dupont jumpers", "notes": "3V3, GND, SDA, SCL"},
+        "I2C_B": {"wirecount": 4, "length": 0.2, "colors": ["RD", "BK", "BU", "YE"], "type": "Dupont jumpers"},
+        "SENSE": {"wirecount": 2, "length": 0.26, "colors": ["GN", "BK"], "notes": "e-stop pressed: GPIO reads low"},
         "USB": {"wirecount": 1, "length": 0.5, "colors": ["GY"], "type": "USB-C cable"},
     }
     conn = [
