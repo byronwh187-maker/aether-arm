@@ -60,3 +60,72 @@
 - scan, status, center, jog, move, the single-turn guard and relax all behave as in the SIL rehearsal; same commands with --port instead of --sim.
 - Fixes found on the bench: relax now skips servos not on the bus; new `aether servo regs <id>` dumps the registers.
 - Still to measure: back-drive torque of an unpowered servo (sim assumption 2 kg*cm), load and current at a known torque.
+
+## 2026-12-20 Servo fit gauges (P2S, PLA)
+- Best fit: 1 notch = 0.2 mm clearance. tolerances.slip_fit 0.30 -> 0.20 (used only for servo pockets). Recheck in PETG-CF on the X2D with the gear-rig sled.
+- Print guide corrected: gauges carry 1, 2, 3 notches for 0.2, 0.3, 0.4 mm. Spline offset: measure end-to-spline-edge from both ends, offset = (a2 - a1)/2.
+- Gears measured: both 0.235 in = 5.97 mm (estimate was 5.0). gears.thickness_estimate updated; hub bosses, clamp rings and guard heights regenerate.
+- Spline offset measured: 0.45 in = 11.43 mm (estimate 10.6). servo.spline_offset_y updated.
+
+## 2026-12-21 608 bearing coupon (P2S, PLA) and gear stack problem
+- 608 pocket: best at 3 notches. The bearing coupon steps are 0.0/0.1/0.2/0.3 mm for 1-4 notches, so +0.2 mm. tolerances.bearing_pocket 0.10 -> 0.20. 6806 coupon still to test (same parameter).
+- 608 axle peg: best at 3 notches = -0.05 mm, which is the value already in tolerances.axle_on_bearing. Confirmed, no change.
+- Gear problems found on the bench: the 80T wheel web near the bore is 0.125 in (3.18 mm), not the full 5.97 mm; the brass 40T spline pinion (OD ~33.6 mm) hits the STS3215 case, whose relief only clears about 0.43 in (10.9 mm). A spacer leaves too little spline engagement. Replacement under review: goBILDA 8mm REX servo shaft + 40T 8mm REX pinion, with a 608 under the pinion.
+
+## 2026-12-21 Coupons, gear stage rework (ADR-021), files finalized
+- M3 clearance: the 3.2 mm hole passes an M3 snugly, so small holes print true. The CAD keeps 3.4 (medium fit for screws that cross two printed parts into inserts).
+- M2 tap: best = 1.8 (largest). fasteners.m2_tap 1.7 -> 1.8.
+- Insert hole and gear-bore boss not tested; assumed 4.2 mm and 31.8 mm (unchanged) at Byron's call, consistent with the other results.
+- Gear stage: goBILDA REX servo shaft + 2303 steel 40T, teeth down, hub up, 1.0 mm above the case (ADR-021). 80T web clamp, taller coupler, guard chimney, pinion C-shim, mast and anchor retuned. Checks: shoulder 16.0 / 16.2 kg*cm, elbow 13.2, 570 g beyond the shoulder (budget 575), reach 414 mm.
+- The printed base deck and pod lid are unchanged by the rework (same volume and size).
+
+## 2026-12-22 Sled redesign from the datasheet (ADR-022)
+- Bench: the printed sleds let the servo rock, had no cable room and nothing to hold the servo. The cause, from the Feetech ST3215 datasheet drawing: the underside has a 4.1 mm idler boss and a raised far-end block. The connectors are flush underneath at the far end, and there are four PA3.0 x 5 mounting holes.
+- New sled: rim seat, open floor and cable pocket with a side exit and tie shelf, 4 self-tapping screws, same plate slots (insert + nut). Same seat in the forearm, wrist bracket and gripper. Strap dropped. Pinion shim now 5.7 mm; cut shaft about 18 mm, M3 x 20.
+- Spline offset per datasheet 12.5 mm (was measured 11.43); pocket shifted inside the sled so printed plates still fit.
+- Byron has printed the base housing and is printing the upper arm plate; both unaffected.
+
+## 2026-12-22 Guard standoffs broke (ADR-023)
+- Bench: every standoff on the printed day-5 guards snapped at the skirt. They were 6 mm posts about 40 mm long, butted onto a 1.8 mm wall.
+- Fix: a taper from 6 to 10 mm, a 15 mm flared root, and a full-width buttress up the skirt into the lid. M3 x 12 thread into a 2.6 mm pilot (no insert, wall 0.9 -> 1.7 mm). Plate interface unchanged. Print with 4 walls.
+
+## 2026-12-22 Hub joint assembly instructions
+- Byron couldn't tell from the guide where the hub-joint inserts go or which way the screws run. Added `tools/hub_instructions.py` -> `Hub_joint_assembly.pdf`: an exploded view with hardware callouts, a section through the clamp screws, and 8 steps.
+- Found and fixed in the guide: the clamp screws are **M3 x 8**, not M3 x 10. With the deep counterbore (2.8 mm under the head) and the 5.5 mm insert hole, an M3 x 10 bottoms out before it clamps. The base bearing goes in the housing tower, not the deck. Inserts go only in the hub top (6) and the coupler top (4).
+
+## 2026-12-22 Pan joint: clamp screws couldn't be fitted (ADR-024)
+- Byron found the base coupler tube capped its own clamp counterbores. Fix: the counterbores run through the tube. The platter fixing is now 3 inserts at r 16 between them, with flush counterbored M3 x 8 in the platter (two old screw heads sat under the upright foot). Reprint base_coupler_tube and platter.
+
+## 2026-12-23 Shoulder attachment check (ADR-025)
+- Building the shoulder instructions, a clearance probe showed 3 of 4 upright foot screws had no room for their heads or a hex key: one under the sled, two against the plate and gussets. The shoulder also covers the platter-to-tube screws, so the platter must be fixed first. Fix: the foot lugs extend past both sides with 4 accessible bolts. Reprint the upright (plus the platter, already due).
+- Mast-to-platter screws corrected to M3 x 8 (an M3 x 10 bottoms out in the mast's insert).
+
+## 2026-12-23 Upright root reinforced (ADR-026)
+- Byron asked for more meat where the upright meets the platter. The foot is now 8 mm thick (6 mm under the sled), the inner gussets are 6 mm thick with a 30 mm reach, and new full-thickness webs in the plate's plane tie the lugs back to the plate (a first try with fins at the lug ends tied into nothing, which the render caught). The lug corners are rounded so the foot stays inside the platter. Each foot bolt keeps a 7 mm clear column for the head and key. Foot screws are now M3 x 12.
+
+## 2026-12-23 Joint axial retention (ADR-027)
+- Byron asked what stops a joint sliding out of its bearing. Answer: nothing positive on pull-out. The hub was friction-only in the inner race, and the pan rotor could lift 13.5 mm. Fix: a retainer cup on every hub axle (3 M3 x 8 into new axle-end inserts) clamps the inner race, and a pan stop ring under the deck sits 0.8 mm over the base gear. No printed plates change. Reprint the 3 hubs.
+
+## 2026-12-23 Spring mast fit (ADR-028)
+- Byron spotted the square mast base on the round platter. The foot hung about 8 mm off the edge, its screws broke out of the platter, and the closed bore left no way to fit the spring. Fix: a platter lobe, a stadium foot, an outboard spring slot with a porthole cover, pins at 4/11 mm, and a rigging rule (56 mm loop to loop, arm upright). New sheet: Spring_mast_and_retention.pdf.
+- Checks: shoulder 16.0 / 16.2 kg*cm, elbow 13.1, 574 g beyond the shoulder (budget 575), spring 70%, interference clear, sweeps clear.
+
+## 2026-12-23 (late) Retainer becomes a top hat (ADR-027 rev.)
+- Byron: the first cup put the pull-out load on the bearing's push fit. Now a tube runs from the hub's axle end down the bore to a flange on the plate's back face (0.4 mm float), so the plate takes it. Medallions stand off on 3 mm spacers (M3 x 10 countersunk). Elbow mass +2 g: budget 575 -> 580, torque 16.1 / 16.2 kg cm, all checks pass.
+- Byron's note for next time: the top hat should carry a second bearing, giving each joint a bearing at both ends. Recorded as the next revision in ADR-027.
+
+## 2026-12-23 (late) Guard couldn't go round the gear (ADR-029)
+- Byron: the reinforced guard can't be fitted with the 80T in place. Confirmed: the lid ring is smaller than the gear, and the posts sat under the gear rim, touching it. Split into a ring (fits before the gear) and a lid (3 M3 x 10, after the coupler); 0.8 mm under-gear clearance; gear insertion path probed clear.
+
+## 2026-12-23 (night) Gripper v2 and wrist bracket (ADR-030)
+- Byron asked how the gripper gear is driven and how it attaches, and wanted a stronger interface. The horn in the model was wrong (M2 holes, 24 mm, 3.6 mm too high), so the v1 pinion, gripper base and wrist bracket would not have bolted on. Redesigned: two centred jaws, boxed base, guided racks, bolt-on fingers, new bracket. Sheet: Gripper_assembly.pdf.
+
+## 2026-12-24 Power harness drawing (ADR-031)
+- Five-sheet set from the wall outlet to every servo: schematic, cut list, terminations, layout, tests. Splits now use lever connectors and the servo board is fed at its screw terminal. Not yet built or measured.
+
+## 2026-12-25 Straight box links, elbow flipped (ADR-032)
+- Byron approved the layout, then pointed out that the purple part's load paths had never been redesigned for it. Upper arm and forearm are now new one-piece boxes with the motors nested inside. New sheets: Arm_links_assembly.pdf. Do not print the old `x2d_day5_upper_arm` or `x2d_day6_forearm` plates.
+- Found on the way: the mass check has been optimistic all along (about 720 g beyond the shoulder, not 570 g). To confirm: weigh the old printed upper arm, bare. Predicted about 105 g; the check's model says 73 g.
+
+## 2026-12-25 Carry foam designed (ADR-033)
+- Seven-layer cut-foam insert for an 18 in duffel; files in `out/carry/` from `tools/carry_foam.py`. Not ordered or tested. Measure the folded, finished arm before ordering.

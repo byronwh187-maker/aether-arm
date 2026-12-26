@@ -49,10 +49,11 @@ def tree():
         ("wrist", "fore_link", "wrist_pitch", L["wrist"]),
         ("hand", "wrist", "wrist_roll", L["hand"]),
         ("rack", "hand", "gripper", L["rack"]),
+        ("rack_b", "hand", "gripper_b", L["rack_b"]),
     ]
 
 
-CONCAVE = {"gripper_base", "gripper_rack", "upper_arm", "forearm", "shoulder_upright", "wrist_bracket"}
+CONCAVE = {"gripper_finger_a", "gripper_finger_b", "upper_arm", "forearm", "shoulder_upright", "wrist_bracket"}
 
 
 def convex_pieces(name: str, m: trimesh.Trimesh) -> list[trimesh.Trimesh]:
@@ -83,7 +84,14 @@ def part_mass_g(name, part) -> float:
 
 
 def mesh_of(part):
-    v, f = part.tessellate(0.5, 0.5)
+    for tol in (0.5, 0.4, 0.3, 0.2, 0.1):     # OCCT sometimes leaves a face untriangulated at one tolerance
+        try:
+            v, f = part.tessellate(tol, 0.5)
+            break
+        except AttributeError:
+            continue
+    else:
+        raise RuntimeError("part does not tessellate")
     m = trimesh.Trimesh(np.array([[p.X, p.Y, p.Z] for p in v]), np.array(f), process=True)
     m.merge_vertices()
     return m
@@ -103,7 +111,7 @@ def export() -> Path:
     pivot["mast"] = pivot["pan"]
     pivot["upper_link"] = pivot["upper"]
     pivot["fore_link"] = pivot["fore"]
-    pivot["rack"] = pivot["hand"]
+    pivot["rack"] = pivot["rack_b"] = pivot["hand"]
     (OUT / "meshes").mkdir(parents=True, exist_ok=True)
 
     assets, bodies, masses = [], {}, {}
@@ -142,9 +150,9 @@ def export() -> Path:
         rel = np.array(pivot[body]) - np.array(pivot[parent if parent != "world" else "world"])
         s = " " * indent
         out = [f'{s}<body name="{body}" pos="{fmt(rel / 1000)}">']
-        if joint == "gripper":
-            d = kin["gripper"][1]
-            out.append(f'{s}  <joint name="gripper" type="slide" axis="{fmt(d)}" range="{-0.05:.3f} {0.05:.3f}" '
+        if joint in ("gripper", "gripper_b"):   # jaw travel from the zero pose (50 mm open); each jaw moves half the opening
+            d = np.array(kin["gripper"][1]) * (1 if joint == "gripper" else -1)
+            out.append(f'{s}  <joint name="{joint}" type="slide" axis="{fmt(d)}" range="{-0.025:.3f} {0.025:.3f}" '
                        f'damping="5" frictionloss="0.5"/>')
         elif joint:
             j = joints[joint]
@@ -201,6 +209,9 @@ def export() -> Path:
   <contact>
     <exclude body1="base" body2="pan"/>
   </contact>
+  <equality>
+    <joint name="jaws" joint1="gripper_b" joint2="gripper" polycoef="0 1 0 0 0" solref="0.004 1"/>
+  </equality>
   <tendon>
     <spatial name="spring" stiffness="{sp.rate_n_mm * 1000:.1f}" springlength="0" width="0.001" rgba="0.75 0.2 0.15 1">
       <site site="cord_guide"/>

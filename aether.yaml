@@ -19,22 +19,38 @@ printers:
 
 tolerances:            # tuned per printer from the tolerance coupons (W2 step 6)
   hole_clearance: 0.20   # added to diameter of clearance holes
-  slip_fit: 0.30         # added to pockets that parts slide into
-  bearing_pocket: 0.10   # added to bearing OD for a light press fit (verify with coupon)
-  axle_on_bearing: -0.05 # added to bearing ID for printed axles (verify with coupon)
+  slip_fit: 0.20         # servo pockets: 1-notch gauge (0.2 mm) won on the P2S in PLA, Dec 20; recheck in PETG-CF on the X2D rig sled
+  bearing_pocket: 0.20   # added to bearing OD; Dec 21: 608 coupon best at 3 notches (+0.2) on P2S PLA. 6806 coupon still to test
+  axle_on_bearing: -0.05 # added to bearing ID for printed axles; Dec 21: 608 peg coupon best at 3 notches (-0.05), confirmed
 
 fasteners:
   m3_clearance: 3.4
   m3_insert_hole: 4.2    # verify with coupon: insert kit B0GSVNSV27
   m3_insert_depth: 5.5
-  m2_tap: 1.7
+  m2_tap: 1.8            # Dec 21: coupon best = largest (1.8) on P2S PLA
 
 servo:                 # Feetech STS3215 12 V (C018/C047), all six arm joints
   model: STS3215
   body: [24.7, 45.2, 35.0]   # x (width), y (length), z (height); datasheet
   spline_teeth: 25
   spline_od: 5.9
-  spline_offset_y: 10.6      # verify: spline axis distance from body center along length
+  spline_offset_y: 11.43     # measured Dec 20: 0.45 in, (a2 - a1)/2 from the body ends (was 10.6 estimate)
+  shape:                     # Feetech ST3215 datasheet drawing (sec. 9) + SO-ARM100 STS3215 STEP (Apache-2.0); Dec 22
+                             # z = 0 is the flat bottom rim of the case (what the sled supports); y from the body centre
+    length: 45.4
+    width: 24.8
+    spline_y: 12.5           # datasheet: output axis 12.5 from the body centre (the Dec 20 bench reading was 11.43)
+    far_height: 31.8         # case height at the far (connector) end
+    out_step_y: 7.2          # the case steps here: the output end is 1.5 thinner top and bottom
+    out_bottom: 1.5
+    out_top: 30.3            # case top round the spline (datasheet: 29 tall + steps)
+    top_strip: [14.0, 1.1]   # raised label strip on the far end: width, height
+    block: [18.4, 10.0, 1.8, -12.4]   # raised block under the far end: width, length, drop, centre y
+    idler_boss: [6.0, 2.6]   # under the output axis: diameter, drop below the rim (datasheet 4.1 below the 29 mm case)
+    spline_boss: [9.0, 32.1] # diameter, top height (the REX shaft head seats here)
+    spline_top: 33.7         # datasheet: 3.4 above the 29 mm case
+    connectors_y: -1.5       # two 5264 3-pin sockets, side by side, flush with the bottom
+    screw_holes: [[10.25, 4.25], [10.25, -20.3]]   # +-x, y: PA3.0 x 5 self-tapping mounting screws from below
   stall_torque_kgcm: 30
   rated_torque_kgcm: 10
   stall_current_a: 2.7
@@ -42,11 +58,15 @@ servo:                 # Feetech STS3215 12 V (C018/C047), all six arm joints
 
 gears:                 # ServoCity MOD 0.8, 2:1 stage on base, shoulder, elbow (ADR-009)
   module: 0.8
-  pinion: {sku: 2305-0025-0040, teeth: 40, material: brass}
-  wheel:  {sku: 2302-0032-0080, teeth: 80, bore: 32.0, material: aluminum}
+  pinion: {sku: 2303-4008-0040, teeth: 40, material: steel, face: 6.0, hub_od: 15.0, hub_length: 8.0, recess: [11.0, 3.0]}
+                             # Dec 21: goBILDA steel pinion on an 8mm REX servo shaft, teeth DOWN (the shaft head sits in the
+                             # 11 x 3 mm recess), hub UP. Replaces the brass spline pinion, which hit the STS3215 case.
+  wheel:  {sku: 2302-0032-0080, teeth: 80, bore: 32.0, material: aluminum, web: 3.18, rim_radial: 4.0}  # Dec 21: web 0.125 in, flush with the face that sits on the hub flange
   center_distance: 48.0
-  thickness_estimate: 5.0    # verify: measure both gears on arrival
+  thickness_estimate: 5.97   # measured Dec 20: both gears 0.235 in (was 5.0 estimate)
   ratio: 2.0
+  servo_shaft: {sku: 1922-0025-0036, head_od: 10.0, head_h: 3.5, shaft_d: 8.0, length: 36.0, cut_above_hub: 0.0}
+                             # goBILDA 8mm REX servo shaft: head fits the 0.43 in case relief. Cut flush with the pinion hub top.
 
 bearings:
   b608:  {id: 8,  od: 22, width: 7}
@@ -61,22 +81,38 @@ hub:                   # printed hollow hub that clamps the 80T gear by friction
   clamp_ring_od: 46.0
   clamp_ring_thickness: 4.0
   clamp_bolts: 6
+  retainer: {od: 33.0, floor: 2.5, wall_gap: 0.2, clamp_gap: 0.3, screw_r: 11.25, screw_angles: [30, 150, 270],
+             tube_in: 15.0, flange_r: 18.5, flange_t: 2.0, gap: 0.4, medallion_spacer: 3.0, window: 20.0,
+             spacer_od: 5.0}
+                             # ADR-027 axle retainer cup: rim (r15.2-16.5) bears on the 6806 inner race only; fits the
+                             # 34 mm bore below the pocket with 0.5 mm radial clearance; 3 M3 x 8 into axle-end inserts
+                             # Dec 23 late: top hat - tube down the bore to a flange r18.5 x 2.5, 0.4 off the plate's back
+                             # face, so pull-out goes into the plate. Medallions stand off on 3.5 mm spacers.
   clamp_bolt_circle: 22.0
 
 joints:                # name, drive, gear ratio, limits in degrees
   - {name: base_pan,    servo_id: 1, ratio: 2.0, min: -150, max: 150}
   - {name: shoulder,    servo_id: 2, ratio: 2.0, min: -90,  max: 90, spring: true}
-  - {name: elbow,       servo_id: 3, ratio: 2.0, min: -135, max: 135}
+  - {name: elbow,       servo_id: 3, ratio: 2.0, min: -50,  max: 135, direction: -1}   # ADR-032: servo faces +y; folds one way only
   - {name: wrist_pitch, servo_id: 4, ratio: 1.0, min: -100, max: 100}
   - {name: wrist_roll,  servo_id: 5, ratio: 1.0, min: -180, max: 180}
-  - {name: gripper,     servo_id: 6, ratio: 1.0, min: 0,    max: 100}
+  - {name: gripper,     servo_id: 6, ratio: 1.0, min: -108, max: 108}   # pinion deg: 0 = 50 mm open, +-110 = 100 / 0 mm (ADR-030)
+
+elbow_floor:           # ADR-032: [shoulder deg, lowest safe elbow deg], wrist straight; collision sweep plus at least 5 deg
+  - [-90, 0]
+  - [-75, -15]
+  - [-60, -25]
+  - [-45, -35]
+  - [-30, -45]
+  - [-15, -50]
+  - [90, -50]
 
 arm:                   # proposed geometry, refined in Sprint 2
   reach: 300
   upper_arm: 140          # ADR-013: set by the stock spring (Century 80622, 70% balance) and the torque margin
   forearm: 125
   torque_margin: 0.9      # joints may use at most 90% of the geared rating (worst case, stretched level)
-  mass_budget_g: 560      # printed + bought mass beyond the shoulder; raised from 530 for the gear guard, shell and caps (ADR-013)
+  mass_budget_g: 580      # raised from 560 (Dec 21): steel pinion + REX shaft at the elbow (+16 g bought metal); torque check is the real gate (ADR-021)  # Dec 23 late: +5 g for the ADR-027 top-hat retainer on the elbow (torque gate still passes)
   wrist_to_tool: 70
   payload_g: 300
 
@@ -90,14 +126,23 @@ test_rig:              # gear-mesh test rig for break day 2
   sled_wall_height: 15
   slot_length: 12
 
+sled:                  # removable servo sled (rig, base, shoulder, elbow); Dec 22 redesign
+  boss_od: 9.0               # solid floor round the two bolt inserts
+  cable_exit: [9.5, 2.0]     # width along the servo, and how far the exit rises above the servo bottom (-X wall, toward the tower)
+  tie_shelf: [9.5, 4.0, 1.6, 2.6]    # zip-tie shelf outside the exit: length, reach, thickness, height of the tie gap under it
+  rim_clear: 9.6             # open floor inside |x| < this: the servo sits on its side rims; boss, block and plugs drop clear
+  servo_screw: {clearance: 3.4, head: 6.2, under_head: 2.0}   # PA3.0 x 5 through the rim pads, counterbored from below
+  far_nut: {flat: 5.6, height: 2.6, boss_top_gap: 0.3}        # far sled bolt: M3 x 10 + nut (the boss sits under the far block)
+                             # bolt-on hold-down across the far end (away from the pinion), 2 M3 x 8 into inserts in two pillars
+
 # ---- Arm v0 structure (Sprint 2, printed over Christmas break days 4 to 6) ----
 module:                # one geared joint module, reused for base, shoulder and elbow
   plate_thickness: 6.0
   tower_od: 52.0
   sled_floor: 6.0
-  pinion_gap: 0.5
+  pinion_gap: 1.0           # Dec 21: pinion teeth above the servo case; set with the printed C-shim
   coupler_od: 46.0
-  coupler_thickness: 6.0
+  coupler_thickness: 12.5  # Dec 21: was 6.0; link face clears the steel pinion hub (top 14 mm above the gear face) plus the M3 screw head on the cut shaft
   link_bolt_circle: 36.0     # link-to-coupler bolts (M3 into inserts in the coupler)
 
 lazy_susan:            # Woodpeckers 4 inch (B0996XVFN1); verify on arrival
@@ -111,6 +156,11 @@ base:
   feet_height: 8.0
   platter_d: 130.0
   platter_thickness: 6.0
+  upright_foot: {thickness: 8.0, inner_gusset: 6.0, inner_reach: 30.0, outer_reach: 28.0, key_clear: 7.0, lug_corner_r: 6.0}
+                             # Dec 23 (ADR-026): shoulder upright root: 8 mm foot (6 under the sled), 6 mm inner gussets,
+                             # in-plane outer webs from the plate edges onto the lugs (28 tall), a 7 mm clear column over each bolt
+  pan_stop: {gap: 0.8, lip: 3.0, tube_r_in: 27.0, tube_r_out: 29.5, flange: 3.0, flange_r: 38.0, screw_r: 34.0, pilot: 2.6,
+             screw_angles: [90, 210, 330]}   # ADR-027 ring under the deck: M3 x 6 up through the flange into deck pilots
   shoulder_height: 70.0      # shoulder axis above platter top
   foot_hole: 6.2             # separate press-in feet (ADR-018): base and pod print flat
   tie_anchors: [[8.0, -48.0, 0.0], [8.0, 48.0, 0.0]]   # x, y, angle on the base floor
@@ -126,33 +176,77 @@ links:                 # ADR-011: skins, rims and webs for load-following struct
   width: 46.0
   thickness: 6.0
   rib: 8.0
+  box:                   # ADR-032: straight one-piece torsion-box links, printed outer face down
+    {depth: 16.0, skin: 1.6, roof: 1.6, wall: 2.0, rib: 1.3, cavity_r: 1.5, edge_c: 1.2, clamp: 6.0, clamp_r: 24.5, well_d: 6.6, opening_r: 12.0,
+     upper_root: 56.0, upper_tip: 50.0, fore_root: 52.0, fore_tip: 30.0, well_lip: 4.0, tower_flare_r: 31.0,
+     tower_flare_h: 16.0, cable_slot: [12.0, 11.0], hatch_x: [33.0, 91.0], hatch_w: 15.0, hatch_t: 1.6}
 
-horn:                  # STS3215 included disc horn; verify bolt circle on arrival
-  od: 24.0
+horn:                  # STS3215 metal disc horn, from the servo STEP (ADR-030): 4 M3 threaded holes, M3 x 6 supplied
+  od: 20.0
   bolt_circle: 14.0
   bolts: 4
+  face: 34.6             # horn face above the servo's bottom rim (was spline top + 4.5 = 38.2, wrong)
+  disc: 2.5              # disc thickness; a screw may go 4.0 past the face before it touches the case
+  centre_head: [6.0, 1.8]   # centre screw head: diameter, height above the horn face
+  head_bore: 6.2         # counterbore for the M3 heads
 
-wrist:
-  bracket_reach: 45.0
+wrist:                 # ADR-030
+  plate: 6.0
+  servo_lift: 1.5        # raised floor under the roll servo
+  rim_x: 14.8            # roll servo's bottom rim from the pitch axis (back wall clears the horn screws)
+  back_wall: 6.0
+  wall: 3.0
+  side_h: 16.0
+  under_head: 3.0        # plate left under the 4 M3 x 6 horn screw heads
+  gusset_y: [9.2, -20.5]
 
-gripper:
-  pinion_teeth: 20
+gripper:               # ADR-030: centred parallel jaws, two racks on one pinion on the roll axis
+  pinion_teeth: 26       # M3 heads fit inside the tooth roots (root r 11.75)
   pinion_module: 1.0
-  rack_travel: 25.0          # per jaw, so 0 to 100 mm opening with 25 mm finger offset
-  jaw_length: 45.0
-  jaw_width: 18.0
-  plate: [70, 90, 5]
+  pinion_under_head: 3.2
+  rack_travel: 50.0      # per jaw: opening 0 to 100 mm
+  jaw_length: 42.0       # finger beyond its foot
+  jaw_width: 20.0        # finger width across the grip (z)
+  tip_t: 6.0
+  base_t: 5.0
+  rim_lift: 3.0          # cable space under the servo; the horn disc is base_t + rim_lift = 8 mm solid
+  disc_r: 14.5
+  under_head: 4.5        # solid plastic under the 4 M3 x 8 horn screws
+  wall: 2.4
+  column_y: [-31.0, 6.5]
+  column_r: 4.2
+  deck_t: 3.2
+  rail_len: 70.0
+  rail_w: 3.0
+  slide_clear: 0.25
+  rack_h: 7.6
+  rack_tail: 56.0
+  backlash: 0.15
+  screw_in: 6.2          # finger screw line, out from the tooth root
+  foot_l: 24.0
+  foot_t: 6.0
+  foot_screws: [6.0, 18.0]
+  post_y: 21.0
+  post_r: 4.0
+  cover_t: 2.0           # takes flush countersunk M3: the fingers sweep 0.5 mm above it
+  cover_w: 34.0
 
 spring:                # shoulder counterbalance, zero-length type (ADR-013)
-  anchor_above_axis: 22.9    # cord guide on the mast, above the shoulder axis (tuned to the 0.89 N/mm spring)
+  anchor_above_axis: 23.2    # cord guide on the mast, above the shoulder axis (tuned to the 0.89 N/mm spring; Dec 21 +0.3 for the steel pinion)
   arm_eyelet: 40.0           # cord eyelet on the upper arm, from the shoulder axis
   balance_fraction: 0.70     # share of the arm's own weight cancelled (must stay < 1: unpowered arm sinks)
-  mast_y: -57.5              # world y of the mast centre plane (clear of the upper arm shell)
+  mast_y: -64.5              # world y of the mast centre plane (clear of the upper arm shell); Dec 21: -7 with the taller coupler
+  eyelet: {screw_y: 11.0, screw_r: 4.6, root_r: 7.0, tip_r: 4.5, flange: 4.5, above_hole: 3.2}   # ADR-032 bolt-on cord post, 2 M3 x 10
   mast_thickness: 17.0
   mast_root_depth: 44.0      # profile depth at the platter (moment root)
-  mast_tip_depth: 18.0
+  mast_tip_depth: 26.0       # ADR-028: was 18; room for the slot cover screws in the top block
+  bore_top_gap: 4.5          # ADR-028: bore top below the mouth (was 6): spring room for the 4 mm bottom pin
   bore_d: 12.0               # fits springs up to 11 mm OD
-  pin_heights: [3.0, 10.0]   # spring hook pins above the platter (choose to suit the spring)
+  pin_heights: [4.0, 11.0]   # spring hook pins above the platter (choose to suit the spring); M3 x 25 + nyloc
+                             # ADR-028: up from 3/10 so the nut clears the platter and the head clears the cover
+  foot: {length: 56.0, height: 8.0, platter_margin: 4.0}   # ADR-028 stadium foot; platter lobe = foot + margin
+  slot: {width: 11.6, z0: 17.0, top_block: 9.0, cover: 2.0, cover_z0: 14.5, cover_inset: 1.0, screw_depth: 7.0,
+         portholes: [32.0, 52.0, 72.0], porthole_d: 7.0}   # ADR-028 side-loading slot + bolt-on porthole cover
   selected:                  # spring to buy; placeholder spec until ordered (check.py validates it)
     status: "Century Spring 80622 (MW Components 80622CS), to order"
     rate_n_mm: 0.89
@@ -166,8 +260,18 @@ guard:                 # gear guard drum over each geared joint's mesh (ADR-013)
   clearance: 1.6
   lid: 1.6
   skirt_below_gear: 0.0       # skirt starts at the gear face: the servo top is 0.5 mm below it
-  post_r: 3.0
+  post_r: 3.0               # (legacy) plate lobe size is post_r + 3
+  post: {foot_h: 9.0, root_r: 5.0, flare_r: 7.5, flare_h: 7.0, screw_pilot: 2.6, screw_depth: 8.0}
+                             # Dec 22 (ADR-023): tapered standoff, wider toward the skirt, a 7 mm flared root into the skirt,
+                             # and a buttress of the flare's full width up the outside of the skirt into the lid, so the post is
+                             # not butted on a 1.8 mm wall; the foot stays post_r for foot_h where the plate wraps it.
+                             # M3 x 12 thread into a 2.6 mm pilot: the old 4.2 mm insert hole left a 0.9 mm wall in the foot
   post_circle: 35.3          # standoff posts sit under the skirt wall, below the gear (clear of it)
+  gear_gap: 0.8               # ADR-029: nothing of the guard within 0.8 mm under the gear face inside the skirt
+  lid_screw_r: 38.5           # ADR-029: lid screws into the buttresses, outside the skirt
+  lid_screw_depth: 6.0
+  lid_boss_r: 4.5
+  lid_boss_h: 2.4             # lid 1.6 + boss 2.4 = 4.0 under the head; M3 x 10 leaves 6 in the 2.6 pilot
 
 medallion:             # brass end cap with our own gear motif (ADR-013)
   module: 2.5
@@ -203,7 +307,7 @@ pod:                   # rear electronics bay, printed in one piece with the bas
 finish:                # DFMA edge finishing of print files (ADR-018), applied by `aether build`
   convex_r: 0.8          # fillet on every convex edge (falls back to 0.4 / 0.2 on thin ribs)
   bed_chamfer: 0.4       # 45 deg chamfer on first-layer edges: no elephant's foot on mating faces
-  chamfer_only: [gripper_pinion, gripper_rack]   # gear teeth keep their involutes
+  chamfer_only: [gripper_pinion, gripper_rack_a, gripper_rack_b]   # gear teeth keep their involutes
 
 electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single plug ADR-017)
   supply: {volts: 12.0, amps: 10.0}
@@ -227,7 +331,7 @@ electrical:            # v0 off-the-shelf servo power and bus (ADR-015, single p
 physics:               # simulation assumptions (rung 3). Every number here is an assumption until measured.
   printed_density_g_cm3: 1.30        # PETG-CF solid density
   fill_factor: 0.55                  # 5 walls + 30% gyroid, as an effective share of solid
-  vitamin_mass_g: {servo: 55, pinion40: 18, wheel80: 21, bearing: 20}
+  vitamin_mass_g: {servo: 55, pinion40: 31, rexshaft: 3, wheel80: 21, bearing: 20, horn: 3}
   hardware_allowance: 0.05           # screws, inserts, cables: +5% on each link's mass
   servo_stall_nm: 2.94               # 30 kg*cm at 12 V (datasheet)
   servo_rated_nm: 0.98               # 10 kg*cm (datasheet)

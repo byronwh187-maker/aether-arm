@@ -30,7 +30,7 @@ STYLE = {  # name suffix/prefix -> (colour, metalness, roughness, trim)
     "inlet": ("#c0c4ca", 0.9, 0.3, False), "estop": ("#c0392b", 0.1, 0.5, False), "ina219": ("#2b5fa8", 0.1, 0.6, False),
 }
 STRUCTURE = ("#2b2e34", 0.15, 0.75, False)
-CHAIN = ["base", "pan", "upper", "fore", "wrist", "hand", "rack"]
+CHAIN = ["base", "pan", "upper", "fore", "wrist", "hand", "rack", "rack_b"]
 
 
 def style(name: str):
@@ -41,7 +41,12 @@ def style(name: str):
 
 
 def tris(part, tol=0.35):
-    verts, faces = part.tessellate(tol, 0.35)
+    for t in (tol, tol * 0.6, tol * 1.6, tol * 0.3):        # the kernel sometimes leaves a face without triangles: retry
+        try:
+            verts, faces = part.tessellate(t, 0.35)
+            break
+        except AttributeError:
+            continue
     return np.array([[v.X, v.Y, v.Z] for v in verts], np.float32), np.array(faces, np.uint32)
 
 
@@ -199,6 +204,7 @@ let parent='base';
 for(const j of D.joints){pivot[j.link]=v3(j.pivot);axis[j.link]=v3(j.axis).normalize();jmeta[j.name]=j;
   const g=new THREE.Group();g.position.copy(pivot[j.link]).sub(pivot[parent]);node[parent].add(g);node[j.link]=g;parent=j.link}
 pivot.rack=pivot.hand.clone();node.rack=new THREE.Group();node.hand.add(node.rack);
+pivot.rack_b=pivot.hand.clone();node.rack_b=new THREE.Group();node.hand.add(node.rack_b);
 const trimMeshes=[],pinions=[];
 for(const m of D.meshes){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(dec(m.pos,Float32Array),3));
@@ -226,7 +232,8 @@ for(const j of all){state[j.name]=j.name==='gripper'?50:0;
   const r=d.querySelector('input');r.addEventListener('input',()=>{if(window.PHYS&&PHYS.on){PHYS.command(j.name,+r.value);return}stop();state[j.name]=+r.value;apply()});sliders[j.name]=r;J.appendChild(d)}
 function apply(){
   for(const j of D.joints){node[j.link].quaternion.setFromAxisAngle(axis[j.link],state[j.name]*Math.PI/180)}
-  node.rack.position.copy(v3(D.gripper.dir)).multiplyScalar(state.gripper-D.gripper.zero);
+  node.rack.position.copy(v3(D.gripper.dir)).multiplyScalar((state.gripper-D.gripper.zero)/2);
+  node.rack_b.position.copy(v3(D.gripper.dir)).multiplyScalar((D.gripper.zero-state.gripper)/2);
   for(const p of pinions)p.g.quaternion.setFromAxisAngle(p.axis,-p.ratio*state[p.joint]*Math.PI/180);
   const ph=window.PHYS&&PHYS.on;
   for(const j of all){if(!ph)sliders[j.name].value=state[j.name];document.getElementById('v_'+j.name).textContent=(ph?`cmd ${(+sliders[j.name].value).toFixed(0)}, actual `:'')+state[j.name].toFixed(1)+j.unit}
@@ -296,7 +303,7 @@ function load(v,keep){const prev=data?Array.from(data.qpos.slice(0,6)):null;if(d
 function setSpring(on){spring=on;model.tendon_stiffness[0]=on?orig.k:0;document.getElementById('p_spring').classList.toggle('on',on)}
 function setCut(on){cut=on;const g=model.actuator_gainprm,b=model.actuator_biasprm;for(let i=0;i<g.length;i++){g[i]=on?0:orig.gain[i];b[i]=on?0:orig.bias[i]}
   document.getElementById('p_cut').classList.toggle('on',on)}
-function ctrlFrom(t){for(const j in ids){const v=t[j];data.ctrl[ids[j].a]=j==='gripper'?(v-50)/1000:v*Math.PI/180}}
+function ctrlFrom(t){for(const j in ids){const v=t[j];data.ctrl[ids[j].a]=j==='gripper'?(v-50)/2000:v*Math.PI/180}}
 const ease=s=>10*s**3-15*s**4+6*s**5;
 function demoTarget(){ // same min-jerk, speed-limited waypoints as tools/sim_report.py T4
   if(!demo)return null;const t=data.time;let seg=demo.segs[demo.i];
@@ -306,12 +313,12 @@ function demoTarget(){ // same min-jerk, speed-limited waypoints as tools/sim_re
 function startDemo(){load('box');mj.mj_resetData(model,data);data.qpos[ids.gripper.q]=0;setCut(false);
   let cur={};for(const j of S.joints)cur[j]=0;cur.gripper=50;let t0=0;const segs=[];
   for(const w of S.pick){const tgt={};for(const j of S.joints)tgt[j]=w.pose[j]??0;tgt.gripper=w.grip;
-    const dur=Math.max(...S.joints.map(j=>Math.abs(tgt[j]-cur[j])/S.vmax[j]))+0.05;segs.push({a:cur,b:tgt,t0,dur,hold:w.hold});t0+=dur+w.hold;cur=tgt}
+    const dur=Math.max(...S.joints.map(j=>Math.abs(tgt[j]-cur[j])/S.vmax[j]),0.55)+0.05;segs.push({a:cur,b:tgt,t0,dur,hold:w.hold});t0+=dur+w.hold;cur=tgt}
   demo={segs,i:0};document.getElementById('p_pick').classList.add('on')}
 const PHYS=window.PHYS={on:false,command(n,v){target[n]=v;demo=null;document.getElementById('p_pick').classList.remove('on')},
  tick(dt){if(!data)return;const t0=performance.now();const n=Math.min(40,Math.round(dt/model.opt.timestep));
   for(let i=0;i<n;i++){ctrlFrom(demoTarget()||target);mj.mj_step(model,data)}
-  for(const j of S.joints)state[j]=data.qpos[ids[j].q]*180/Math.PI;state.gripper=data.qpos[ids.gripper.q]*1000+50;apply();
+  for(const j of S.joints)state[j]=data.qpos[ids[j].q]*180/Math.PI;state.gripper=data.qpos[ids.gripper.q]*2000+50;apply();
   if(variant==='box'){const b=mj.mj_name2id(model,OBJ('mjOBJ_BODY'),'box');boxMesh.position.set(data.xpos[3*b]*1000,data.xpos[3*b+1]*1000,data.xpos[3*b+2]*1000);
     boxMesh.quaternion.set(data.xquat[4*b+1],data.xquat[4*b+2],data.xquat[4*b+3],data.xquat[4*b])}
   if(variant==='payload'){const s=mj.mj_name2id(model,OBJ('mjOBJ_SITE'),'tip');ball.position.set(data.site_xpos[3*s]*1000,data.site_xpos[3*s+1]*1000,data.site_xpos[3*s+2]*1000)}
@@ -328,13 +335,13 @@ function ui(rt){let h='<div class="sub" style="margin:0 0 4px">Joint torque at t
   h+=`<div class="g"><div class="row"><span>Total servo current</span><span>${tot.toFixed(2)} A of ${S.fuse} A fuse</span></div></div>`;
   const pairs=new Set();const nc=data.ncon;if(nc){const cs=data.contact;for(let i=0;i<nc;i++){const c=cs.get(i);
       const a=mj.mj_id2name(model,OBJ('mjOBJ_BODY'),model.geom_bodyid[c.geom1])||'table',b=mj.mj_id2name(model,OBJ('mjOBJ_BODY'),model.geom_bodyid[c.geom2])||'table';
-      if(a.includes('box')&&b==='hand'||b.includes('box')&&a==='hand'||a.includes('box')&&b==='table'||b.includes('box')&&a==='table'||a.includes('box')&&b==='rack'||b.includes('box')&&a==='rack')continue;pairs.add([a,b].sort().join(' ↔ '))}cs.delete&&cs.delete()}
+      if(a.includes('box')&&b==='hand'||b.includes('box')&&a==='hand'||a.includes('box')&&b==='table'||b.includes('box')&&a==='table'||a.includes('box')&&b.startsWith('rack')||b.includes('box')&&a.startsWith('rack'))continue;pairs.add([a,b].sort().join(' ↔ '))}cs.delete&&cs.delete()}
   h+=pairs.size?`<div class="warn">Contact: ${[...pairs].join(', ')}</div>`:'<div class="ok">No unexpected contacts</div>';
   h+=`<div class="note" style="margin-top:8px">Sim time ${data.time.toFixed(1)} s, ${(rt*100).toFixed(0)}% of real time${cut?'. Power cut: servos limp (worst case, the real gearbox resists back-driving)':''}</div>`;
   document.getElementById('gauges').innerHTML=h}
 document.getElementById('phys').onclick=async e=>{const on=!PHYS.on;stop();
   if(on&&!mj){e.target.textContent='Loading...';try{await boot()}catch(err){HUD.innerHTML='Could not load MuJoCo: '+err;e.target.textContent='Physics mode';return}}
-  if(on){for(const j of all){target[j.name]=state[j.name];sliders[j.name].value=state[j.name]}if(data){for(const j of S.joints)data.qpos[ids[j].q]=state[j]*Math.PI/180;data.qpos[ids.gripper.q]=(state.gripper-50)/1000;mj.mj_forward(model,data)}}
+  if(on){for(const j of all){target[j.name]=state[j.name];sliders[j.name].value=state[j.name]}if(data){for(const j of S.joints)data.qpos[ids[j].q]=state[j]*Math.PI/180;{const g=(state.gripper-50)/2000;data.qpos[ids.gripper.q]=g;data.qpos[model.jnt_qposadr[mj.mj_name2id(model,OBJ('mjOBJ_JOINT'),'gripper_b')]]=g}mj.mj_forward(model,data)}}
   PHYS.on=on;e.target.textContent=on?'Physics mode: on':'Physics mode';e.target.classList.toggle('on',on);document.getElementById('physui').hidden=!on;
   if(!on){boxMesh.visible=ball.visible=false;apply()}};
 document.getElementById('p_pick').onclick=()=>startDemo();

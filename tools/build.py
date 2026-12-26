@@ -30,27 +30,35 @@ PLATES = {
                          "coupon_inserts_screws", "coupon_gear_bore"],
     "p2s_day1_servo_gauges": ["gauge_servo_0p2", "gauge_servo_0p3", "gauge_servo_0p4",
                               "rig_shim_0p5", "rig_shim_1p0", "rig_shim_2p0"],
-    "x2d_day2_gear_rig": ["rig_base_plate", "rig_servo_sled", "rig_hub", "rig_clamp_ring"],
+    "x2d_day2_gear_rig": ["rig_base_plate", "rig_hub", "rig_clamp_ring"],   # rig sled + shim: x2d_sled_reprint
+    "x2d_sleds": ["sled_base", "sled_shoulder", "sled_elbow", "rig_servo_sled", "pinion_shim"],   # every sled lives here (ADR-022)
     # Arm v0 (break days 4 to 6). Two-tone plan (ADR-013): black PETG-CF structure on the X2D,
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
-    "p2s_day4_base_deck": ["base_deck"],
+    "p2s_day4_base_deck": ["base_deck", "spring_cover"],
     "p2s_day4_pod_lid": ["pod_lid"],
     "p2s_day4_feet": [f"foot_{i + 1}" for i in range(6)],
-    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "sled_base"],
-    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "sled_shoulder"],
-    "x2d_day5_upper_arm": ["upper_arm", "joint_coupler_elbow", "hub_elbow", "sled_elbow"],
-    "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow",
-                            "upper_arm_cover", "forearm_cover"],
-    "x2d_day6_forearm_wrist": ["forearm", "wrist_bracket"],
-    "p2s_day6_gripper": ["gripper_base", "gripper_rack", "gripper_pinion"],
+    "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "retainer_base", "pan_stop"],
+    "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "retainer_shoulder"],
+    "x2d_day5_arm_links": ["upper_arm", "forearm", "upper_arm_eyelet"],          # ADR-032: both links on one plate
+    "x2d_day5_elbow_drive": ["joint_coupler_elbow", "hub_elbow", "retainer_elbow"],
+    "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow", "medallion_spacers"],
+    "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow"],
+    "p2s_day5_forearm_hatch": ["forearm_hatch"],
+    "x2d_day6_wrist_gripper": ["wrist_bracket", "gripper_base", "gripper_deck"],
+    "p2s_day6_gripper": ["gripper_pinion", "gripper_rack_a", "gripper_rack_b", "gripper_finger_a", "gripper_finger_b"],
+    "p2s_day6_gripper_cover": ["gripper_cover"],
 }
 
 # Print orientation: rotate so the best flat face sits on the bed.
 PRINT_ROT = {
     "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
-    "guard_shoulder": Rot(180, 0, 0),  # lid down, posts up
+    "guard_shoulder": Rot(180, 0, 0),  # skirt top down, posts up (ADR-029: the lid is its own part)
     "guard_elbow": Rot(180, 0, 0),
+    **{n: Rot(0, -90, 0) for n in ("gripper_base", "gripper_deck", "gripper_rack_a", "gripper_rack_b", "gripper_cover")},   # back face down
+    "gripper_pinion": Rot(180, 0, 0),  # tooth face down, hub up: no overhanging teeth
+    "spring_cover": Rot(90, 0, 0),     # flat
+    "pan_stop": Rot(180, 0, 0),        # flange on the bed, lip up (45 deg inner cone carries the lip)
 }
 
 

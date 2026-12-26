@@ -13,7 +13,7 @@ MODEL = ROOT / "out/sim/aether.xml"
 def test_model_loads_and_rests_without_contact():
     m = mujoco.MjModel.from_xml_path(str(MODEL))
     d = mujoco.MjData(m)
-    assert m.njnt == 6 and m.nu == 6
+    assert m.njnt == 7 and m.nu == 6 and m.neq == 1      # 6 driven joints + the second jaw, tied to the first (ADR-030)
     mujoco.mj_forward(m, d)
     assert not any(c.dist < -0.001 for c in d.contact[: d.ncon]), "parts overlap at the zero pose"
 

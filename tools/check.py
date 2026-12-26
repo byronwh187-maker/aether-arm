@@ -19,11 +19,12 @@ from cad import arm, coupons, rig
 from cad.params import P
 
 # Pairs whose envelopes overlap by design (name suffixes): gear teeth mesh; pinion sits on the spline.
-EXPECTED_SUFFIX = {("wheel80", "pinion40"), ("servo", "pinion40")}
+EXPECTED_SUFFIX = {("wheel80", "pinion40"), ("servo", "pinion40"), ("servo", "rexshaft"), ("pinion40", "rexshaft"), ("servo", "horn")}
 fails: list[str] = []
+BRIDGE_MAX = 26.0             # mm, PETG-CF roof bridges inside the links (ADR-032)
 
 PRINT_DENSITY = 1.30 * 0.55   # g/cm3: PETG-CF times an effective fill factor (5 walls, 30% gyroid)
-VITAMIN_G = {"servo": 55.0, "pinion40": 18.0, "wheel80": 21.0, "bearing": 20.0}
+VITAMIN_G = {"servo": 55.0, "pinion40": 31.0, "rexshaft": 3.0, "wheel80": 21.0, "bearing": 20.0, "horn": 3.0}   # steel pinion (Dec 21)
 
 
 def _expected(a: str, b: str) -> bool:
@@ -135,12 +136,114 @@ def check_spring(self_gmm: float) -> float:
         fails.append(f"spring cancels {fraction:.0%} of the arm weight: an unpowered arm could spring up")
     if s.od > sp.bore_d - 1:
         fails.append(f"spring OD {s.od} does not fit the {sp.bore_d} mm mast bore")
-    room = arm.mast_height() - 6 - min(sp.pin_heights)
+    room = arm.mast_height() - sp.bore_top_gap - min(sp.pin_heights)
     if s.free_length + x_max > room:
         fails.append(f"spring does not fit the mast: {s.free_length + x_max:.0f} mm > {room:.0f} mm")
     if abs(s.rate_n_mm - k_req) / k_req > 0.2:
         fails.append(f"selected spring rate {s.rate_n_mm} is more than 20% off the needed {k_req:.2f} N/mm")
     return s.rate_n_mm * a * b / 9.81e-3
+
+
+def check_assembly_paths():
+    """ADR-029: parts that must pass each other while being fitted, not just in the finished pose (module frame).
+    - The 80T gear drops onto the hub from above with the guard ring already screwed on: its swept path (OD + 0.3,
+      from gear_gap under its face upward) must miss the ring.
+    - The guard lid goes on over the coupler: the coupler's swept path must miss the lid.
+    - The top-hat retainer goes up the plate bore from the back: its swept path must miss the plate."""
+    from build123d import Align, Cylinder, Pos, Rot
+    bot = (Align.CENTER, Align.CENTER, Align.MIN)
+    g = P.gears
+    r_gear = g.module * (g.wheel.teeth + 2) / 2 + 0.3
+    path = Pos(0, 0, arm.Z_GEAR - P.guard.gear_gap) * Cylinder(r_gear, 120, align=bot)
+    v = (arm.gear_guard() & path).volume
+    if v > 0.01:
+        fails.append(f"assembly path: the 80T gear can't drop past the guard ring ({v:.1f} mm^3 in the way)")
+    cpath = Pos(0, 0, arm.Z_COUPLER_BOT) * Cylinder(P.module.coupler_od / 2 + 0.2, 120, align=bot)
+    v = (arm.gear_guard_lid() & cpath).volume
+    if v > 0.01:
+        fails.append(f"assembly path: the guard lid can't pass over the coupler ({v:.1f} mm^3)")
+    plate = arm.module_features(Cylinder(60, P.module.plate_thickness, align=bot), back_features=False)
+    rpath = Pos(0, 0, -50) * Cylinder(P.hub.retainer.od / 2 + 0.1, 50 + arm.RET_REACH, align=bot)
+    v = (plate & rpath).volume
+    if v > 0.01:
+        fails.append(f"assembly path: the top hat can't go up the plate bore ({v:.1f} mm^3)")
+    # ADR-030: gripper drive across its travel: racks, fingers, pinion mesh against the fixed parts
+    from cad import gripper as gp
+    fixed = {"deck": gp.gripper_deck(), "cover": gp.gripper_cover(), "base": gp.gripper_base()}
+    fixed["cover screws"] = Pos(gp.X_COVER + gp.GR.cover_t - 0.2, -gp.GR.post_y, 0) * gp.XP * Cylinder(2.9, 0.1, align=bot)
+    for o in (0, 20, 42, 60, 80, 100):
+        jaws = gp.jaw_parts(o)
+        pin = Rot(gp.mesh_angle(o / 2), 0, 0) * Pos(gp.X_HORN, 0, 0) * gp.XP * gp.gripper_pinion()
+        for jn, j in jaws.items():
+            for fn, f in {**fixed, "pinion": pin}.items():
+                c = j & f
+                w = sum(s.volume for s in c.solids()) if c else 0.0
+                if w > 0.05:
+                    fails.append(f"gripper at {o} mm: {jn} x {fn} {w:.2f} mm^3")
+        c = jaws["gripper_finger_a"] & jaws["gripper_finger_b"]
+        if c and sum(s.volume for s in c.solids()) > 0.05:
+            fails.append(f"gripper at {o} mm: fingers overlap")
+    print("gripper: jaws sweep 0-100 mm against deck, cover, base and pinion")
+    print("assembly paths: gear past guard ring, lid over coupler, top hat up the bore" + (" - see FAIL" if v > 0.01 else " - clear"))
+
+
+def check_links():
+    """ADR-032 one-piece links: every screw, plug and servo must be reachable, and every internal roof must bridge.
+    - A 6.4 mm hex-driver-and-head column to each coupler screw seat; a 3.4 mm column on through the clamp face.
+    - A 9 x 6 mm servo plug passes the upper arm's cable corridor, bulkhead slot and servo window.
+    - The wrist servo drops into its well; the elbow sled reaches both ends of its slot travel.
+    - No unsupported roof span over BRIDGE_MAX (the largest circle that fits between two webs)."""
+    from build123d import Align, Box, Cylinder, Pos, Rot
+    from shapely import maximum_inscribed_circle
+
+    bot = (Align.CENTER, Align.CENTER, Align.MIN)
+    bx = P.links.box
+    ua, fa = arm.upper_arm(), arm.forearm()
+
+    def clear(part, probe, what):
+        c = part & probe
+        v = sum(s.volume for s in c.solids()) if c else 0.0
+        if v > 0.02:
+            fails.append(f"links: {what} blocked ({v:.2f} mm^3)")
+
+    for part, x, name in ((ua, P.arm.upper_arm, "upper arm"), (fa, 0.0, "forearm")):
+        for px, py in arm._bolt_circle(x):
+            clear(part, Pos(px, py, -1) * Cylinder(3.2, bx.depth - bx.clamp + 1, align=bot), f"{name} driver well")
+            clear(part, Pos(px, py, 0) * Cylinder(1.6, 40, align=bot), f"{name} coupler screw")
+    xb, y = arm.UA_BOX_X0, -arm.SOFF
+    clear(ua, Pos((arm.CD + xb + 8) / 2, y, 1) * Box(xb + 8 - arm.CD, 9, 6, align=bot), "servo plug through the bulkhead slot")
+    x_eye = arm._eyelet_screws()[0][0]
+    n = 12
+    for i in range(n + 1):        # corridor centre line, from the slot to the shoulder opening
+        t = i / n
+        x = xb + 6 + t * (P.arm.upper_arm - xb - 6)
+        clear(ua, Pos(x, y * max(0.0, (x_eye - x) / (x_eye - xb)), 3.5) * Box(3, 9, 6, align=bot), f"plug in the cable corridor at {t:.0%}")
+    clear(fa, Pos(P.arm.forearm, -arm.SOFF, P.links.thickness) * Pos(0, -arm.DSH, 0) * Box(P.servo.shape.width, P.servo.shape.length, 40, align=bot),
+          "wrist servo insertion")
+    from cad.rig import servo_sled
+    for dx in (-2.0, 2.0):
+        clear(ua, Pos(arm.CD + dx, y, P.module.plate_thickness) * servo_sled(), f"elbow sled at {dx:+.0f} mm of slot travel")
+    r = P.hub.retainer.flange_r + 0.2
+    clear(ua, Pos(0, 0, -20) * Cylinder(r, 20, align=bot), "top hat flange on the outer face")
+    for px, py in arm._eyelet_screws():
+        clear(ua, Pos(px, py, 0) * Rot(0, 0, 0) * Cylinder(2.0, 5, align=bot), "eyelet insert hole")
+    import trimesh
+    for name, part in (("upper_arm", ua), ("forearm", fa)):       # a face the kernel can't mesh would leave a hole in the print
+        try:
+            v, f = part.tessellate(0.05, 0.2)
+            tm = trimesh.Trimesh([(q.X, q.Y, q.Z) for q in v], f)
+            ok = tm.is_watertight and abs(tm.volume / part.volume - 1) < 0.01
+        except (AttributeError, ValueError):
+            ok = False
+        if not ok:
+            fails.append(f"links: {name} does not mesh to a closed solid")
+    spans = {}
+    for name, cav in arm.CAVITIES.items():
+        spans[name] = max(2 * maximum_inscribed_circle(g).length for g in getattr(cav, "geoms", [cav]))
+        if spans[name] > BRIDGE_MAX:
+            fails.append(f"links: {name} roof spans {spans[name]:.0f} mm unsupported (limit {BRIDGE_MAX:.0f})")
+    print("links: drivers, plug path, servo and sled travel clear; widest bridge "
+          + ", ".join(f"{k} {v:.0f} mm" for k, v in spans.items()))
 
 
 def main() -> int:
@@ -150,6 +253,8 @@ def main() -> int:
     check_interference(asm, "arm")
     check_gears()
     check_torque(asm)
+    check_assembly_paths()
+    check_links()
     if fails:
         print("FAIL\n  " + "\n  ".join(fails))
         return 1
