@@ -951,6 +951,9 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     # rear electronics pod (ADR-017)
     z_lid_top = Z_DECK + P.pod.lid.thickness
     parts["pod_lid"] = base_loc * Pos(0, 0, Z_DECK) * pod.pod_lid()
+    parts["pod_crown"] = base_loc * Pos(0, 0, Z_DECK) * pod.pod_crown()
+    parts["pod_duct"] = base_loc * Pos(0, 0, Z_DECK) * pod.pod_duct()
+    parts["pod_fan"] = base_loc * Pos(0, 0, Z_DECK) * pod.fan()
     parts["pod_pi_stack"] = base_loc * pod.pi_stack()
     parts["pod_battery"] = base_loc * pod.battery()
     parts["pod_buck"] = base_loc * pod.buck()
@@ -1018,7 +1021,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 
 # ---------------- kinematics for the viewer and the simulator ----------------
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
-    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_pi_stack",
+    "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_crown", "pod_duct", "pod_fan", "pod_pi_stack",
              "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b", "base_servo_board",
              "base_rexshaft", "pan_stop",
              *[f"base_foot_{i + 1}" for i in range(6)]],
@@ -1094,6 +1097,9 @@ def all_parts() -> dict[str, Part]:
         "base_housing": base_housing(),
         "base_deck": base_deck(),
         "pod_lid": pod.pod_lid(),
+        "pod_crown": pod.pod_crown(),
+        "pod_duct": pod.pod_duct(),
+        "fan_gauge": pod.fan_gauge(),
         **{f"foot_{i + 1}": og.foot(BASE.feet_height) for i in range(6)},   # prints flat face down, peg up
         "base_coupler_tube": coupler(BASE_TUBE),
         "platter": platter(),

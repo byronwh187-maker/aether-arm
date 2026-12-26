@@ -25,7 +25,8 @@ STYLE = {  # name suffix/prefix -> (colour, metalness, roughness, trim)
     "bearing": ("#9aa0a8", 0.9, 0.3, False), "guard": ("#b8862f", 0.75, 0.35, True),
     "medallion": ("#d4af37", 0.85, 0.3, True), "cover": ("#c9a23a", 0.7, 0.4, True),
     "base_deck": ("#8a5a32", 0.4, 0.55, False), "gripper": ("#3a3d44", 0.1, 0.7, False),
-    "pod_lid": ("#c9a23a", 0.75, 0.35, True), "pi_stack": ("#2e7d4f", 0.1, 0.6, False),
+    "pod_lid": ("#2b2e34", 0.15, 0.75, False), "pod_crown": ("#c9a23a", 0.75, 0.35, True),
+    "pod_duct": ("#2b2e34", 0.15, 0.75, False), "pod_fan": ("#1d2026", 0.2, 0.6, False), "pi_stack": ("#2e7d4f", 0.1, 0.6, False),
     "battery": ("#3a6ea5", 0.2, 0.5, False), "buck": ("#3a3a3a", 0.3, 0.6, False),
     "inlet": ("#c0c4ca", 0.9, 0.3, False), "estop": ("#c0392b", 0.1, 0.5, False), "ina219": ("#2b5fa8", 0.1, 0.6, False),
 }

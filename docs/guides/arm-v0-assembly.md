@@ -51,7 +51,9 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | wrist_bracket, gripper_base, gripper_deck | X2D, day6_wrist_gripper | PETG-CF, black | 0.2 mm, 5 walls, 40% | bracket: 4 M3 × 6 + 4 PA3.0 × 5 (with the servos); base: 4 M3 inserts, 4 M3 × 8, 2 PA3.0 × 5; deck: 4 M3 × 8 countersunk (ADR-030) |
 | gripper pinion, racks, fingers, cover | P2S, day6_gripper + day6_gripper_cover | PETG, black; cover brass PLA | 0.16 mm, 5 walls | racks: 2 M3 inserts each; pinion: 4 M3 × 6 (with the servo); fingers: 4 M3 × 8; cover: 2 M3 × 8 countersunk |
 | feet × 6 | P2S, day4_feet | TPU if you have it, else PETG | flat face down, peg up, 0.2 mm, 100% | press in by hand; optional 10 mm rubber bumpers in the recess |
-| pod_lid | P2S, day4_pod_lid | PLA, brass | dome up, 0.2 mm, 3 walls, 15%, tree supports inside the dome | 4 M3 × 8; the e-stop's own panel nut |
+| pod_lid | P2S, day4_pod_lid | PLA or PETG, black | top face down (as placed), 0.2 mm, 4 walls, 20%, no supports | 4 M3 × 8 to the housing; 4 M3 × 8 from below into the crown; the e-stop's own panel nut |
+| pod_crown, pod_duct | P2S, day4_pod_crown | PLA, brass (PETG if you have it) | roof down (as placed), 0.2 mm, 4 walls, 20%, no supports | 4 M3 inserts in the crown; 4 M2 × 8 self-tapping for the duct; CanaKit fan snaps in. See Fan_lid_assembly.pdf (ADR-035) |
+| fan_gauge | P2S, day4_fan_gauge | any | as placed, no supports | print first: proves the fan's snap fit |
 
 Bought for the spring: one Century Spring 80622 extension spring (MW Components 80622CS; 0.89 N/mm, 10.67 mm OD, 44.45 mm long) and 1.5 mm braided Dyneema or fishing cord.
 
@@ -129,8 +131,8 @@ One plug powers everything (ADR-017). The electronics bay is printed in one piec
 
 Safety for young builders:
 - **Batteries:** the two 18650 cells live under the Pi. Only an adult fits or removes them. Never pinch, puncture or short them. Don't run the pod with the lid off and cells exposed.
-- **Hot parts:** the buck and the Pi's cooler get warm. Keep the dome vents and the rear louvres clear.
-- **Pinch point:** the arm can fold back over the pod lid. Keep hands off the lid while the arm is powered, and reach for the e-stop from the side.
+- **Hot parts:** the buck and the Pi's cooler get warm. Keep the fan grille and the lid's louvres clear.
+- **Pinch point:** the turntable passes 4 mm from the fan cover, and the arm can fold back over the pod lid. Keep hands off the lid while the arm is powered, and reach for the e-stop from the side.
 
 ## Wiring (day 6, adult with kids helping)
 

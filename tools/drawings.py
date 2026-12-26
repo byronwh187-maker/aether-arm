@@ -58,7 +58,7 @@ def material_of(name: str) -> str:
         return "TPU (or PETG)"
     if "gripper" in plate:
         return "PETG, black"
-    if "pod_lid" in plate:
+    if "pod_" in plate or "fan_gauge" in plate:
         return "PLA, brass"
     if "day1" in plate:
         return "PLA"

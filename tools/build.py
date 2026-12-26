@@ -36,7 +36,9 @@ PLATES = {
     # brass/bronze PLA trim (guards, caps, covers, deck) on the P2S with its AMS.
     "x2d_day4_base_housing": ["base_housing"],
     "p2s_day4_base_deck": ["base_deck", "spring_cover"],
-    "p2s_day4_pod_lid": ["pod_lid"],
+    "p2s_day4_pod_lid": ["pod_lid"],                                # ADR-035
+    "p2s_day4_pod_crown": ["pod_crown", "pod_duct"],
+    "p2s_day4_fan_gauge": ["fan_gauge"],
     "p2s_day4_feet": [f"foot_{i + 1}" for i in range(6)],
     "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "retainer_base", "pan_stop"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "retainer_shoulder"],
@@ -51,7 +53,10 @@ PLATES = {
 }
 
 # Print orientation: rotate so the best flat face sits on the bed.
+NO_FINISH = {"pod_lid", "pod_crown", "pod_duct", "fan_gauge"}   # carry their own chamfers; snap and pin edges must stay as drawn
+
 PRINT_ROT = {
+    **{n: Rot(180, 0, 0) for n in ("pod_lid", "pod_crown", "pod_duct", "fan_gauge")},     # upside down: no supports (ADR-035)
     "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
     "guard_shoulder": Rot(180, 0, 0),  # skirt top down, posts up (ADR-029: the lid is its own part)
     "guard_elbow": Rot(180, 0, 0),
@@ -112,7 +117,10 @@ def main() -> int:
     for i, (n, p) in enumerate(parts.items(), 1):
         bb = p.bounding_box()
         t0 = time.time()
-        q, st = finish.finish(n, Pos(0, 0, -bb.min.Z) * p)
+        if n in NO_FINISH:
+            q, st = Pos(0, 0, -bb.min.Z) * p, {"filleted": 0, "convex": 0, "chamfered": 0, "bed": 0, "mode": "as drawn"}
+        else:
+            q, st = finish.finish(n, Pos(0, 0, -bb.min.Z) * p)
         line = (f"[{i}/{len(parts)}] {n}: {st['filleted']}/{st['convex']} convex filleted, "
                 f"{st['chamfered']}/{st['bed']} first-layer chamfered, {st['mode']}, {time.time() - t0:.1f} s")
         print(line, flush=True)

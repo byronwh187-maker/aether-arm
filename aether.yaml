@@ -131,7 +131,7 @@ sled:                  # removable servo sled (rig, base, shoulder, elbow); Dec 
   cable_exit: [9.5, 2.0]     # width along the servo, and how far the exit rises above the servo bottom (-X wall, toward the tower)
   tie_shelf: [9.5, 4.0, 1.6, 2.6]    # zip-tie shelf outside the exit: length, reach, thickness, height of the tie gap under it
   rim_clear: 9.6             # open floor inside |x| < this: the servo sits on its side rims; boss, block and plugs drop clear
-  servo_screw: {clearance: 3.4, head: 6.2, under_head: 2.0}   # PA3.0 x 5 through the rim pads, counterbored from below
+  servo_screw: {clearance: 3.2, head: 6.2, under_head: 2.0}   # PA3.0 x 5 through the rim pads, counterbored from below
   far_nut: {flat: 5.6, height: 2.6, boss_top_gap: 0.3}        # far sled bolt: M3 x 10 + nut (the boss sits under the far block)
                              # bolt-on hold-down across the far end (away from the pinion), 2 M3 x 8 into inserts in two pillars
 
@@ -286,7 +286,15 @@ pod:                   # rear electronics bay, printed in one piece with the bas
   wall: 3.0              # same as the base: one continuous perimeter wall
   floor: 3.0
   corner_r: 20.0
-  lid: {thickness: 3.0, dome_rise: 17.0, dome_axes: [40.0, 52.0], vent_slots: 12}
+  wall_top: 67.47        # housing wall top above the floor's underside; must equal arm.Z_DECK (checked)
+  lid: {thickness: 3.0, tie_anchors: [[-91.0, -36.0, 0.0], [-143.0, -36.0, 0.0], [-82.6, 4.0, 90.0], [-82.6, 48.0, 90.0]],
+        plug_dock: [-82.4, 27.0], label_xy: [-83.5, -55.0]}      # ADR-035: flat plate; e-stop unchanged; wire management underneath
+  crown:                 # ADR-035: raised cover over the Pi, printed roof down; no taller than the e-stop head
+    {box: [-160.4, -84.0, -28.0, 64.5], corner_r: 14.0, height: 22.0, band: 9.0, wall: 2.4, louvres: [7, 9], louvre_h: 10.0,
+     led_ports: [-129.6, -115.0], led_y: -20.0}
+  fan:                   # CanaKit 30 mm Pi 5 fan (standard 3007 frame: 24 mm hole pitch, 3.1-3.2 mm holes); MEASURE the thickness
+    {size: 30.0, thickness: 7.5, bore: 28.0, hole_pitch: 24.0, hole_d: 3.2, pin_d: 2.8, grip: 8.1, centre: [-123.0, 21.0]}
+  duct: {width: 41.6, wall: 1.2, front: 17.0, panel_z: 8.5, panel_t: 2.0, wall_gap: 0.4, leg_depth: 8.6, leg_bottom: 36.5, outlet_top: 45.6}
   pi:                    # Raspberry Pi 5 + active cooler + Fusion HAT+ (measure the stack)
     board: [56.0, 85.0]          # x, y in the pod: long side along Y, USB/Ethernet end facing +Y
     centre: [-120.0, 21.0]
@@ -294,7 +302,9 @@ pod:                   # rear electronics bay, printed in one piece with the bas
     standoff_d: 6.0
     pcb_z: 28.0                  # PCB underside above the pod floor's underside (battery underneath)
     stack_height: 32.0           # measure: PCB top to top of the Fusion HAT+ speaker
-    hat: [56.5, 65.0]            # HAT+ footprint, over the GPIO end
+    hat: [56.2, 88.8]            # Fusion HAT+ outline from SunFounder's board picture: covers the whole Pi
+    hat_gap: 17.0                # MEASURE: PCB top to HAT underside (clears the 16 mm USB ports)
+    sink_h: 9.0                  # MEASURE: chip plus heat sink
   battery: [41.0, 78.0, 22.0]    # measure: Fusion HAT+ 2 x 18650 holder (x, y, z), under the Pi
   buck: {size: [62.0, 26.0, 15.0], centre: [-118.0, -44.0]}   # 12 V -> 5 V 5 A USB-C module, on the floor
   inlet: {model: GX16-2, hole: 16.2, rating_amps: 7.0, centre_yz: [-50.0, 38.0], body: [20.0, 20.0]}   # rear wall

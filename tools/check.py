@@ -57,6 +57,29 @@ def check_interference(asm: dict, label: str):
             fails.append(f"{label}: interference {a} x {b}: {vol:.1f} mm^3")
 
 
+def check_lid():
+    """ADR-035: the fan lid fits the printed housing, lifts straight off past the boards, and prints without supports."""
+    from build123d import Pos, Rot
+
+    from cad import pod
+    from tools.print_check import check
+    from tools.print_mesh import tri
+    if abs(arm.Z_DECK - P.pod.wall_top) > 1e-6:
+        fails.append(f"pod.wall_top {P.pod.wall_top} is not the housing wall top {arm.Z_DECK}")
+    parts = {"pod_lid": pod.pod_lid(), "pod_crown": pod.pod_crown(), "pod_duct": pod.pod_duct()}
+    boards = pod.pi_stack()
+    for dz in (0, 5, 10, 20, 30):
+        for n in ("pod_lid", "pod_duct"):
+            c = (Pos(0, 0, P.pod.wall_top + dz) * parts[n]) & boards
+            if c and sum(s.volume for s in c.solids()) > 0.5:
+                fails.append(f"{n} hits the Pi stack when lifted {dz} mm")
+    for n, p in parts.items():
+        m = tri(Rot(180, 0, 0) * p)
+        bad = [r for r in check(m) if r[1] != "bridge" or r[2] > 5.0]
+        if bad:
+            fails.append(f"{n} needs support: {bad[:3]}")
+
+
 def check_gears():
     g = P.gears
     cd = g.module * (g.pinion.teeth + g.wheel.teeth) / 2
@@ -279,6 +302,7 @@ def main() -> int:
     check_torque(asm)
     check_assembly_paths()
     check_links()
+    check_lid()
     if fails:
         print("FAIL\n  " + "\n  ".join(fails))
         return 1
