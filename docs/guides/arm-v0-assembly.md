@@ -23,8 +23,9 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 | `p2s_day4_base_deck` | P2S | PLA (bronze) | 0.2 mm, 3 walls, 20% |
 | `x2d_day4_turntable` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid |
 | `x2d_day5_shoulder` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid, supports on for the foot |
-| `x2d_day5_upper_arm` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid |
-| `x2d_day6_forearm` | X2D | PETG-CF | 0.2 mm, 4 walls, 25% gyroid. Prints skin-down with no supports |
+| `x2d_day5_arm_links` | X2D | PETG-CF | upper arm, forearm, spring post (ADR-032). 0.2 mm, 5 walls, 25% gyroid, **no supports** |
+| `x2d_day5_elbow_drive` | X2D | PETG-CF | elbow coupler, hub, top hat. 0.2 mm, 5 walls, 40%. Skip if already printed |
+| `p2s_day5_forearm_hatch` | P2S | PLA, brass | 0.2 mm, 3 walls, 20% |
 | `x2d_day6_wrist_gripper` | X2D | PETG-CF | wrist bracket, gripper base, rail deck. 0.2 mm, 5 walls, 40% gyroid, no supports |
 | `p2s_day6_gripper` | P2S | PETG | pinion, 2 racks, 2 fingers. 0.16 mm, 5 walls, 40%, no supports |
 | `p2s_day6_gripper_cover` | P2S | PLA, brass | 0.2 mm |
@@ -39,12 +40,13 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | base_deck, spring_cover | P2S, day4_base_deck | PLA, bronze | 0.2 mm, 3 walls, 20% | deck: 4 M3 × 10, 3 pilots under it for the pan stop (ADR-027); cover: 4 M2 × 8 |
 | platter, pan_stop | X2D, day4_turntable | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid; pan_stop flange down | platter: 4 M3 inserts, lobe under the mast (ADR-028); 4" lazy-Susan bearing. pan_stop: 3 M3 × 6 up into the deck |
 | spring_mast | X2D, day4_turntable | PETG-CF, black | on its side, 0.2 mm, 5 walls, 40%, no supports | 2 M3 inserts, 2 M3 × 8 from under the platter, 1 M3 × 25 pin + M3 nyloc (ADR-028) |
-| shoulder_upright, upper_arm | X2D, day5 plates | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 12 per guard; 3 M3 inserts per medallion |
+| shoulder_upright | X2D, day5_shoulder | PETG-CF, black | 0.2 mm, 5 walls, 30% gyroid | inserts per joint; 3 M3 × 12 per guard; 3 M3 inserts per medallion |
 | hubs, couplers, retainer cups, sleds | X2D, with their joint | PETG-CF, black | 0.2 mm, 5 walls, 40% | per joint: 6 inserts in the hub top, 3 in the hub's axle end, 4 in the coupler top, a top-hat retainer + 3 M3 × 8 (ADR-027), 6 M3 × 8 clamp screws, 4 M3 × 10 link screws (see Hub_joint_assembly.pdf); per sled 2 M3 × 10, 1 insert, 1 M3 nut, 4 PA3.0 × 5 |
 | guard_shoulder, guard_elbow (rings) + guard_lid_shoulder, guard_lid_elbow | P2S, day5_brass_trim | PLA, brass | ring: skirt top down, posts up; lid: flat, bosses up; 0.2 mm, 4 walls, 20% | no inserts: ring 3 M3 × 12 from the back into the posts; lid 3 M3 × 10 down into the ring (ADR-029) |
 | medallion_shoulder, medallion_elbow, medallion_spacers | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 10 countersunk each, through 3 printed 3 mm spacers (they stand the medallion over the retainer flange, ADR-027) |
-| upper_arm_cover, forearm_cover | P2S, day5_brass_trim | PLA, brass | 0.2 mm, 3 walls, 20% | 3 M2 × 8 self-tapping each |
-| forearm | X2D, day6_forearm | PETG-CF, black | 0.2 mm, 4 walls, 25% gyroid | 4 M3 × 10 elbow bolts |
+| upper_arm, upper_arm_eyelet (spring post) | X2D, day5_arm_links | PETG-CF, black | outer face down, 0.2 mm, 5 walls, 25% gyroid, no supports | 5 M3 inserts in the outer face (2 post, 3 medallion); 4 M3 × 10 to the shoulder; 2 M3 × 10 for the post; 3 M3 × 12 guard ring |
+| forearm | X2D, day5_arm_links | PETG-CF, black | as above | no inserts; 4 M3 × 10 elbow bolts; 4 PA3.0 × 5 (with the servo) |
+| forearm_hatch | P2S, day5_forearm_hatch | PLA, brass | 0.2 mm, 3 walls, 20% | 2 M2 × 8 self-tapping |
 | wrist_bracket, gripper_base, gripper_deck | X2D, day6_wrist_gripper | PETG-CF, black | 0.2 mm, 5 walls, 40% | bracket: 4 M3 × 6 + 4 PA3.0 × 5 (with the servos); base: 4 M3 inserts, 4 M3 × 8, 2 PA3.0 × 5; deck: 4 M3 × 8 countersunk (ADR-030) |
 | gripper pinion, racks, fingers, cover | P2S, day6_gripper + day6_gripper_cover | PETG, black; cover brass PLA | 0.16 mm, 5 walls | racks: 2 M3 inserts each; pinion: 4 M3 × 6 (with the servo); fingers: 4 M3 × 8; cover: 2 M3 × 8 countersunk |
 | feet × 6 | P2S, day4_feet | TPU if you have it, else PETG | flat face down, peg up, 0.2 mm, 100% | press in by hand; optional 10 mm rubber bumpers in the recess |
@@ -89,7 +91,7 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 
 1. Print the shoulder and upper-arm plates. Adult sets the inserts.
 2. **(kids)** Build the shoulder gear joint into the upright the same way (bearing, hub, gear web down, coupler grooved face down, 6 M3 × 8) and fit its servo sled. The platter must already be screwed to the coupler tube (the shoulder covers those screws). Fit the shoulder's top-hat retainer from the back face (3 M3 × 8 down its tube), then the guard ring (step 4) BEFORE the gear; the medallion then goes on over 3 printed 3 mm spacers with M3 × 10 countersunk. Bolt the upright to the platter with **4 M3 × 12** down through the 8 mm foot lugs, outside the gussets, into the platter's inserts (pictures: `Shoulder_assembly.pdf`, ADR-025/026).
-3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Bolt the bottom of the upper arm to the shoulder coupler (4 M3 × 10).
+3. **(kids)** Build the elbow joint into the top of the upper arm the same way. Lead the elbow cable (W3) through the upper arm first, then bolt its bottom to the shoulder coupler: 4 M3 × 10 down the deep wells, with a hex key shaft over 25 mm. Pictures: `Arm_links_assembly.pdf` (ADR-032).
 4. Each brass gear guard is two parts (ADR-029). The **ring** goes on **before the gear**, right after the hub and top hat: three M3 × 12 come up through the plate and thread straight into its posts (snug, don't strip them). The gear then drops in through the open top. After the coupler and mesh are set, the **lid** goes on: three M3 × 10 down through its bosses into the ring. Screw the brass medallions onto the back of the shoulder and elbow over their 3 mm spacers, M3 × 10 countersunk (the shoulder one has its cable notch pointing down).
 5. **Rig the spring (adult).** With a second person holding the arm upright:
    - Cover off. Tie the cord to the spring's top loop, feed it up the slot, through the guide and out of the mouth.
@@ -97,7 +99,7 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
    - Arm held upright: tie the cord to the eyelet post so the spring is **56 mm loop to loop** (stretched 12 mm). That rigging makes the spring act as if it had zero free length. Pictures and numbers: `Spring_mast_and_retention.pdf` (ADR-028).
    - Cover on: 4 M2 × 8.
    - Check: lift the arm level and let go gently. It should sink slowly, not drop and not spring up.
-6. Close the upper arm with the brass cover (3 M2 × 8).
+6. The spring post is a separate part: 2 M3 × 10 into the upper arm's outer face, fitted before rigging. The upper arm has no cover (ADR-032).
 7. Before fitting each pinion, give the servo its ID and center it from the Pi (follow the `bringup-servo` skill):
    - `aether servo set-id 1 <id> --yes`, with only that servo connected.
    - `aether servo center <id>`.
@@ -107,8 +109,8 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 
 ## Day 6: forearm, wrist and gripper (about 4 h of printing)
 
-1. Print the forearm/wrist and gripper plates.
-2. Bolt the forearm to the elbow coupler through the open shell (4 M3 × 10). **(kids)** Feed the wrist servo cables into the shell through the root hole and out at the cradle. Close the shell with the brass cover and 3 M2 × 8 self-tapping screws. The closed box is what makes the forearm stiff in twist, so always fit the cover before running the arm. Mount the wrist-pitch servo in the forearm cradle and centre it before fitting its horn.
+1. Print the wrist and gripper plates (the forearm is on the arm links plate).
+2. **(kids)** Feed the wrist cable (W4) through the elbow bore into the forearm's round opening and along the corridor to the motor bay. Bolt the forearm to the elbow coupler: 4 M3 × 10 down the deep wells. Centre the wrist-pitch servo, plug it in, then lower it into its bay from the inside, output shaft toward the arm's centre line. 4 PA3.0 × 5 from the outer face. Fold the spare cable into the corridor and fit the brass hatch (2 M2 × 8, snug). **Pinch point:** the forearm folds past the shoulder.
 3. Build the wrist and gripper on the bench, following `Gripper_assembly.pdf` (ADR-030): roll servo in the bracket (4 PA3.0 × 5), gripper base on its horn (4 M3 × 8 from inside the box), gripper servo, rail deck (4 M3 × 8 countersunk, flush).
 4. **(kids)** Slide the two racks in from opposite sides until each thick end sticks out 14 mm past the deck. Drop the pinion between them, nudge until it lines up with the horn, 4 M3 × 6. Brass cover, then the fingers (2 M3 × 8 each). **Pinch point:** racks and pinion; unplug 12 V first and keep the cover on. Last, bolt the bracket to the wrist-pitch horn (4 M3 × 6).
 5. First powered test: one joint at a time with `aether servo jog <joint> 5`, payload off, 12 V supply current-limited to 1 A where possible. The countdown before each move is the cue for everyone to step back.
@@ -136,11 +138,11 @@ The diagram is in `out/electrical/harness.svg` (`aether harness` regenerates it)
 1. **Power feed (adult):** done in the pod section above: inlet, two fuses, e-stop, then through the bulkhead opening to the board's DC jack.
 2. **Board:** set the Bus Servo Adapter (A) jumper to **B**, then press the board down into its cradle on the base floor until both side latches click. No screws. USB-C to the Pi through the bulkhead opening.
 3. **Chain A (kids, adult cuts):** board port 1 to the base servo (300 mm cable W1). About 6 cm from the board end, an adult cuts **only the red wire** and puts its two ends in the INA219's VIN+ (board side) and VIN- (servo side). Black and white stay uncut. Then the base servo's second port to the shoulder servo (300 mm, W2), up through the base bore.
-4. **Chain B (kids, adult checks):** board port 2 to the elbow servo with the 900 mm cable (W3). Its red wire is looped through the second INA219 the same way. It feeds up through the base bore, out of the shoulder's medallion notch, through the shoulder bore, along the inside of the upper arm shell, and in through the elbow tower window. Then:
-   - Elbow to wrist pitch: 900 mm (W4), through the elbow bore and along the forearm shell. Coil the spare in the shell.
+4. **Chain B (kids, adult checks):** board port 2 to the elbow servo with the 900 mm cable (W3). Its red wire is looped through the second INA219 the same way. It feeds up through the base bore, out of the shoulder's medallion notch, through the shoulder bore, along the corridor inside the upper arm, and out of the slot under the elbow servo, where it plugs in from outside. Then:
+   - Elbow to wrist pitch: 900 mm (W4), through the elbow bore into the forearm. Fold the spare into the corridor behind the hatch.
    - Wrist pitch to roll: the servo's own 150 mm lead (W5).
    - Roll to gripper: 300 mm (W6).
-5. **Tie-downs:** zip-tie each cable to the anchors as you go: two on the base floor, two on the bay floor, one inside the upper arm shell near the shoulder. In the forearm, lay the wrist cables in the channel across the tops of the ribs before the cover goes on.
+5. **Tie-downs:** zip-tie each cable to the anchors as you go: two on the base floor, two on the bay floor, one at the two slots beside the upper arm's shoulder opening. In the forearm, the hatch keeps the cable in its corridor.
 6. **Slack loops:** leave a loose loop where each cable crosses a joint (about 6 cm at the base and wrist roll, 5 cm at the shoulder and elbow). Move each joint by hand through its range before power-up and check that nothing pulls tight.
 7. **Before switching on:** e-stop pressed in, everything plugged, hands clear. Release the e-stop, then `aether servo scan` should find all six IDs.
 

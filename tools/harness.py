@@ -114,9 +114,11 @@ def routes(asm) -> list[dict]:
     sh, el = j["shoulder"], j["elbow"]
     z_floor, z_plat = 10.0, k["platter_top"]
     up_back = (0.0, sh[1] + 6, sh[2])                          # shoulder bore exit on the upright's back (medallion notch)
-    sh_front = (0.0, sh[1] - 58.5, sh[2])                      # into the upper arm shell
-    el_window = (0.0, sh_front[1] - 6, el[2] - 21)             # elbow tower cable window
-    el_front = (0.0, el[1] - 60, el[2])                        # through the elbow bore into the forearm shell
+    # ADR-032 one-piece box links: el[1] is the upper arm's outer face, its elbow module faces +y
+    sh_front = (0.0, el[1] + 7, sh[2])                         # shoulder opening inside the upper arm box
+    el_plug = (11.4, el[1] + 5, el[2] - 58)                    # corridor -> slot under the elbow servo
+    el_window = (0.0, el[1] + 13, el[2] - 21)                  # elbow tower cable window
+    el_front = (0.0, el[1] + arm.Z_COUPLER_TOP + 8, el[2])     # through the elbow bore into the forearm box
     cradle = (j["wrist_pitch"][0] - 15, el_front[1], el[2])
     c = {n: centre(asm, p) for n, p in SERVO_PART.items()}
     return [
@@ -125,7 +127,7 @@ def routes(asm) -> list[dict]:
         {"name": "W2", "chain": "A", "from": "base_pan", "to": "shoulder",
          "pts": [c["base_pan"], (0, 0, z_floor), (0, 0, z_plat), c["shoulder"]], "cross": ["base_pan"]},
         {"name": "W3", "chain": "B", "from": "board P2", "via": "ina_b", "to": "elbow",
-         "pts": [board, ina["B"], (0, 0, z_floor), (0, 0, z_plat), (0, up_back[1], z_plat + 5), up_back, sh_front, el_window,
+         "pts": [board, ina["B"], (0, 0, z_floor), (0, 0, z_plat), (0, up_back[1], z_plat + 5), up_back, sh_front, el_plug,
                  c["elbow"]], "cross": ["base_pan", "shoulder"]},
         {"name": "W4", "chain": "B", "from": "elbow", "to": "wrist_pitch",
          "pts": [c["elbow"], el_window, el_front, cradle, c["wrist_pitch"]], "cross": ["elbow"]},

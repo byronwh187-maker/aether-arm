@@ -31,6 +31,9 @@ OUT = ROOT / "out" / "sim"
 PH = P.physics
 G = 9.81
 KGCM = 0.0980665                      # N*m per kg*cm
+from aether.config import Config  # noqa: E402
+
+CFG = Config.load()          # elbow_floor: the software limit on folding (ADR-032)
 JOINTS = ["base_pan", "shoulder", "elbow", "wrist_pitch", "wrist_roll"]
 fails: list[str] = []
 
@@ -189,7 +192,7 @@ def ik_down(m, d, pan, target_r, target_z, open_mm):
     for s in np.arange(-80, 40, 0.5):
         for e in np.arange(-90, 90, 0.5):
             w = -90 - s - e
-            if not -100 <= w <= 100:
+            if not -100 <= w <= 100 or e < CFG.elbow_min(float(s)):
                 continue
             d.qpos[:] = 0
             set_pose(m, d, {"base_pan": 0, "shoulder": s, "elbow": e, "wrist_pitch": w, "gripper": open_mm - 50})
@@ -230,6 +233,7 @@ def pick_scenario() -> tuple:
     return ((float(c_pick[0]), float(c_pick[1]), box_z), float(yaw)), seq, c_place
 
 
+MIN_MOVE_S = 0.6        # shortest arm move: a 78 mm lift in 0.34 s pushed the shoulder past its rating for 0.1 s (ADR-032)
 VMAX = {"base_pan": 60, "shoulder": 45, "elbow": 45, "wrist_pitch": 90, "wrist_roll": 90}
 
 
@@ -246,7 +250,7 @@ def pick_place() -> dict:
     log = {"t": [], "box_z": [], **{j: [] for j in JOINTS}, **{f"err_{j}": [] for j in JOINTS}}
     for pose, grip, hold in seq:
         tgt = {j: pose.get(j, 0.0) for j in JOINTS} | {"gripper": grip}
-        dur = max(abs(tgt[j] - cur[j]) / vmax[j] for j in JOINTS) + 0.05
+        dur = max(MIN_MOVE_S, max(abs(tgt[j] - cur[j]) / vmax[j] for j in JOINTS) + 0.05)
         start = dict(cur)
         t0 = d.time
         while d.time - t0 < dur + hold:

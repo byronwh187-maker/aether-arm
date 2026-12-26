@@ -58,3 +58,16 @@ def test_cli_mock(capsys):
     assert main(["servo", "--mock", "move", "elbow", "120"]) == 2
     assert "refused" in capsys.readouterr().out
     assert main(["servo", "--mock", "jog", "shoulder", "10"]) == 0
+
+
+def test_elbow_floor_follows_the_shoulder():
+    """ADR-032: the forearm folds past the shoulder, so the lowest safe elbow angle depends on the shoulder angle."""
+    from aether.config import Config
+    cfg = Config.load()
+    assert cfg.elbow_min(0) == -50 and cfg.elbow_min(-90) == 0
+    assert cfg.elbow_min(-80) == 0          # between samples: the stricter end
+    cfg.check_pose(0, -45)
+    with pytest.raises(ValueError):
+        cfg.check_pose(-90, -10)
+    # the elbow servo faces the other way: a positive joint angle lowers its ticks
+    assert cfg.servo_ticks("elbow", 30) < 2048 < cfg.servo_ticks("shoulder", 30)

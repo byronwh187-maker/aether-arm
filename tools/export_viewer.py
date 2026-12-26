@@ -41,7 +41,12 @@ def style(name: str):
 
 
 def tris(part, tol=0.35):
-    verts, faces = part.tessellate(tol, 0.35)
+    for t in (tol, tol * 0.6, tol * 1.6, tol * 0.3):        # the kernel sometimes leaves a face without triangles: retry
+        try:
+            verts, faces = part.tessellate(t, 0.35)
+            break
+        except AttributeError:
+            continue
     return np.array([[v.X, v.Y, v.Z] for v in verts], np.float32), np.array(faces, np.uint32)
 
 
@@ -308,7 +313,7 @@ function demoTarget(){ // same min-jerk, speed-limited waypoints as tools/sim_re
 function startDemo(){load('box');mj.mj_resetData(model,data);data.qpos[ids.gripper.q]=0;setCut(false);
   let cur={};for(const j of S.joints)cur[j]=0;cur.gripper=50;let t0=0;const segs=[];
   for(const w of S.pick){const tgt={};for(const j of S.joints)tgt[j]=w.pose[j]??0;tgt.gripper=w.grip;
-    const dur=Math.max(...S.joints.map(j=>Math.abs(tgt[j]-cur[j])/S.vmax[j]))+0.05;segs.push({a:cur,b:tgt,t0,dur,hold:w.hold});t0+=dur+w.hold;cur=tgt}
+    const dur=Math.max(...S.joints.map(j=>Math.abs(tgt[j]-cur[j])/S.vmax[j]),0.55)+0.05;segs.push({a:cur,b:tgt,t0,dur,hold:w.hold});t0+=dur+w.hold;cur=tgt}
   demo={segs,i:0};document.getElementById('p_pick').classList.add('on')}
 const PHYS=window.PHYS={on:false,command(n,v){target[n]=v;demo=null;document.getElementById('p_pick').classList.remove('on')},
  tick(dt){if(!data)return;const t0=performance.now();const n=Math.min(40,Math.round(dt/model.opt.timestep));

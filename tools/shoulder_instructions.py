@@ -38,10 +38,10 @@ GROUPS = {
     "Shoulder (upright + joint)": ["shoulder_upright", "shoulder_bearing", "shoulder_hub", "shoulder_wheel80",
                                    "shoulder_coupler", "shoulder_sled", "shoulder_servo", "shoulder_rexshaft",
                                    "shoulder_pinion40", "shoulder_guard", "shoulder_guard_lid", "shoulder_medallion", "shoulder_med_spacers"],
-    "Upper arm + elbow joint": ["upper_arm", "upper_arm_cover", "elbow_bearing", "elbow_hub", "elbow_wheel80",
+    "Upper arm + elbow joint": ["upper_arm", "upper_arm_eyelet", "elbow_bearing", "elbow_hub", "elbow_wheel80",
                                 "elbow_coupler", "elbow_sled", "elbow_servo", "elbow_rexshaft", "elbow_pinion40",
                                 "elbow_guard", "elbow_guard_lid", "elbow_medallion", "elbow_med_spacers"],
-    "Forearm and wrist": ["forearm", "forearm_cover", "wrist_bracket", "wrist_pitch_servo", "wrist_roll_servo"],
+    "Forearm and wrist": ["forearm", "forearm_hatch", "wrist_bracket", "wrist_pitch_servo", "wrist_roll_servo"],
     "Gripper": ["gripper_base", "gripper_servo", "gripper_deck", "gripper_pinion", "gripper_cover", "gripper_rack_a", "gripper_rack_b",
                 "gripper_finger_a", "gripper_finger_b"],
 }
@@ -245,7 +245,7 @@ def main():
             "4": "Brass medallion on 3 x 3 mm spacers (it stands over the retainer flange), cable notch pointing down",
             "5": "3 x M3 x 10 countersunk through the medallion and spacers into the upright's back inserts",
             "6": "Upper arm (with the elbow joint built in) onto the shoulder coupler face",
-            "7": "4 x M3 x 10 through the upper arm into the shoulder coupler's 4 inserts",
+            "7": "4 x M3 x 10 down the upper arm's deep wells into the shoulder coupler's 4 inserts (ADR-032)",
         })
         exploded_page(pdf, a, "STEP B - guard, medallion and upper arm onto the shoulder",
                       {"up": (sh_body, (0, 0, 0), "#C9A23A"), "guard": (["shoulder_guard_lid"], (0, -60, 0), "#D8B24A"),

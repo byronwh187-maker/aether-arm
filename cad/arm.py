@@ -35,6 +35,8 @@ from build123d import (
     mirror,
 )
 
+from shapely.ops import unary_union
+
 from . import gripper as gp
 from . import organic as og
 from . import pod
@@ -507,14 +509,89 @@ def _upright_location() -> Location:
     return Location(Plane(origin=(0, UPRIGHT_Y0, z_s), x_dir=(0, 0, -1), z_dir=(0, -1, 0)))
 
 
-# ---------------- upper arm (with elbow module) ----------------
+# ---------------- links: straight one-piece torsion boxes (ADR-032) ----------------
+# Both links are straight boxes BX.depth deep that print outer face down with no supports: the outer skin lies on the
+# bed, walls and spines go up, a thin roof bridges the short bays and the bolt face to the coupler is the roof's top.
+# The servo nests in an open well inside the box depth, so the joint adds no offset to the load path.
 A = P.arm
 LK = P.links
+BX = P.links.box
+SP = P.spring
+
+
+def _bars(pairs, width: float):
+    from shapely.ops import unary_union
+    return unary_union([og.bar(p, q, width) for p, q in pairs])
+
+
+def _disc(x: float, y: float, r: float):
+    from shapely.geometry import Point
+    return Point(x, y).buffer(r, quad_segs=48)
+
+
+def _strip(x0: float, x1: float):
+    from shapely.geometry import box
+    return box(x0, -300, x1, 300)
+
+
+def _bolt_circle(x: float):
+    r = M.link_bolt_circle / 2
+    return [(x + r * math.cos(math.radians(45 + 90 * i)), r * math.sin(math.radians(45 + 90 * i))) for i in range(4)]
+
+
+def _top_soft(p: Part) -> Part:
+    z = p.bounding_box().max.Z
+    return p.chamfer(BX.edge_c, None, p.edges().filter_by(lambda e: abs(e.center().Z - z) < 1e-6))
+
+
+def _soft_prism(outline, height: float) -> Part:
+    """Prism with its top rim chamfered BX.edge_c (hands, and no sharp corner in the highest-stressed fibre). Built in on
+    the plain prism: fillets here left faces the mesher rejects. The finishing pass adds the first-layer chamfer."""
+    p = og.prism(outline, height)
+    return p.chamfer(BX.edge_c, None, p.edges().filter_by(lambda e: abs(e.center().Z - height) < 1e-6))
+
+
+CAVITIES: dict = {}                      # link name -> hollow regions (for the bridge check)
+
+
+def _hollow(part: Part, region, webs, clamp_x: float, name: str) -> Part:
+    """Hollow a box: remove `region` minus the webs (polygons) between skin and roof; the roof thickens to BX.clamp
+    under the coupler. Cavity corners are rounded r BX.cavity_r (no sharp notches at the web roots)."""
+    z0, z1 = BX.skin, BX.depth - BX.roof
+    cav = og.rounded(region.difference(webs), convex=BX.cavity_r)
+    CAVITIES[name] = cav
+    clamp = Pos(clamp_x, 0, BX.depth - BX.clamp) * Cylinder(BX.clamp_r, BX.clamp, align=BOT)
+    for g in getattr(cav, "geoms", [cav]):
+        if g.area >= 12:
+            part -= og.prism(g, z1 - z0, z0) - clamp
+    return part
+
+
+def _box_joint(part: Part, x: float) -> Part:
+    """Bolt face to a coupler on top of the box: wire bore that opens as a 45 deg cone into a finger opening in the outer
+    skin, and four driver wells. The screw seats bridge in two steps (strip, then square), so they print unsupported."""
+    r0, r1, zc = H.wire_bore / 2, BX.opening_r, BX.depth - BX.clamp
+    part -= Pos(x, 0, 0) * Cylinder(r0, BX.depth, align=BOT)
+    part -= Pos(x, 0, 0) * Cylinder(r1, zc - 4, align=BOT)
+    part -= Pos(x, 0, zc - 4) * Cone(r1, r0, r1 - r0, align=BOT)
+    c, lay = F.m3_clearance, 0.2
+    for px, py in _bolt_circle(x):
+        part -= Pos(px, py, 0) * Cylinder(c / 2, BX.depth, align=BOT)
+        part -= Pos(px, py, 0) * Cylinder(BX.well_d / 2, zc, align=BOT)
+        part -= Pos(px, py, zc) * (Cylinder(BX.well_d / 2, lay, align=BOT) & Box(20, c, lay, align=BOT))
+        part -= Pos(px, py, zc) * Box(c, c, 2 * lay, align=BOT)
+    return part
+
+
+# ---------------- upper arm (with elbow module) ----------------
+# Frame = elbow module frame = print frame: z 0 is the outer face (world -y side) on the bed, the elbow tower and servo
+# point up (world +y), x runs from the elbow axis (0) to the shoulder axis (A.upper_arm).
+UA_BOX_X0 = SLED_ENV[1] + 0.6           # bulkhead: the closed box runs from here round the shoulder
 
 
 def _upper_arm_depth(x: float) -> float:
     """Upper arm: tip at the elbow (x = 0), moment root at the shoulder (x = upper_arm)."""
-    return og.moment_depth(A.upper_arm - x, A.upper_arm, 66.0, 50.0, tip_moment=0.45)
+    return og.moment_depth(A.upper_arm - x, A.upper_arm, BX.upper_root, BX.upper_tip, tip_moment=0.45)
 
 
 def _upper_arm_centre(x: float) -> float:
@@ -522,81 +599,108 @@ def _upper_arm_centre(x: float) -> float:
 
 
 def upper_arm_outline():
-    return og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope() + guard_lobes()
-                     + og.beam_outline(CD, A.upper_arm, _upper_arm_depth, _upper_arm_centre)
-                     + Pos(A.upper_arm, 0) * Circle(28), concave=12, convex=4)
-
-
-SP = P.spring
-UA_SHELL_X0 = SLED_ENV[1] + 2          # the upper arm shell runs from the servo sled to past the shoulder boss
-
-
-def _upper_arm_strip():
-    return Pos(UA_SHELL_X0 + 60, 0) * Rectangle(120, 200)
-
-
-def _ua_screws():
-    x = UA_SHELL_X0 + 5
-    off = _upper_arm_depth(x) / 2 - LK.shell_skin - 2.4
-    c = _upper_arm_centre(x)
-    return [(x, c + off), (x, c - off), (A.upper_arm + 21, 0.0)]
+    x0, x1, y0, y1 = SLED_ENV
+    well = Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0 + 2, y1 - y0 + 2)
+    raw = [Circle(M.tower_od / 2 + 4), well, guard_lobes(), og.beam_outline(CD, A.upper_arm, _upper_arm_depth, _upper_arm_centre),
+           Pos(A.upper_arm, 0) * Circle(28)]
+    return og.rounded(unary_union([og.poly(f) for f in raw]), concave=14, convex=4)
 
 
 def _eyelet_z() -> float:
-    """Local z of the spring cord on the upper arm: the mast's centre plane, measured from the plate bottom."""
-    return (UPRIGHT_Y0 - Z_COUPLER_TOP) - SP.mast_y
+    """Height of the spring cord hole in the upper arm frame (negative: outside the outer face)."""
+    return SP.mast_y - (UPRIGHT_Y0 - Z_COUPLER_TOP - BX.depth)
 
 
-UA_ANCHORS: list = []
+def _eyelet_screws():
+    x = A.upper_arm - SP.arm_eyelet
+    return [(x, SP.eyelet.screw_y), (x, -SP.eyelet.screw_y)]
 
 
 def upper_arm() -> Part:
-    """Semi-monocoque upper arm: module plate deepening toward the shoulder, edge flange around the joint, a closed
-    shell (walls + bolt-on cover) from the servo sled to the shoulder, Warren-truss skin, and the spring eyelet post.
-    Cables leave the elbow through a tower window and run inside the shell to the shoulder bore."""
-    t, sk, h = LK.skin, LK.shell_skin, LK.shell_height
+    """One-piece straight box beam. From the shoulder clamp ring two spines run through the four bolt wells and the
+    eyelet bosses to the corners of the servo well, whose deep side walls carry on to the flared root of the elbow
+    tower: every load path is a closed cell or a wall in line with the load. Cables run between the spines."""
+    t, h, w = LK.skin, BX.depth, BX.wall
     outline = upper_arm_outline()
-    part = module_features(og.plate(outline, t), cable_window=True)
-    part -= Pos(CD, -SOFF, -1) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t + 2)
-    tw = og.truss_windows(outline, SLED_ENV[1] + 2, A.upper_arm - 25, bays=1, member=LK.truss_member, chord=7, depth=t)
-    if tw is not None:
-        part -= tw
-    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: min(LK.rim_height * (0.6 + 0.4 * x / A.upper_arm), h - t),
-                           (-40, A.upper_arm + 40), keep_out=[_sled_keepout(t)])
-    part += extrude((outline - og.offset(outline, -sk)) & _upper_arm_strip(), amount=h)
-    for x, y in _ua_screws():
-        part += Pos(x, y, t) * Cylinder(3.2, h - t, align=BOT)
-        part -= Pos(x, y, h - 8) * Cylinder(F.m2_tap / 2, 8, align=BOT)
-    ex, ez = A.upper_arm - SP.arm_eyelet, _eyelet_z()
-    # cable tie anchors on solid skin inside the shell, clear of the eyelet post (ADR-018)
-    xs = [x for x in range(int(SLED_ENV[1]) + 4, int(A.upper_arm) - 8, 2) if abs(x - ex) > 12]
-    part, UA_ANCHORS[:] = og.place_tie_anchors(part, xs, (0.0, 5.0, -5.0, 10.0, -10.0, 15.0, -15.0), t, n=2, min_gap=30)
-    part += Pos(ex, 0, t) * Cone(6.0, 4.5, ez + 3 - t, align=BOT)
-    part -= Pos(ex, 0, ez) * Rot(0, 90, 0) * Cylinder(1.5, 20)                   # cord hole, along the cord
-    return _link_holes(part, A.upper_arm)
+    inner = outline.buffer(-w)
+    xs, xb = A.upper_arm, UA_BOX_X0
+    solid = _soft_prism(outline, h)                                                              # the closed box
+    solid += _soft_prism(outline, h + BX.well_lip) - Pos(xb, 0, 0) * Box(300, 300, 60, align=(Align.MIN, Align.CENTER, Align.MIN))
+    # servo well: open above the module plate; its side walls ramp down where they meet the tower, plain plate in front
+    solid -= og.prism(og.rounded(inner.intersection(_strip(-300, xb)), convex=2.0), 60, t)
+    hi = h + BX.well_lip
+    fade = Plane.XZ * make_face(Polyline((-90, t), (6, t), (24, hi), (24, 90), (-90, 90), close=True))
+    solid -= extrude(fade, amount=200, both=True)
+    part = module_features(solid, cable_window=False)
+    # flared tower root: spreads the bearing reaction into the plate and the walls
+    flare = Pos(0, 0, t) * Cone(BX.tower_flare_r, M.tower_od / 2, BX.tower_flare_h, align=BOT)
+    flare -= Pos(0, 0, t) * Cylinder(M.tower_od / 2 - 1, BX.tower_flare_h, align=BOT)
+    part += flare - Pos(SLED_ENV[0] - 2.4, 0, t) * Box(30, 100, 60, align=(Align.MIN, Align.CENTER, Align.MIN))   # sled travel
+    part -= Pos(21, 0, t + 2) * Box(20, 10, 10, align=BOT)                                       # tower cable window (W4)
+    # box interior
+    (ex, ey), _ = _eyelet_screws()
+    c = _bolt_circle(xs)
+    near = [(px, py) for px, py in c if px < xs]
+    far = [(px, py) for px, py in c if px > xs]
+    pairs = []
+    for s in (1, -1):
+        corner = (xb, _upper_arm_centre(xb) + s * (_upper_arm_depth(xb) / 2 + 1))
+        nw = next(q for q in near if q[1] * s > 0)
+        fw = next(q for q in far if q[1] * s > 0)
+        k = 27.0 / 18.0
+        pairs += [((xb, -SOFF + s * 9.0), (ex, s * ey)), (corner, (ex, s * ey)), ((ex, s * ey), nw), (nw, (xs + (nw[0] - xs) * k, nw[1] * k)),
+                  (fw, (xs + (fw[0] - xs) * k, fw[1] * k)),
+                  ((ex, s * ey), (ex + 6, s * 27)), ((ex, s * ey), (ex - 14, s * 34 - 6))]
+    webs = _bars(pairs, BX.rib)
+    for px, py in c:
+        webs = webs.union(_disc(px, py, BX.well_d / 2 + BX.rib))
+    for px, py in _eyelet_screws():
+        webs = webs.union(_disc(px, py, F.m3_insert_hole / 2 + 2.4))
+    webs = webs.union(_disc(xs, 0, BX.opening_r + BX.rib).intersection(_strip(xs + 2, 300)))
+    region = inner.intersection(_strip(xb + w, 300))
+    part = _hollow(part, region, webs, xs, "upper_arm")
+    part = _box_joint(part, xs)
+    for px, py in _eyelet_screws():
+        part -= Pos(px, py, 0) * Cylinder(F.m3_insert_hole / 2, F.m3_insert_depth, align=BOT)
+    # window under the servo: both plugs go in from outside; its slot runs through the bulkhead into the cable corridor
+    part -= Pos(CD, -SOFF, 0) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t)
+    part -= Pos((CD + xb + w) / 2 + 5, -SOFF, 0) * extrude(RectangleRounded(xb + w - CD + 10, BX.cable_slot[0], 1.5), amount=BX.cable_slot[1])
+    # guard post feet flare above the well lip
+    for px, py in _guard_posts():
+        part -= Pos(px, py, t) * Cylinder(6.2, 40, align=BOT) - Cylinder(M.tower_od / 2, 60, align=BOT)
+    # zip-tie slots beside the shoulder opening
+    for sy in (-1, 1):
+        part -= Pos(xs - 20.5, sy * 3.2, 0) * Box(4.0, 2.0, BX.skin, align=BOT)
+    return part
 
 
-def upper_arm_cover() -> Part:
-    """Closes the upper arm shell (torsion box). Holes for the eyelet post, elbow-side bolt access and 3 x M2."""
-    c = og.plate(upper_arm_outline() & _upper_arm_strip(), LK.cover)
-    for x, y in _ua_screws():
-        c -= Pos(x, y, 0) * Cylinder(1.2, LK.cover, align=BOT)
-    c -= Pos(A.upper_arm - SP.arm_eyelet, 0, 0) * Cylinder(6.5, LK.cover, align=BOT)
-    for i in range(4):
-        loc = Location((A.upper_arm, 0, 0), (0, 0, 45 + 90 * i))
-        c -= loc * Pos(M.link_bolt_circle / 2, 0, 0) * Cylinder(3.3, LK.cover, align=BOT)
-    return c
+def upper_arm_eyelet() -> Part:
+    """Spring cord post: a separate bollard on the outer face over the spine bosses (2 x M3 x 10 into inserts).
+    Frame: z 0 is the mounting face, +z away from the arm. A groove-free 3 mm hole takes the knotted cord."""
+    e = SP.eyelet
+    ln = 2 * e.screw_y + 2 * e.screw_r
+    base = og.plate(og.smooth(Rot(0, 0, 90) * SlotCenterToCenter(2 * e.screw_y, 2 * e.screw_r) + Circle(e.root_r), concave=6, convex=0), e.flange)
+    z = -_eyelet_z()
+    part = base + Pos(0, 0, e.flange) * Cone(e.root_r, e.tip_r, z + e.above_hole - e.flange, align=BOT)
+    part -= Pos(0, 0, z) * Rot(0, 90, 0) * Cylinder(1.6, 40)
+    for y in (-e.screw_y, e.screw_y):
+        part -= Pos(0, y, 0) * Cylinder(F.m3_clearance / 2, e.flange, align=BOT)
+        part -= Pos(0, y, e.flange) * Cylinder(3.2, 20, align=BOT)
+    assert ln < 60
+    return part
 
 
 def _upper_arm_location(shoulder_out: Location) -> Location:
     o = shoulder_out.position
-    return Location(Plane(origin=(o.X, o.Y, o.Z + A.upper_arm), x_dir=(0, 0, -1), z_dir=(0, -1, 0)))
+    return Location(Plane(origin=(o.X, o.Y - BX.depth, o.Z + A.upper_arm), x_dir=(0, 0, -1), z_dir=(0, 1, 0)))
 
 
-# ---------------- forearm (with wrist-pitch cradle) ----------------
+# ---------------- forearm (with wrist-pitch servo well) ----------------
+# Frame = print frame: z 0 is the outer face (world +y side) on the bed; the root bolt face and the wrist servo's spline
+# point up (world -y, back toward the pan centre line). x runs from the elbow axis to the wrist-pitch axis.
 def _forearm_depth(x: float) -> float:
     """Forearm: moment root at the elbow (x = 0), tip load from the wrist and gripper at x = forearm."""
-    return og.moment_depth(x, A.forearm, 54.0, 30.0, tip_moment=0.35)
+    return og.moment_depth(x, A.forearm, BX.fore_root, BX.fore_tip, tip_moment=0.35)
 
 
 def _forearm_centre(x: float) -> float:
@@ -605,70 +709,89 @@ def _forearm_centre(x: float) -> float:
 
 CRADLE = (A.forearm - (SW + T.slip_fit) / 2 - 3, A.forearm + (SW + T.slip_fit) / 2 + 3,
           -SOFF - (SL + T.slip_fit) / 2 - 3, -SOFF + (SL + T.slip_fit) / 2 + 3)
-SHELL_END = CRADLE[0]                    # the shell (and its cover) runs from the root to the cradle
-FOREARM_SCREWS = None                    # filled by _forearm_screws()
+SHELL_END = CRADLE[0]                    # the closed box runs from the root to the servo well
 
 
 def forearm_outline():
     x0, x1, y0, y1 = CRADLE
-    return og.smooth(Circle(29) + og.beam_outline(0, A.forearm, _forearm_depth, _forearm_centre)  # r29: not tangent to the 54 mm root
-                     + Pos((x0 + x1) / 2, (y0 + y1) / 2) * Rectangle(x1 - x0, y1 - y0), concave=14, convex=4)
+    raw = [Circle(28), og.beam_outline(0, A.forearm, _forearm_depth, _forearm_centre),
+           Pos((x0 + x1) / 2, (y0 + y1) / 2 - DSH) * Rectangle(x1 - x0 + 0.8, y1 - y0 + 0.8)]
+    return og.rounded(unary_union([og.poly(f) for f in raw]), concave=16, convex=4)
 
 
-def _forearm_screws():
-    xe = SHELL_END - 6
-    off = _forearm_depth(xe) / 2 - LK.shell_skin - 2.4          # boss overlaps the wall (no tangent fuse)
-    return [(-20.5, 0.0), (xe, _forearm_centre(xe) + off), (xe, _forearm_centre(xe) - off)]
+def _hatch_span():
+    x0, x1 = BX.hatch_x
+    return x0, x1, _forearm_centre((x0 + x1) / 2)
 
 
-def _shell_strip():
-    return Pos((SHELL_END - 60) / 2, 0) * Rectangle(SHELL_END + 60, 200)
+def _hatch_screws():
+    x0, x1, y = _hatch_span()
+    return [(x0 - 4.0, y), (x1 + 4.0, y)]
+
+
+def _hatch_slot(grow: float = 0.0):
+    x0, x1, y = _hatch_span()
+    return Pos((x0 + x1) / 2, y) * RectangleRounded(x1 - x0 + 2 * grow, BX.hatch_w + 2 * grow, 4 + grow)
 
 
 def forearm() -> Part:
-    """Semi-monocoque: 2.4 mm skin, perimeter wall, Warren-truss frames inside, closed by forearm_cover.
-    Solid root boss for the elbow bolts; the wrist-pitch cradle forms the tip. Servo wires run inside."""
-    t, sk, h = LK.thickness, LK.shell_skin, LK.shell_height
+    """One-piece straight box: two closed side cells run from the root bolt wells to the servo well; the corridor
+    between their spines holds the wrist cable and its spare length, reached through a hatch in the outer skin."""
+    t, h, w = LK.thickness, BX.depth, BX.wall
     outline = forearm_outline()
+    inner = outline.buffer(-w)
+    part = _soft_prism(outline, h)
     x0, x1, _, _ = CRADLE
-    part = og.plate(outline, sk)
-    part += Cylinder(25, t, align=BOT)                                                   # root boss
-    part += extrude(outline & (Pos(x1, 0) * Rectangle(2 * (x1 - x0), 200)), amount=t)       # cradle floor
-    wall = outline - og.offset(outline, -sk)
-    part += extrude(wall & _shell_strip(), amount=h)
-    inner = og.offset(outline, -sk)
-    ribs = og.truss_ribs(inner, 26, SHELL_END - 2, bays=2, member=1.8, z0=sk, height=h - sk)
-    # cable channel across the tops of the ribs (under the cover), from the elbow bore (y 0) to the cradle (y -SOFF):
-    # the ribs keep their lower 60% as shear webs, the wrist cables lie in the channel (ADR-018)
-    ch_w, ch_d = SOFF + 10.0, 6.0
-    ribs -= Pos((26 + SHELL_END) / 2, -SOFF / 2, h - ch_d) * Box(SHELL_END - 26 + 4, ch_w, ch_d + 1, align=BOT)
-    part += ribs
-    for x, y in _forearm_screws():
-        part += Pos(x, y, sk) * Cylinder(3.2, h - sk, align=BOT)
-        part -= Pos(x, y, h - 8) * Cylinder(F.m2_tap / 2, 8, align=BOT)
-    part = _link_holes(part, 0)
-    part += _cradle(A.forearm, -SOFF, t, 20)
-    # servo pocket stays clear; cable passes from the cradle into the shell
+    hx0, hx1, hy = _hatch_span()
+    c = _bolt_circle(0)
+    pairs = []
+    off = BX.hatch_w / 2 + BX.rib / 2 + 0.6
+    for s in (1, -1):
+        nw = next(q for q in c if q[0] > 0 and q[1] * s > 0)
+        bw = next(q for q in c if q[0] < 0 and q[1] * s > 0)
+        k = 27.0 / 18.0
+        a, b = (hx0 + 2, hy + s * off), (hx1 - 2, hy + s * off)
+        end = (SHELL_END + 1, -SOFF + s * 14.0)
+        wall = lambda x, s=s: (x, _forearm_centre(x) + s * (_forearm_depth(x) / 2 + 1))
+        m = ((a[0] + b[0]) / 2, a[1])
+        pairs += [(nw, (nw[0] * k, nw[1] * k)), (bw, (bw[0] * k, bw[1] * k)), (nw, a), (a, b), (b, end),
+                  (a, wall((a[0] + m[0]) / 2)), (wall((a[0] + m[0]) / 2), m), (m, wall((m[0] + b[0]) / 2)), (wall((m[0] + b[0]) / 2), b)]
+    webs = _bars(pairs, BX.rib)
+    for px, py in c:
+        webs = webs.union(_disc(px, py, BX.well_d / 2 + BX.rib))
+    webs = webs.union(_disc(0, 0, BX.opening_r + BX.rib).intersection(_strip(-300, -2)))
+    region = inner.intersection(_strip(-300, SHELL_END))
+    part = _hollow(part, region, webs, 0, "forearm")
+    # hatch and its two screw bosses
+    for px, py in _hatch_screws():
+        part += Pos(px, py, 0) * Cylinder(3.0, 9, align=BOT)
+        part -= Pos(px, py, 0) * Cylinder(F.m2_tap / 2, 8, align=BOT)
+    part -= extrude(_hatch_slot(), amount=BX.skin)
+    part = _box_joint(part, 0)
+    # servo well: 6 mm floor, walls to the old cradle height
+    cy, lw = -SOFF - DSH, SS.length + T.slip_fit
+    part += Pos(A.forearm, cy, h - 2) * _top_soft(extrude(RectangleRounded(x1 - x0, lw + 6, 4), amount=t + 20 - h + 2))
+    for dy in (-lw / 4, lw / 4):                                                              # zip-tie slots, above the box
+        part -= Pos(A.forearm, cy + dy, h + 2) * Box(60, 4, 2.5, align=BOT)
     part -= Pos(A.forearm, -SOFF, t) * servo_pocket(60)
     part -= Pos(A.forearm, -SOFF, t) * servo_seat_cuts(t, "channel")
-    part -= Pos(SHELL_END, -SOFF, t) * Box(8, 12, 8, align=BOT)
+    part -= Pos(SHELL_END - 5, -SOFF, BX.skin) * Box(13, 12, 10, align=(Align.MIN, Align.CENTER, Align.MIN))   # cable into the well
     return part
 
 
-def forearm_cover() -> Part:
-    """Bolt-on cover that closes the forearm shell into a torsion box (3 x M2 self-tapping screws)."""
-    c = og.plate(forearm_outline() & _shell_strip(), LK.cover)
-    for x, y in _forearm_screws():
-        c -= Pos(x, y, 0) * Cylinder(1.2, LK.cover, align=BOT)
-    for i in range(4):   # bolt-head access over the elbow bolts
-        loc = Location((0, 0, 0), (0, 0, 45 + 90 * i))
-        c -= loc * Pos(M.link_bolt_circle / 2, 0, 0) * Cylinder(3.3, LK.cover, align=BOT)
-    return c
+def forearm_hatch() -> Part:
+    """Snap-size lid over the cable hatch (2 x M2 x 8 self-tapping)."""
+    x0, x1, y = _hatch_span()
+    lid = og.plate(Pos((x0 + x1) / 2, y) * RectangleRounded(x1 - x0 + 15, BX.hatch_w + 4, 5), BX.hatch_t)
+    lid += Pos(0, 0, BX.hatch_t) * extrude(_hatch_slot(-0.3) - og.offset(_hatch_slot(-0.3), -1.6), amount=1.4)   # locating lip
+    for px, py in _hatch_screws():
+        lid -= Pos(px, py, 0) * Cylinder(1.2, BX.hatch_t, align=BOT)
+    return lid
 
 
 def _forearm_location(elbow_out: Location) -> Location:
     o = elbow_out.position
-    return Location(Plane(origin=(o.X, o.Y, o.Z), x_dir=(1, 0, 0), z_dir=(0, -1, 0)))
+    return Location(Plane(origin=(o.X, o.Y + BX.depth, o.Z), x_dir=(1, 0, 0), z_dir=(0, -1, 0)))
 
 
 # wrist bracket and gripper: cad/gripper.py (ADR-030)
@@ -807,13 +930,13 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["elbow_guard_lid"] = ua * gear_guard_lid()
     parts["elbow_medallion"] = ua * Pos(0, 0, -MED_SPACER) * Rot(180, 0, 0) * medallion()
     parts["elbow_med_spacers"] = ua * _med_spacers()
-    parts["upper_arm_cover"] = ua * Pos(0, 0, LK.shell_height) * upper_arm_cover()
+    parts["upper_arm_eyelet"] = ua * Pos(A.upper_arm - P.spring.arm_eyelet, 0, 0) * Rot(180, 0, 0) * upper_arm_eyelet()
     elbow_out = ua * Location((0, 0, Z_COUPLER_TOP))
 
     # forearm + wrist pitch servo
     fa = _forearm_location(elbow_out)
     parts["forearm"] = fa * forearm()
-    parts["forearm_cover"] = fa * Pos(0, 0, LK.shell_height) * forearm_cover()
+    parts["forearm_hatch"] = fa * Pos(0, 0, -BX.hatch_t) * forearm_hatch()
     t = LK.thickness
     parts["wrist_pitch_servo"] = fa * Pos(A.forearm, -SOFF, t) * sts3215()
     pitch_horn = fa * Location((A.forearm, 0, t + HORN.face))
@@ -847,10 +970,10 @@ LINKS = {   # which assembly parts ride on which link (parent order: base > pan 
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
             "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast", "shoulder_rexshaft",
             "base_retainer", "spring_cover", "shoulder_med_spacers", "shoulder_guard_lid"],
-    "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_cover", "elbow_bearing",
+    "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_eyelet", "elbow_bearing",
               "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft",
               "shoulder_retainer", "elbow_med_spacers", "elbow_guard_lid"],
-    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_cover", "wrist_pitch_servo"],
+    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_hatch", "wrist_pitch_servo"],
     "wrist": ["wrist_pitch_horn", "wrist_bracket", "wrist_roll_servo"],
     "hand": ["wrist_roll_horn", "gripper_base", "gripper_servo", "gripper_horn", "gripper_deck", "gripper_pinion", "gripper_cover"],
     "rack": ["gripper_rack_a", "gripper_finger_a"],
@@ -885,12 +1008,12 @@ def kinematics() -> dict:
         "joints": {
             "base_pan": ("pan", pt(base_loc), axis(base_loc)),
             "shoulder": ("upper", pt(up), axis(up)),
-            "elbow": ("fore", pt(ua), axis(ua)),
+            "elbow": ("fore", pt(ua), axis(fa)),   # module faces +y (ADR-032): keep the software sign (world -y)
             "wrist_pitch": ("wrist", pt(pitch_horn), axis(fa)),
             "wrist_roll": ("hand", pt(roll_horn), (1.0, 0.0, 0.0)),
         },
         "gripper": ("rack", (gy.X, gy.Y, gy.Z), 50.0),     # prismatic: jaw A direction, zero-pose opening; jaws move opening / 2 each
-        "pinions": {name: (link, joint, pt(loc * Location((CD, 0, 0))), axis(loc))
+        "pinions": {name: (link, joint, pt(loc * Location((CD, 0, 0))), axis(fa) if joint == "elbow" else axis(loc))
                     for (name, (link, joint)), loc in zip(PINIONS.items(), (base_loc, up, ua), strict=True)},
         "cord": {"guide": (0.0, P.spring.mast_y, pt(up)[2] + P.spring.anchor_above_axis),
                  "eyelet": pt(ua * Location((A.upper_arm - P.spring.arm_eyelet, 0, _eyelet_z())))},
@@ -921,9 +1044,9 @@ def all_parts() -> dict[str, Part]:
         "platter": platter(),
         "shoulder_upright": shoulder_upright(),
         "upper_arm": upper_arm(),
-        "upper_arm_cover": upper_arm_cover(),
+        "upper_arm_eyelet": upper_arm_eyelet(),
         "forearm": forearm(),
-        "forearm_cover": forearm_cover(),
+        "forearm_hatch": forearm_hatch(),
         "joint_coupler_shoulder": coupler(),
         "joint_coupler_elbow": coupler(),
         "hub_base": hub(), "hub_shoulder": hub(), "hub_elbow": hub(),

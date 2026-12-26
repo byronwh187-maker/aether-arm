@@ -122,3 +122,7 @@
 
 ## 2026-12-24 Power harness drawing (ADR-031)
 - Five-sheet set from the wall outlet to every servo: schematic, cut list, terminations, layout, tests. Splits now use lever connectors and the servo board is fed at its screw terminal. Not yet built or measured.
+
+## 2026-12-25 Straight box links, elbow flipped (ADR-032)
+- Byron approved the layout, then pointed out that the purple part's load paths had never been redesigned for it. Upper arm and forearm are now new one-piece boxes with the motors nested inside. New sheets: Arm_links_assembly.pdf. Do not print the old `x2d_day5_upper_arm` or `x2d_day6_forearm` plates.
+- Found on the way: the mass check has been optimistic all along (about 720 g beyond the shoulder, not 570 g). To confirm: weigh the old printed upper arm, bare. Predicted about 105 g; the check's model says 73 g.

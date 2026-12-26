@@ -79,14 +79,17 @@ class SimTransport(MockTransport):
     def _ratio(self, sid: int) -> float:
         return self.joints[sid]["ratio"]
 
+    def _dir(self, sid: int) -> int:
+        return self.joints[sid].get("direction", 1)          # -1: the servo faces the other way (elbow, ADR-032)
+
     def _shaft_ticks(self, sid: int) -> float:
         """Servo shaft angle in ticks, sim frame (no offset), from the joint position."""
         q = self.d.qpos[self.qadr[sid]]
         shaft = q / self.grip_r if self.joints[sid]["name"] == "gripper" else q * self._ratio(sid)
-        return CENTER + shaft / RAD_PER_TICK
+        return CENTER + self._dir(sid) * shaft / RAD_PER_TICK
 
     def _joint_from_ticks(self, sid: int, ticks: float) -> float:
-        shaft = (ticks - CENTER) * RAD_PER_TICK
+        shaft = self._dir(sid) * (ticks - CENTER) * RAD_PER_TICK
         return shaft * self.grip_r if self.joints[sid]["name"] == "gripper" else shaft / self._ratio(sid)
 
     def _servo_torque_nm(self, sid: int) -> float:
@@ -138,9 +141,10 @@ class SimTransport(MockTransport):
         s.put("present_position", round(float(self._shaft_ticks(sid) + self.offset[sid])) % TICKS_PER_TURN)
         qd = self.d.qvel[self.dadr[sid]]
         shaft_speed = qd / self.grip_r if self.joints[sid]["name"] == "gripper" else qd * self._ratio(sid)
+        shaft_speed *= self._dir(sid)
         s.put("present_speed", round(float(shaft_speed / RAD_PER_TICK)))
         tq = self._servo_torque_nm(sid) if s.get("torque_enable") == 1 else 0.0
-        s.put("present_load", round(float(max(-1000, min(1000, tq / self.stall_nm * 1000)))))
+        s.put("present_load", round(float(max(-1000, min(1000, self._dir(sid) * tq / self.stall_nm * 1000)))))
         amps = (self.no_load + abs(tq) * 100 / 9.80665 / self.kt) if s.get("torque_enable") == 1 else 0.02
         s.put("present_current", round(float(amps * 1000 / MA_PER_UNIT)))
         goal = s.get("goal_position") - self.offset[sid]

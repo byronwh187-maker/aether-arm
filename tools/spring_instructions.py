@@ -115,7 +115,7 @@ def hardware(a, g):
 def page_overview(pdf, a, g):
     size = (1500, 1400)
     keys = {"platter": BRONZE, "spring_mast": BLACK, "spring_cover": BRASS, "shoulder_upright": "#555a60",
-            "upper_arm": "#7A5BC7", "upper_arm_cover": "#9C84D8", "shoulder_guard": "#D8B24A", "shoulder_coupler": "#777777"}
+            "upper_arm": "#7A5BC7", "upper_arm_eyelet": "#9C84D8", "shoulder_guard": "#D8B24A", "shoulder_coupler": "#777777"}
     ms = [(mesh(a[k], 0.15), c, 1.0) for k, c in keys.items()]
     ms += [(mesh(a[k], 0.3), GREY, 0.25) for k in ("base_housing", "base_deck", "pod_lid")]
     ms.append((mesh(hardware(a, g)["cord"][0], 0.1), "#B03030", 1.0))
