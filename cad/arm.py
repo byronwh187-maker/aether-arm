@@ -296,26 +296,34 @@ def servo_pocket(height: float) -> Part:
     return Pos(0, -DSH, 0) * Box(SS.width + T.slip_fit, SS.length + T.slip_fit, height, align=BOT)
 
 
-def servo_seat_cuts(floor: float, cable: str = "channel") -> Part:
-    """Cuts for a floor whose top is the servo's bottom rim (servo frame, floor occupies -floor < z < 0): reliefs for
-    the output idler boss and the far-end block, a pocket under the two connectors (a channel toward -X inside the
-    floor, or a window through it), and the four PA3.0 x 5 mounting screws counterbored from below."""
+def servo_seat_cuts(floor: float) -> Part:
+    """Cuts for a link floor whose top is the servo's bottom rim (servo frame, floor occupies -floor < z < 0): reliefs for
+    the output idler boss and the far-end block, a well under the two plugs with a cable exit toward -X, and the four
+    PA3.0 x 5 mounting screws from below. No washers: 0.5 mm of washer would cost a fifth of the thread in the servo.
+    Every screw keeps a full seat (LK.servo_screw.under_head) inside a solid boss; the cable cuts go round it."""
     bw, bl, bd, by = SS.block
+    sc = LK.servo_screw
     cut = Pos(0, SOFF, -SS.idler_boss[1] - 0.5) * Cylinder(SS.idler_boss[0] / 2 + 0.6, SS.idler_boss[1] + 0.5, align=BOT)
-    cut += Pos(0, by - DSH, -bd - 0.5) * Box(bw + 1, bl + 1, bd + 0.5, align=BOT)
-    yc = SS.connectors_y - DSH - 1.5
-    if cable == "window":
-        cut += Pos(0, yc, -floor) * Box(2 * P.sled.rim_clear, 12, floor, align=BOT)
-    else:
-        dep = floor - 1.6
-        cut += Pos(0, yc, -dep) * Box(2 * P.sled.rim_clear, 12, dep, align=BOT)
-        cut += Pos(-SS.width / 2 - 3, yc, -dep) * Box(SS.width / 2 + 3, 10, dep, align=(Align.MIN, Align.CENTER, Align.MIN))
-    sc = P.sled.servo_screw
+    cut += Pos(0, by - DSH, -bd - 0.5) * Box(bw + 0.5, bl + 0.5, bd + 0.5, align=BOT)
+    dep, rc = floor - 1.6, P.sled.rim_clear
+    y0, y1 = (v - DSH for v in sc.cable_y)                    # cable exit: between the near and far screw bosses
+    wires = Pos(0, SS.connectors_y - DSH - 1.5, -dep) * Box(2 * rc, 12, dep, align=BOT)
+    wires += Pos(-SS.width / 2 - 3, (y0 + y1) / 2, -dep) * Box(SS.width / 2 + 3, y1 - y0, dep, align=(Align.MIN, Align.CENTER, Align.MIN))
+    boss = None
     for hx, hy in SS.screw_holes:
         for sx in (-1, 1):
-            c = Pos(sx * hx, hy - DSH, -floor)
+            q = Pos(sx * hx, hy - DSH, -dep) * Cylinder(sc.boss_r, dep, align=BOT)
+            boss = q if boss is None else boss + q
+    plugs = Pos(0, SS.connectors_y - DSH - 1.35, -dep) * Box(2 * sc.plug[0], sc.plug[1], dep, align=BOT)
+    cut += wires - (boss - plugs)
+    lay = 0.2
+    for hx, hy in SS.screw_holes:
+        for sx in (-1, 1):
+            c, zs = Pos(sx * hx, hy - DSH, -floor), floor - sc.under_head
             cut += c * Cylinder(sc.clearance / 2, floor, align=BOT)
-            cut += c * Cylinder(sc.head / 2, floor - sc.under_head, align=BOT)
+            cut += c * Cylinder(sc.head / 2, zs, align=BOT)
+            cut += c * Pos(0, 0, zs) * (Cylinder(sc.head / 2, lay, align=BOT) & Box(20, sc.clearance, lay, align=BOT))   # bridge in
+            cut += c * Pos(0, 0, zs) * Box(sc.clearance, sc.clearance, 2 * lay, align=BOT)                               # two steps
     return cut
 
 
@@ -567,6 +575,51 @@ def _hollow(part: Part, region, webs, clamp_x: float, name: str) -> Part:
     return part
 
 
+def ceiling_fill(name: str, clamp_x: float, open_at) -> list:
+    """Sloped (40 deg from flat) ceilings inside a link: [(z0, z1, polygon)] per 0.2 mm layer, to be added to the printed mesh. They slope in
+    from the walls until the flat left to bridge is BX.flat_bridge wide, so the hollow prints with no internal support.
+    open_at(z) is the area to keep open at that height (wire bore, cable openings). Added as a mesh (tools/build.py)
+    because the CAD kernel cannot triangulate this many steps."""
+    from shapely import maximum_inscribed_circle
+
+    z0, z1, zc, lay = BX.skin, BX.depth - BX.roof, BX.depth - BX.clamp, 0.2
+    cav, disc = CAVITIES[name], _disc(clamp_x, 0, BX.clamp_r)
+
+    def void(p, z, top):
+        out = []
+        for g in getattr(p, "geoms", [p]):
+            if g.area < 1:
+                continue
+            d = max(0.0, maximum_inscribed_circle(g).length - BX.flat_bridge / 2) - BX.ceiling_slope * (top - z)
+            out.append(g.buffer(-d, quad_segs=24) if d > 0.05 else g)
+        return unary_union(out)
+
+    out = []
+    for i in range(round((z1 - z0) / lay)):
+        z, m = z0 + i * lay, z0 + (i + 1) * lay
+        v = void(cav, m, z1)
+        if m <= zc + 1e-6:
+            v = v.difference(cav.intersection(disc).difference(void(cav.intersection(disc), m, zc)))
+        else:
+            v = v.union(disc)                     # already solid there: the clamp disc
+        f = cav.difference(v).difference(open_at(z))
+        if f.area > 0.5:
+            out.append((z, m, f))
+    return out
+
+
+def forearm_ceilings() -> list:
+    forearm()
+    cy0, cy1 = (v - DSH - SOFF for v in LK.servo_screw.cable_y)
+    from shapely.geometry import box
+
+    def keep(z):
+        r = BX.opening_r if z < BX.depth - BX.clamp - 4 else max(H.wire_bore / 2, BX.opening_r - (z - (BX.depth - BX.clamp - 4)))
+        k = _disc(0, 0, r + 0.2)
+        return k.union(box(SHELL_END - 6, cy0, SHELL_END + 4, cy1)) if z < BX.skin + 10 else k
+    return ceiling_fill("forearm", 0.0, keep)
+
+
 def _box_joint(part: Part, x: float) -> Part:
     """Bolt face to a coupler on top of the box: wire bore that opens as a 45 deg cone into a finger opening in the outer
     skin, and four driver wells. The screw seats bridge in two steps (strip, then square), so they print unsupported."""
@@ -741,6 +794,7 @@ def forearm() -> Part:
     outline = forearm_outline()
     inner = outline.buffer(-w)
     part = _soft_prism(outline, h)
+    part = part.chamfer(0.4, None, part.edges().filter_by(lambda e: abs(e.center().Z) < 1e-6))      # first layer
     x0, x1, _, _ = CRADLE
     hx0, hx1, hy = _hatch_span()
     c = _bolt_circle(0)
@@ -751,7 +805,7 @@ def forearm() -> Part:
         bw = next(q for q in c if q[0] < 0 and q[1] * s > 0)
         k = 27.0 / 18.0
         a, b = (hx0 + 2, hy + s * off), (hx1 - 2, hy + s * off)
-        end = (SHELL_END + 1, -SOFF + s * 14.0)
+        end = (SHELL_END + 1, -SOFF + (11.0 if s > 0 else -18.5))     # wide enough for a servo plug at the bay
         wall = lambda x, s=s: (x, _forearm_centre(x) + s * (_forearm_depth(x) / 2 + 1))
         m = ((a[0] + b[0]) / 2, a[1])
         pairs += [(nw, (nw[0] * k, nw[1] * k)), (bw, (bw[0] * k, bw[1] * k)), (nw, a), (a, b), (b, end),
@@ -774,8 +828,9 @@ def forearm() -> Part:
     for dy in (-lw / 4, lw / 4):                                                              # zip-tie slots, above the box
         part -= Pos(A.forearm, cy + dy, h + 2) * Box(60, 4, 2.5, align=BOT)
     part -= Pos(A.forearm, -SOFF, t) * servo_pocket(60)
-    part -= Pos(A.forearm, -SOFF, t) * servo_seat_cuts(t, "channel")
-    part -= Pos(SHELL_END - 5, -SOFF, BX.skin) * Box(13, 12, 10, align=(Align.MIN, Align.CENTER, Align.MIN))   # cable into the well
+    part -= Pos(A.forearm, -SOFF, t) * servo_seat_cuts(t)
+    cy0, cy1 = (v - DSH - SOFF for v in LK.servo_screw.cable_y)
+    part -= Pos(SHELL_END - 5, (cy0 + cy1) / 2, BX.skin) * Box(8.6, cy1 - cy0, 10, align=(Align.MIN, Align.CENTER, Align.MIN))   # cable into the well
     return part
 
 

@@ -23,7 +23,8 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 | `p2s_day4_base_deck` | P2S | PLA (bronze) | 0.2 mm, 3 walls, 20% |
 | `x2d_day4_turntable` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid |
 | `x2d_day5_shoulder` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid, supports on for the foot |
-| `x2d_day5_arm_links` | X2D | PETG-CF | upper arm, forearm, spring post (ADR-032). 0.2 mm, 5 walls, 25% gyroid, **no supports** |
+| `x2d_day5_arm_links` | X2D | PETG-CF | upper arm, spring post (ADR-032). 0.2 mm, 5 walls, 25% gyroid, **no supports** |
+| `x2d_forearm` | X2D | PETG-CF | forearm (ADR-034). 0.2 mm, 5 walls, 25% gyroid, **supports off** |
 | `x2d_day5_elbow_drive` | X2D | PETG-CF | elbow coupler, hub, top hat. 0.2 mm, 5 walls, 40%. Skip if already printed |
 | `p2s_day5_forearm_hatch` | P2S | PLA, brass | 0.2 mm, 3 walls, 20% |
 | `x2d_day6_wrist_gripper` | X2D | PETG-CF | wrist bracket, gripper base, rail deck. 0.2 mm, 5 walls, 40% gyroid, no supports |
@@ -45,7 +46,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | guard_shoulder, guard_elbow (rings) + guard_lid_shoulder, guard_lid_elbow | P2S, day5_brass_trim | PLA, brass | ring: skirt top down, posts up; lid: flat, bosses up; 0.2 mm, 4 walls, 20% | no inserts: ring 3 M3 × 12 from the back into the posts; lid 3 M3 × 10 down into the ring (ADR-029) |
 | medallion_shoulder, medallion_elbow, medallion_spacers | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 10 countersunk each, through 3 printed 3 mm spacers (they stand the medallion over the retainer flange, ADR-027) |
 | upper_arm, upper_arm_eyelet (spring post) | X2D, day5_arm_links | PETG-CF, black | outer face down, 0.2 mm, 5 walls, 25% gyroid, no supports | 5 M3 inserts in the outer face (2 post, 3 medallion); 4 M3 × 10 to the shoulder; 2 M3 × 10 for the post; 3 M3 × 12 guard ring |
-| forearm | X2D, day5_arm_links | PETG-CF, black | as above | no inserts; 4 M3 × 10 elbow bolts; 4 PA3.0 × 5 (with the servo) |
+| forearm | X2D, x2d_forearm | PETG-CF, black | as above | no inserts; 4 M3 × 10 elbow bolts; 4 PA3.0 × 5 (with the servo) |
 | forearm_hatch | P2S, day5_forearm_hatch | PLA, brass | 0.2 mm, 3 walls, 20% | 2 M2 × 8 self-tapping |
 | wrist_bracket, gripper_base, gripper_deck | X2D, day6_wrist_gripper | PETG-CF, black | 0.2 mm, 5 walls, 40% | bracket: 4 M3 × 6 + 4 PA3.0 × 5 (with the servos); base: 4 M3 inserts, 4 M3 × 8, 2 PA3.0 × 5; deck: 4 M3 × 8 countersunk (ADR-030) |
 | gripper pinion, racks, fingers, cover | P2S, day6_gripper + day6_gripper_cover | PETG, black; cover brass PLA | 0.16 mm, 5 walls | racks: 2 M3 inserts each; pinion: 4 M3 × 6 (with the servo); fingers: 4 M3 × 8; cover: 2 M3 × 8 countersunk |

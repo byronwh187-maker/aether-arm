@@ -40,7 +40,7 @@ PLATES = {
     "p2s_day4_feet": [f"foot_{i + 1}" for i in range(6)],
     "x2d_day4_turntable": ["platter", "spring_mast", "base_coupler_tube", "hub_base", "retainer_base", "pan_stop"],
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "retainer_shoulder"],
-    "x2d_day5_arm_links": ["upper_arm", "forearm", "upper_arm_eyelet"],          # ADR-032: both links on one plate
+    "x2d_day5_arm_links": ["upper_arm", "upper_arm_eyelet"],                     # ADR-032; the forearm has its own plate: x2d_forearm (ADR-034)
     "x2d_day5_elbow_drive": ["joint_coupler_elbow", "hub_elbow", "retainer_elbow"],
     "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow", "medallion_spacers"],
     "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow"],
@@ -149,6 +149,9 @@ def main() -> int:
         for n, p in pack(names, parts, bed):
             mesher.add_shape(p, linear_deflection=0.02, angular_deflection=0.1, part_number=n)
         mesher.write(str(OUT / "plates" / f"{plate}.3mf"))
+
+    from tools.print_mesh import write_forearm
+    write_forearm()                    # adds the sloped ceilings, rewrites its STL and x2d_forearm.3mf
 
     with open(OUT / "parts.csv", "w", newline="") as f:
         w = csv.writer(f)

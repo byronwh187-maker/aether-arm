@@ -129,3 +129,7 @@
 
 ## 2026-12-25 Carry foam designed (ADR-033)
 - Seven-layer cut-foam insert for an 18 in duffel; files in `out/carry/` from `tools/carry_foam.py`. Not ordered or tested. Measure the folded, finished arm before ordering.
+
+## 2026-12-26 New arm links printed
+- Byron: generally happy with the stiffness. The hollow box needed internal tree supports, some hard to remove. One forearm servo hole was a plain through hole and the seats looked thin.
+- Cause and fix: ADR-034. New forearm file `x2d_forearm.3mf`. The printed upper arm, sleds and other parts are unaffected.

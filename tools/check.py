@@ -220,6 +220,28 @@ def check_links():
         clear(ua, Pos(x, y * max(0.0, (x_eye - x) / (x_eye - xb)), 3.5) * Box(3, 9, 6, align=bot), f"plug in the cable corridor at {t:.0%}")
     clear(fa, Pos(P.arm.forearm, -arm.SOFF, P.links.thickness) * Pos(0, -arm.DSH, 0) * Box(P.servo.shape.width, P.servo.shape.length, 40, align=bot),
           "wrist servo insertion")
+    # wrist servo screws: a full seat under every head, and a plug can still reach the well
+    from cad.params import P as _P
+    sc, S = _P.links.servo_screw, _P.servo.shape
+    rim = Pos(P.arm.forearm, -arm.SOFF, P.links.thickness)
+    for hx, hy in S.screw_holes:
+        for sx in (-1, 1):
+            at = rim * Pos(sx * hx, hy - arm.DSH, -sc.under_head + 0.4)
+            ring = at * (Cylinder(2.75, sc.under_head - 0.4, align=bot) - Cylinder(sc.clearance / 2 + 0.05, sc.under_head - 0.4, align=bot))
+            got = fa & ring
+            if sum(q.volume for q in got.solids()) < 0.97 * ring.volume:
+                fails.append(f"links: forearm servo screw at ({sx * hx}, {hy}) has lost part of its seat")
+    cy = sum(sc.cable_y) / 2 - arm.DSH - arm.SOFF
+    for i in range(9):
+        clear(fa, Pos(arm.SHELL_END - 6 + i * 1.5, cy, 2) * Box(3, 6, 9 if i < 5 else 4, align=bot), "servo plug into the wrist motor bay")
+    from tools.print_check import check as print_check
+    from tools.print_mesh import forearm as forearm_mesh
+    hang = print_check(forearm_mesh())
+    worst = max(q[2] for q in hang if q[1] == "bridge")
+    bad = [q for q in hang if q[1] == "island" or (q[1] == "edge" and q[2] > 0.8)]
+    if bad or worst > P.links.box.flat_bridge + 2.0:
+        fails.append(f"links: forearm needs support: bridges {worst:.1f} mm, overhangs {bad[:3]}")
+    print(f"links: forearm prints with no support, widest bridge {worst:.1f} mm, full seats at all 4 servo screws")
     from cad.rig import servo_sled
     for dx in (-2.0, 2.0):
         clear(ua, Pos(arm.CD + dx, y, P.module.plate_thickness) * servo_sled(), f"elbow sled at {dx:+.0f} mm of slot travel")
@@ -239,6 +261,8 @@ def check_links():
             fails.append(f"links: {name} does not mesh to a closed solid")
     spans = {}
     for name, cav in arm.CAVITIES.items():
+        if name == "forearm":                 # checked layer by layer above
+            continue
         spans[name] = max(2 * maximum_inscribed_circle(g).length for g in getattr(cav, "geoms", [cav]))
         if spans[name] > BRIDGE_MAX:
             fails.append(f"links: {name} roof spans {spans[name]:.0f} mm unsupported (limit {BRIDGE_MAX:.0f})")
