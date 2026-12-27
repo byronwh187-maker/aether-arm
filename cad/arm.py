@@ -31,6 +31,7 @@ from build123d import (
     extrude,
     revolve,
     Axis,
+    loft,
     make_face,
     mirror,
 )
@@ -575,11 +576,12 @@ def _hollow(part: Part, region, webs, clamp_x: float, name: str) -> Part:
     return part
 
 
-def ceiling_fill(name: str, clamp_x: float, open_at) -> list:
+def ceiling_fill(name: str, clamp_x: float, open_at, through=None) -> list:
     """Sloped (40 deg from flat) ceilings inside a link: [(z0, z1, polygon)] per 0.2 mm layer, to be added to the printed mesh. They slope in
     from the walls until the flat left to bridge is BX.flat_bridge wide, so the hollow prints with no internal support.
     open_at(z) is the area to keep open at that height (wire bore, cable openings). Added as a mesh (tools/build.py)
-    because the CAD kernel cannot triangulate this many steps."""
+    because the CAD kernel cannot triangulate this many steps.
+    through: area where a channel runs on past the clamp disc, so no slope is hung across it from the disc's open edge."""
     from shapely import maximum_inscribed_circle
 
     z0, z1, zc, lay = BX.skin, BX.depth - BX.roof, BX.depth - BX.clamp, 0.2
@@ -599,7 +601,8 @@ def ceiling_fill(name: str, clamp_x: float, open_at) -> list:
         z, m = z0 + i * lay, z0 + (i + 1) * lay
         v = void(cav, m, z1)
         if m <= zc + 1e-6:
-            v = v.difference(cav.intersection(disc).difference(void(cav.intersection(disc), m, zc)))
+            under = cav.intersection(disc if through is None else disc.union(through))
+            v = v.difference(cav.intersection(disc).difference(void(under, m, zc)))
         else:
             v = v.union(disc)                     # already solid there: the clamp disc
         f = cav.difference(v).difference(open_at(z))
@@ -610,14 +613,15 @@ def ceiling_fill(name: str, clamp_x: float, open_at) -> list:
 
 def forearm_ceilings() -> list:
     forearm()
-    cy0, cy1 = (v - DSH - SOFF for v in LK.servo_screw.cable_y)
+    cy0, cy1 = TR.exit_y
     from shapely.geometry import box
 
     def keep(z):
         r = BX.opening_r if z < BX.depth - BX.clamp - 4 else max(H.wire_bore / 2, BX.opening_r - (z - (BX.depth - BX.clamp - 4)))
         k = _disc(0, 0, r + 0.2)
-        return k.union(box(SHELL_END - 6, cy0, SHELL_END + 4, cy1)) if z < BX.skin + 10 else k
-    return ceiling_fill("forearm", 0.0, keep)
+        return k.union(box(SHELL_END - 6, cy0, SHELL_END + 4, cy1)) if z < LK.thickness + TR.relief + 1 else k
+    x0, _, y = _hatch_span()
+    return ceiling_fill("forearm", 0.0, keep, through=box(8, y - TR.width / 2, x0 + 12, y + TR.width / 2))
 
 
 def _box_joint(part: Part, x: float) -> Part:
@@ -760,6 +764,7 @@ def _forearm_centre(x: float) -> float:
     return -SOFF * (x / A.forearm) ** 2
 
 
+TR = LK.trough                          # ADR-036: lay-in wire channel
 CRADLE = (A.forearm - (SW + T.slip_fit) / 2 - 3, A.forearm + (SW + T.slip_fit) / 2 + 3,
           -SOFF - (SL + T.slip_fit) / 2 - 3, -SOFF + (SL + T.slip_fit) / 2 + 3)
 SHELL_END = CRADLE[0]                    # the closed box runs from the root to the servo well
@@ -778,13 +783,47 @@ def _hatch_span():
 
 
 def _hatch_screws():
+    """Cover posts, all outside the wire channel: behind the elbow bore, one in each side truss, one beside the wrist bay."""
     x0, x1, y = _hatch_span()
-    return [(x0 - 4.0, y), (x1 + 4.0, y)]
+    k = TR.width / 2 + BX.rib + TR.post_r - 0.6
+    xm = (x0 + x1) / 2
+    return [(-16.4, 0.0), (xm, y + k), (xm, y - k), (103.0, 5.2)]
 
 
-def _hatch_slot(grow: float = 0.0):
+def _servo_screws_xy():
+    return [(A.forearm + sx * hx, hy - DSH - SOFF) for hx, hy in SS.screw_holes for sx in (-1, 1)]
+
+
+def _trough_slot():
+    """Opening in the outer skin, elbow bore to wrist bay (polygon). The lay-in path for wires and plugs."""
+    from shapely.geometry import Polygon
     x0, x1, y = _hatch_span()
-    return Pos((x0 + x1) / 2, y) * RectangleRounded(x1 - x0 + 2 * grow, BX.hatch_w + 2 * grow, 4 + grow)
+    s, r = TR.slot / 2, TR.root_slot / 2
+    e0, e1 = TR.exit_y
+    p = Polygon([(0, r), (16, r - 0.8), (x0, y + s), (x1, y + s), (SHELL_END, e1), (SHELL_END + 3, e1), (SHELL_END + 3, e0), (SHELL_END - 3, e0),
+                 (x1, y - s), (x0, y - s), (16, -r), (0, -r)])
+    return og.rounded(p.union(_disc(0, 0, BX.opening_r)), concave=3, convex=1.0)
+
+
+def _bay_window():
+    """Hole through the servo floor under the two plugs, clear of the four screw bosses."""
+    from shapely.geometry import box
+    hw, y0, y1 = TR.window
+    w = box(A.forearm - hw, y0, A.forearm + hw, y1)
+    for x, y in _servo_screws_xy():
+        w = w.difference(_disc(x, y, LK.servo_screw.boss_r))
+    return og.rounded(w, concave=1.0, convex=2.0)
+
+
+def _wire_gate(x0: float, x1: float, ys, edge: float, out: int) -> Part:
+    """Doorway for wires under the servo's rim: LK.thickness high, haunched corners (no support), and a 45 deg relief on
+    the lintel at x = edge so no square corner bears on the wire."""
+    y0, y1 = ys
+    t, k, r = LK.thickness, TR.haunch, TR.relief
+    prof = Plane.YZ * make_face(Polyline((y0, -1), (y1, -1), (y1, t - k), (y1 - k, t), (y0 + k, t), (y0, t - k), close=True))
+    g = Pos(x0, 0, 0) * extrude(prof, amount=x1 - x0)
+    tri = Plane.XZ * make_face(Polyline((edge + out * 0.2, t - 0.2), (edge + out * 0.2, t + r + 0.2), (edge - out * r, t), (edge - out * r, t - 0.2), close=True))
+    return g + Pos(0, (y0 + y1) / 2, 0) * extrude(tri, amount=(y1 - y0) / 2 - k, both=True)
 
 
 def forearm() -> Part:
@@ -799,7 +838,7 @@ def forearm() -> Part:
     hx0, hx1, hy = _hatch_span()
     c = _bolt_circle(0)
     pairs = []
-    off = BX.hatch_w / 2 + BX.rib / 2 + 0.6
+    off = TR.width / 2 + BX.rib / 2
     for s in (1, -1):
         nw = next(q for q in c if q[0] > 0 and q[1] * s > 0)
         bw = next(q for q in c if q[0] < 0 and q[1] * s > 0)
@@ -816,11 +855,11 @@ def forearm() -> Part:
     webs = webs.union(_disc(0, 0, BX.opening_r + BX.rib).intersection(_strip(-300, -2)))
     region = inner.intersection(_strip(-300, SHELL_END))
     part = _hollow(part, region, webs, 0, "forearm")
-    # hatch and its two screw bosses
+    # cover posts, outside the wire channel; the outer skin is open along the channel
     for px, py in _hatch_screws():
-        part += Pos(px, py, 0) * Cylinder(3.0, 9, align=BOT)
+        part += Pos(px, py, 0) * Cylinder(TR.post_r, TR.post_h, align=BOT)
         part -= Pos(px, py, 0) * Cylinder(F.m2_tap / 2, 8, align=BOT)
-    part -= extrude(_hatch_slot(), amount=BX.skin)
+    part -= og.prism(_trough_slot(), BX.skin + 1, -1)
     part = _box_joint(part, 0)
     # servo well: 6 mm floor, walls to the old cradle height
     cy, lw = -SOFF - DSH, SS.length + T.slip_fit
@@ -829,19 +868,50 @@ def forearm() -> Part:
         part -= Pos(A.forearm, cy + dy, h + 2) * Box(60, 4, 2.5, align=BOT)
     part -= Pos(A.forearm, -SOFF, t) * servo_pocket(60)
     part -= Pos(A.forearm, -SOFF, t) * servo_seat_cuts(t)
-    cy0, cy1 = (v - DSH - SOFF for v in LK.servo_screw.cable_y)
-    part -= Pos(SHELL_END - 5, (cy0 + cy1) / 2, BX.skin) * Box(8.6, cy1 - cy0, 10, align=(Align.MIN, Align.CENTER, Align.MIN))   # cable into the well
+    part -= og.prism(_bay_window(), t + 1, -1)                                                 # plugs go in from outside
+    part -= _wire_gate(SHELL_END - 6, A.forearm - TR.window[0] + 1, TR.exit_y, SHELL_END, -1)
+    part -= _wire_gate(A.forearm + TR.window[0] - 1, CRADLE[1] + 2, TR.tip_y, CRADLE[1] + 0.4, 1)    # wrist lead leaves at the tip
     return part
 
 
+def _cover_outline():
+    from shapely.geometry import box
+    hw, y0, y1 = TR.window
+    p = _trough_slot().buffer(2.0).union(_disc(0, 0, BX.opening_r + 1.6))
+    p = p.union(box(SHELL_END - 6, TR.exit_y[0] - 2, A.forearm + hw + 1.5, y1 + 2)).union(box(A.forearm, TR.tip_y[0] - 2.4, CRADLE[1] - 0.6, TR.tip_y[1] + 2.4))
+    for x, y in _hatch_screws():
+        p = p.union(_disc(x, y, TR.tab_r))
+    for x, y in _bolt_circle(0):                                 # keep the elbow bolts' driver wells open
+        p = p.difference(_disc(x, y, BX.well_d / 2 + 0.3))
+    return og.rounded(p, concave=3.0, convex=1.2).intersection(forearm_outline().buffer(-0.8))
+
+
 def forearm_hatch() -> Part:
-    """Snap-size lid over the cable hatch (2 x M2 x 8 self-tapping)."""
-    x0, x1, y = _hatch_span()
-    lid = og.plate(Pos((x0 + x1) / 2, y) * RectangleRounded(x1 - x0 + 15, BX.hatch_w + 4, 5), BX.hatch_t)
-    lid += Pos(0, 0, BX.hatch_t) * extrude(_hatch_slot(-0.3) - og.offset(_hatch_slot(-0.3), -1.6), amount=1.4)   # locating lip
+    """Cover over the whole wire channel (4 x M2 x 8 self-tapping). z = 0 is the forearm's outer face, the cover stands
+    toward -z: a flat plate and a raised blister over the wrist servo's plugs. Prints inner face down, no support."""
+    from shapely.geometry import box
+    hw, y0, y1 = TR.window
+    t, d = BX.hatch_t, TR.bulge
+    c = Pos(0, 0, -t) * og.prism(_cover_outline(), t)
+    bx0, bx1 = SHELL_END - 7, CRADLE[1] - 1.0                    # blister runs out open at the tip for the wrist lead
+    by0, by1 = TR.exit_y[0] + 0.4, y1 - 0.8
+
+    def frustum(g, z0, z1):                                      # 45 deg sides, open tip
+        k = z1 - z0
+        x0, x1, ya, yb = g
+        lo = Pos((x0 + x1) / 2, (ya + yb) / 2, 0) * Rectangle(x1 - x0, yb - ya)
+        hi = Pos((x0 + k + x1) / 2, (ya + yb) / 2, k) * Rectangle(x1 - x0 - k, yb - ya - 2 * k)
+        return Pos(0, 0, -z0) * Pos(0, 0, 0) * (Rot(180, 0, 0) * Pos(0, -(ya + yb), 0) * loft([lo, hi]))
+    w = 1.2
+    cut_y = (TR.tip_y[0], TR.tip_y[1])
+    main = (bx0, A.forearm + hw + 1.0, by0, by1)
+    mouth = (A.forearm, bx1, cut_y[0], cut_y[1])
+    c += (frustum((main[0] - w, main[1] + w, main[2] - w, main[3] + w), 0.0, d + t)
+          + frustum((mouth[0], mouth[1], mouth[2] - w, mouth[3] + w), 0.0, d + t)) & (Pos(0, 0, -20) * og.prism(_cover_outline().union(box(*[main[0] - w, main[2] - w, main[1] + w, main[3] + w])), 20))
+    c -= frustum(main, -0.01, d) + frustum((mouth[0], mouth[1] + 2, mouth[2], mouth[3]), -0.01, d)
     for px, py in _hatch_screws():
-        lid -= Pos(px, py, 0) * Cylinder(1.2, BX.hatch_t, align=BOT)
-    return lid
+        c -= Pos(px, py, -t - 1) * Cylinder(1.2, t + 2, align=BOT)
+    return c
 
 
 def _forearm_location(elbow_out: Location) -> Location:
@@ -994,7 +1064,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     # forearm + wrist pitch servo
     fa = _forearm_location(elbow_out)
     parts["forearm"] = fa * forearm()
-    parts["forearm_hatch"] = fa * Pos(0, 0, -BX.hatch_t) * forearm_hatch()
+    parts["forearm_hatch"] = fa * forearm_hatch()
     t = LK.thickness
     parts["wrist_pitch_servo"] = fa * Pos(A.forearm, -SOFF, t) * sts3215()
     pitch_horn = fa * Location((A.forearm, 0, t + HORN.face))

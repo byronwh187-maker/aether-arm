@@ -24,7 +24,7 @@ Before day 4, finish days 1 and 2 (coupons and gear rig, see `print-guide.md`). 
 | `x2d_day4_turntable` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid |
 | `x2d_day5_shoulder` | X2D | PETG-CF | 0.2 mm, 5 walls, 30% gyroid, supports on for the foot |
 | `x2d_day5_arm_links` | X2D | PETG-CF | upper arm, spring post (ADR-032). 0.2 mm, 5 walls, 25% gyroid, **no supports** |
-| `x2d_forearm` | X2D | PETG-CF | forearm (ADR-034). 0.2 mm, 5 walls, 25% gyroid, **supports off** |
+| `x2d_forearm` | X2D | PETG-CF | forearm (ADR-034, ADR-036). 0.2 mm, 5 walls, 25% gyroid, **supports off** |
 | `x2d_day5_elbow_drive` | X2D | PETG-CF | elbow coupler, hub, top hat. 0.2 mm, 5 walls, 40%. Skip if already printed |
 | `p2s_day5_forearm_hatch` | P2S | PLA, brass | 0.2 mm, 3 walls, 20% |
 | `x2d_day6_wrist_gripper` | X2D | PETG-CF | wrist bracket, gripper base, rail deck. 0.2 mm, 5 walls, 40% gyroid, no supports |
@@ -47,7 +47,7 @@ Use the X2D's second nozzle for brass-colored PLA accents if you want the steamp
 | medallion_shoulder, medallion_elbow, medallion_spacers | P2S, day5_brass_trim | PLA, brass (ironing on) | 0.16 mm, 3 walls | 3 M3 × 10 countersunk each, through 3 printed 3 mm spacers (they stand the medallion over the retainer flange, ADR-027) |
 | upper_arm, upper_arm_eyelet (spring post) | X2D, day5_arm_links | PETG-CF, black | outer face down, 0.2 mm, 5 walls, 25% gyroid, no supports | 5 M3 inserts in the outer face (2 post, 3 medallion); 4 M3 × 10 to the shoulder; 2 M3 × 10 for the post; 3 M3 × 12 guard ring |
 | forearm | X2D, x2d_forearm | PETG-CF, black | as above | no inserts; 4 M3 × 10 elbow bolts; 4 PA3.0 × 5 (with the servo) |
-| forearm_hatch | P2S, day5_forearm_hatch | PLA, brass | 0.2 mm, 3 walls, 20% | 2 M2 × 8 self-tapping |
+| forearm_hatch (channel cover) | P2S, day5_forearm_hatch | PLA, brass | inner face down, 0.2 mm, 3 walls, 20%, no supports | 4 M2 × 8 self-tapping |
 | wrist_bracket, gripper_base, gripper_deck | X2D, day6_wrist_gripper | PETG-CF, black | 0.2 mm, 5 walls, 40% | bracket: 4 M3 × 6 + 4 PA3.0 × 5 (with the servos); base: 4 M3 inserts, 4 M3 × 8, 2 PA3.0 × 5; deck: 4 M3 × 8 countersunk (ADR-030) |
 | gripper pinion, racks, fingers, cover | P2S, day6_gripper + day6_gripper_cover | PETG, black; cover brass PLA | 0.16 mm, 5 walls | racks: 2 M3 inserts each; pinion: 4 M3 × 6 (with the servo); fingers: 4 M3 × 8; cover: 2 M3 × 8 countersunk |
 | feet × 6 | P2S, day4_feet | TPU if you have it, else PETG | flat face down, peg up, 0.2 mm, 100% | press in by hand; optional 10 mm rubber bumpers in the recess |
@@ -113,7 +113,7 @@ Pinch point: keep fingers out from under the servo while it's being screwed in. 
 ## Day 6: forearm, wrist and gripper (about 4 h of printing)
 
 1. Print the wrist and gripper plates (the forearm is on the arm links plate).
-2. **(kids)** Feed the wrist cable (W4) through the elbow bore into the forearm's round opening and along the corridor to the motor bay. Bolt the forearm to the elbow coupler: 4 M3 × 10 down the deep wells. Centre the wrist-pitch servo, plug it in, then lower it into its bay from the inside, output shaft toward the arm's centre line. 4 PA3.0 × 5 from the outer face. Fold the spare cable into the corridor and fit the brass hatch (2 M2 × 8, snug). **Pinch point:** the forearm folds past the shoulder.
+2. **(kids)** Feed the wrist cable (W4) through the elbow bore and out of the forearm's round opening. Bolt the forearm to the elbow coupler: 4 M3 × 10 down the deep wells. Centre the wrist-pitch servo and lower it into its bay from the inside with no wires under it, output shaft toward the arm's centre line. 4 PA3.0 × 5 from the outer face. From outside, push W4 and the wrist-roll lead (W5) into the servo through the window; W5 leaves at the tip. Lay W4 and its spare length in the open channel and fit the brass cover (4 M2 × 8, snug), with no wire under its edge (ADR-036). **Pinch point:** the forearm folds past the shoulder.
 3. Build the wrist and gripper on the bench, following `Gripper_assembly.pdf` (ADR-030): roll servo in the bracket (4 PA3.0 × 5), gripper base on its horn (4 M3 × 8 from inside the box), gripper servo, rail deck (4 M3 × 8 countersunk, flush).
 4. **(kids)** Slide the two racks in from opposite sides until each thick end sticks out 14 mm past the deck. Drop the pinion between them, nudge until it lines up with the horn, 4 M3 × 6. Brass cover, then the fingers (2 M3 × 8 each). **Pinch point:** racks and pinion; unplug 12 V first and keep the cover on. Last, bolt the bracket to the wrist-pitch horn (4 M3 × 6).
 5. First powered test: one joint at a time with `aether servo jog <joint> 5`, payload off, 12 V supply current-limited to 1 A where possible. The countdown before each move is the cue for everyone to step back.
@@ -142,7 +142,7 @@ The diagram is in `out/electrical/harness.svg` (`aether harness` regenerates it)
 2. **Board:** set the Bus Servo Adapter (A) jumper to **B**, then press the board down into its cradle on the base floor until both side latches click. No screws. USB-C to the Pi through the bulkhead opening.
 3. **Chain A (kids, adult cuts):** board port 1 to the base servo (300 mm cable W1). About 6 cm from the board end, an adult cuts **only the red wire** and puts its two ends in the INA219's VIN+ (board side) and VIN- (servo side). Black and white stay uncut. Then the base servo's second port to the shoulder servo (300 mm, W2), up through the base bore.
 4. **Chain B (kids, adult checks):** board port 2 to the elbow servo with the 900 mm cable (W3). Its red wire is looped through the second INA219 the same way. It feeds up through the base bore, out of the shoulder's medallion notch, through the shoulder bore, along the corridor inside the upper arm, and out of the slot under the elbow servo, where it plugs in from outside. Then:
-   - Elbow to wrist pitch: 900 mm (W4), through the elbow bore into the forearm. Fold the spare into the corridor behind the hatch.
+   - Elbow to wrist pitch: 900 mm (W4), through the elbow bore into the forearm. Fold the spare into the channel under the cover.
    - Wrist pitch to roll: the servo's own 150 mm lead (W5).
    - Roll to gripper: 300 mm (W6).
 5. **Tie-downs:** zip-tie each cable to the anchors as you go: two on the base floor, two on the bay floor, one at the two slots beside the upper arm's shoulder opening. In the forearm, the hatch keeps the cable in its corridor.

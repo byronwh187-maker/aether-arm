@@ -137,3 +137,8 @@
 ## 2026-12-26 Fan lid designed (ADR-035)
 - Byron: the new forearm looks to have fixed the servo screw seats; holes on the wrist side still seem large. They are 3.4 mm in the wrist bracket, now 3.2 mm in CAD for the next print.
 - Byron asked for the CanaKit fan in the lid with airflow over the Pi's chip. New three-part lid with a duct; print files `p2s_day4_pod_lid`, `p2s_day4_pod_crown`, `p2s_day4_fan_gauge`; sheets in Fan_lid_assembly.pdf. Not printed or measured yet.
+
+## 2026-12-27 Forearm wires would not go through
+- Byron: no clear path for the servo wires; tapered web and the hatch screw posts take the space; a wire was pinched under the servo.
+- Cause: two hatch posts in the middle of the channel (about 5 mm each side, plug 8.9 to 9.9 mm wide); the ADR-034 sloped ceiling narrowed the top of the channel to 5 mm and hung a fin across it near the elbow; only 4.4 mm of height under the servo.
+- Fix: ADR-036. New `x2d_forearm.3mf` and `p2s_day5_forearm_hatch.3mf` (a pair). Sled wire exits enlarged too (`x2d_sleds.3mf`). Not printed yet.

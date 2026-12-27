@@ -91,7 +91,7 @@ def main():
             "- Cables run between the spines, from the shoulder opening to the slot under the elbow motor."], width=88)
         y = notes(ax, 0.92, y - 0.02, "FOREARM", [
             "- The same box. Two closed side cells run from the elbow screws to the wrist motor bay.",
-            "- The middle corridor holds the wrist cable and its spare length, behind a hatch.",
+            "- The middle channel (19 mm wide) is open to the outside: wires are laid in, not threaded. One cover closes it (ADR-036).",
             "- The wrist motor faces back toward the centre line: the gripper sits 31 mm off centre (was 164 mm)."], width=88)
         y = notes(ax, 0.92, y - 0.02, "PRINT (X2D, black PETG-CF)", [
             "- As placed on the plate: outer face down. NO supports.",
@@ -144,15 +144,15 @@ def main():
              ((fa_screws[3][0], fy_in + 58, fa_screws[3][1]), "3", "4 x M3 x 10 down the deep wells into the coupler"),
              ((wr[0], a["wrist_pitch_servo"].center().Y - 55, el[2] - 10), "4", "Wrist-pitch motor (ID 4), dropped in from the inside, output shaft facing the centre line"),
              ((wr[0] + 10.25, fy_out + 26, el[2] - arm.SOFF - arm.DSH + 4), "5", "4 factory PA3 x 5 motor screws, from the outer face"),
-             ((62, a["forearm_hatch"].center().Y + 30, el[2] - 3), "6", "Cable hatch (brass PLA)"),
-             ((hs[1][0], fy_out + 50, hs[1][1]), "7", "2 x M2 x 8 self-tapping. Snug only")],
+             ((62, a["forearm_hatch"].center().Y + 30, el[2] - 3), "6", "Channel cover (brass PLA)"),
+             ((hs[1][0], fy_out + 50, hs[1][1]), "7", "4 x M2 x 8 self-tapping. Snug only")],
             (0.55, 1.0, 0.45), "al_ex_fa.png",
             [("ORDER", ["1. Lead W4 from the elbow motor through the tower slot and the hollow elbow joint.",
-                        "2. Pull it into the forearm through the round opening, then along the corridor to the wrist motor bay.",
+                        "2. Pull it out through the forearm's round opening.",
                         "3. Bolt the forearm to the elbow coupler, level (zero pose).",
-                        "4. Plug in the wrist motor BEFORE pushing it down into its bay.",
-                        "5. Fold the spare W4 cable into the corridor in flat zig-zags. Leave a 40 mm loop at the elbow.",
-                        "6. Hatch on. Turn the elbow by hand through its range; nothing should tug."]),
+                        "4. Wrist motor into its bay with NO wires under it, 4 factory screws. Then push both plugs in from outside, through the window. The lead to the roll motor leaves at the tip.",
+                        "5. Fold the spare W4 cable into the channel in flat zig-zags. Leave a 40 mm loop at the elbow.",
+                        "6. Cover on last, no wire under its edge. Turn the elbow by hand through its range; nothing should tug."]),
              ("REUSE", ["The printed elbow coupler, hub, top hat, guards, medallion and gripper parts all still fit.",
                         "Not used any more: upper_arm_cover and forearm_cover."])])
 

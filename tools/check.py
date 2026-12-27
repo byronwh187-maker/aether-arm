@@ -254,9 +254,28 @@ def check_links():
             got = fa & ring
             if sum(q.volume for q in got.solids()) < 0.97 * ring.volume:
                 fails.append(f"links: forearm servo screw at ({sx * hx}, {hy}) has lost part of its seat")
-    cy = sum(sc.cable_y) / 2 - arm.DSH - arm.SOFF
-    for i in range(9):
-        clear(fa, Pos(arm.SHELL_END - 6 + i * 1.5, cy, 2) * Box(3, 6, 9 if i < 5 else 4, align=bot), "servo plug into the wrist motor bay")
+    # ADR-036 lay-in wire channel, checked on the final printed mesh (sloped ceilings included): a 9 x 8 mm bundle lies in it
+    # from the elbow bore to the wrist bay, both plugs go in from outside, and the way under the servo is 8 mm high or more
+    from shapely.geometry import LineString, box
+
+    from tools.print_check import layers
+    from tools.print_mesh import forearm as _fm
+    slot, tr = arm._trough_slot(), P.links.trough
+    mesh = _fm(fa)
+    x0, x1, hy = arm._hatch_span()
+    lane = LineString([(0, 0), (x0, hy), (x1, hy), (arm.SHELL_END, sum(tr.exit_y) / 2), (P.arm.forearm, sum(tr.exit_y) / 2)]).buffer(4.5, cap_style="flat")
+    plugs = box(P.arm.forearm - 8.4, -18.6, P.arm.forearm + 8.4, -12.9)
+    for z, solid in layers(mesh):
+        if z < 4.8 and solid.intersection(lane).area > 0.3:
+            fails.append(f"links: forearm wire channel blocked at z {z:.1f}")
+        if z < bx.skin + 6.2 and solid.intersection(lane.intersection(box(-50, -50, 104, 50))).area > 0.3:
+            fails.append(f"links: forearm wire channel under 8 mm deep at z {z:.1f}")
+        if z < 5.9 and solid.intersection(plugs).area > 0.3:
+            fails.append(f"links: wrist plug window blocked at z {z:.1f}")
+    if P.links.thickness + tr.bulge < 8.0:
+        fails.append("links: less than 8 mm for wires under the wrist servo")
+    if any(slot.distance(arm._disc(px, py, tr.post_r)) < 0.5 for px, py in arm._hatch_screws()):
+        fails.append("links: a cover post stands in the wire channel")
     from tools.print_check import check as print_check
     from tools.print_mesh import forearm as forearm_mesh
     hang = print_check(forearm_mesh())
