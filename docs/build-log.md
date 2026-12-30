@@ -148,3 +148,8 @@
 - New covers with a working gear train and angle dial, driven by the top hat. Print files `p2s_gauge_*`, sheets in Joint_gauge_assembly.pdf. Not printed yet.
 - Found on the way: W4 through the elbow tower slot would be trapped by the turning top hat. Rerouted through the gauge's pipe.
 - Byron liked the design. He is using green, not brass, as the accent colour (trouble with the brass/gold filament). Plate names still say brass.
+
+## 2026-12-30 Sun gear tangs broke at the base
+- Byron: all the snap tangs broke right where they meet the gear when pressing it in; asked for a fillet or taper, flex in the middle, and a look at how the curved shape resists bending.
+- Simulation agrees: 48-51 MPa at the base. Rev. 2 (ADR-037): 16 MPa, spread along a flat tapered blade. New `p2s_gauge_sun.3mf` (2 + a spare). Not printed yet.
+- The first p2s_gauge_sun file (00:33) was withdrawn: root corners rubbed the planets by 0.3 mm. Corrected file sent the same night; full check passed first.

@@ -47,6 +47,7 @@ PLATES = {
     "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow"],
     "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow"],
     "p2s_gauge_brass": ["gauge_sun"] * 2 + ["gauge_bezel"] * 2 + ["gauge_planet"] * 6,       # ADR-037: two joint gauges, one plate per colour
+    "p2s_gauge_sun": ["gauge_sun"] * 3,                      # rev. 2 tangs (Dec 30): two and a spare
     "p2s_gauge_copper": ["gauge_pipe"] * 2 + ["gauge_planet"] * 6,
     "p2s_gauge_black": ["gauge_keeper"] * 2,
     "p2s_gauge_red": ["gauge_pointer"] * 2,

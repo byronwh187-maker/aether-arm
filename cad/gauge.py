@@ -93,25 +93,57 @@ def _window_v():
     return R.gap - (zc - d / 2)
 
 
-def sun() -> Part:
-    """Sun gear. Three spring fingers go up the hat's tube and click into its diamond windows; the V sides of barb and
-    window centre each other, so there is no play. Prints front face down, fingers up."""
-    g0, g1 = GA.gear
-    p = GA.plug
-    z0 = ZF + 0.1
+def _tang() -> Part:
+    """One snap tang on the +x side (ADR-037 rev. 2). A flat blade, not a curved one: a curved strip is far stiffer and puts
+    all the strain at its base. It starts deep, at the gear's underside, is thickest there and thins toward the barb, and
+    runs into the gear through a large radius on the stretched (outer) side."""
+    p, g0 = GA.plug, GA.gear[0]
     v0 = _window_v()
-    h, tip = p.half, v0 - p.half - 1.6
-    k = p.half - 2.5
-    s = gear(GA.sun, g0, g1) + cyl(12.0, z0, g0 + 0.5) + cyl(15.6, z0, z0 + 0.4) + Pos(0, 0, z0 + 0.4) * Cone(15.6, 13.4, g0 - z0 - 0.4, align=BOT) - cyl(7.0, z0 - 1, 40)
-    # outline of finger + barb in side view, revolved to shape by two rings, so each finger is a single clean solid
-    top = v0 - h - 0.1
-    v = make_face(Polyline((-h, tip), (h, tip), (h, top), (h - k, top + k), (k - h, top + k), (-h, top), close=True))
-    for a in (30, 150, 270):                               # the hat's windows, seen from outside
-        f = Pos(10, 0, tip) * Box(10, 2 * h, z0 + 1.0 - tip, align=(Align.MIN, Align.CENTER, Align.MIN)) & ring(p.r - p.wall, p.r - 0.02, tip - 1, z0 + 2)
-        b = (Pos(10, 0, 0) * extrude(Plane.YZ * v, amount=10)) & ring(p.r - 0.6, p.r + p.barb, tip - 1, 10)
-        b -= Pos(0, 0, tip - 0.5) * (Cylinder(20, 1.5, align=BOT) - Cone(p.r - 0.7, p.r + p.barb, 1.5, align=BOT))
-        s += Rot(0, 0, a) * (f + b)
-    s -= cyl(p.spigot_r + 0.05, g1 - 3.2, g1 + 1)
+    h, tip = p.half, v0 - p.half - p.lead - 0.6
+    zb = v0 - p.v_top                                        # underside of the barb: the blade flexes from here to the root
+    xo0, xo1, t0, t1, r = p.root_x, p.blade_x, p.root_t, p.tip_t, p.root_r
+    n, hh = 14, p.root_h
+
+    def edge(x_of, rr, out):
+        """Side line of the blade with an elliptical flare (rr wide, hh tall) added at the root: smooth, no kink."""
+        q = []
+        for i in range(n + 1):
+            u = math.sin(math.pi / 2 * i / n)                    # points bunch up where the flare turns fastest
+            z = g0 - hh * (1 - math.cos(math.pi / 2 * i / n))
+            q.append((x_of(z) + out * rr * (1 - u), z))
+        return q
+    slope = (xo1 - xo0) / (g0 - zb)
+    outer = edge(lambda z: xo0 + slope * (g0 - z), r, 1)
+    tt = (t0 - t1) / (g0 - zb)
+    inner = edge(lambda z: xo0 + slope * (g0 - z) - t0 + tt * (g0 - z), p.root_ri, -1)
+    pts = [(outer[0][0], g0 + 0.3), *outer, (xo1, zb), (xo1, tip), (xo1 - t1, tip), (xo1 - t1, zb), *reversed(inner), (inner[0][0], g0 + 0.3)]
+    blade = extrude(Plane.XZ * make_face(Polyline(*pts, close=True)), amount=h, both=True)
+    v = make_face(Polyline((-h, tip), (h, tip), (h, v0 - h - 0.1), (1.4, v0 - 1.5), (-1.4, v0 - 1.5), (-h, v0 - h - 0.1), close=True))
+    rb = p.barb_r
+    barb = (Pos(xo1 - 0.5, 0, 0) * extrude(Plane.YZ * v, amount=6)) & (
+        cyl(rb, tip + p.lead, zb) + Pos(0, 0, zb) * Cone(rb, rb - p.v_top, p.v_top, align=BOT) +            # 45 deg ramp: prints without support
+        Pos(0, 0, tip) * Cone(rb - p.lead * 0.5, rb, p.lead, align=BOT))          # gentle lead-in
+    # keep the root's outer corners out of the planets' space (their tips reach r 13.25, their undersides g0)
+    return blade + barb - ring(13.0, 18.0, g0 - 0.3, g0 + 2)
+
+
+def _sun_body(teeth: bool = True) -> Part:
+    g0, g1 = GA.gear
+    p, z0 = GA.plug, ZF + 0.1
+    s = (gear(GA.sun, g0, g1) if teeth else cyl(12.75, g0, g1)) + cyl(12.0, z0, g0 + 0.5)
+    s += cyl(15.6, z0, z0 + 0.4) + Pos(0, 0, z0 + 0.4) * Cone(15.6, 13.4, g0 - z0 - 0.4, align=BOT)       # seat on the hat's flange
+    for a in (30, 150, 270):                                # open the seat round each tang, up to the gear's underside
+        s -= Rot(0, 0, a) * Pos(p.root_x - p.root_t - p.root_ri - 0.1, 0, z0 - 1) * Box(9, 2 * p.half + 1.2, g0 - z0 + 1, align=(Align.MIN, Align.CENTER, Align.MIN))
+    s -= cyl(7.0, z0 - 1, 40)
+    return s - cyl(p.spigot_r + 0.05, g1 - 3.2, g1 + 1)
+
+
+def sun() -> Part:
+    """Sun gear. Three spring tangs go up the hat's tube and click into its diamond windows; the V sides of barb and
+    window centre each other, so there is no play. Prints front face down, tangs up."""
+    s = _sun_body()
+    for a in (30, 150, 270):                                # the hat's windows, seen from outside
+        s += Rot(0, 0, a) * _tang()
     return s
 
 

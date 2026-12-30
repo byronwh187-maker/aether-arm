@@ -303,7 +303,8 @@ gauge:                 # ADR-037: joint gauge cover (shoulder, elbow). Top hat t
   view_r: 26.2
   channel: 11.0          # wire channel at angle 0, bore to rim; the 3-pin plug is under 10 wide
   pin_d: 4.0
-  plug: {r: 14.8, wall: 1.1, barb: 0.8, half: 5.5, spigot_r: 8.65}   # fingers click into the hat's three diamond windows
+  plug:                  # snap tangs into the hat's three diamond windows (rev. 2, Dec 30: rev. 1 broke at the base)
+    {half: 6.4, v_top: 4.5, blade_x: 12.9, root_x: 11.0, root_t: 1.2, tip_t: 0.8, root_r: 1.8, root_h: 3.4, root_ri: 0.8, barb_r: 15.4, lead: 3.2, spigot_r: 8.65}
 
 pod:                   # rear electronics bay, printed in one piece with the base (ADR-017, ADR-018). Arm reaches +X, pod at -X.
   depth: 86.0            # outer, behind the base's rear wall; footprint grows 150 -> 236 mm

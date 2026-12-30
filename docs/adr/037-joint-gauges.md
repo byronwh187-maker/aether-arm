@@ -17,3 +17,10 @@ Status: accepted, 2026-12-29. Not yet printed. Replaces the medallions of ADR-01
 - About 19 g per joint in the mass model. The moving mass sits at the 580 g budget.
 - `check.py` gates the mesh and clearances at three angles and support-free printing.
 - To confirm on the first print: the click fit of the sun gear in the printed hat, and that the planets spin freely.
+
+## Revision 2, 2026-12-30: snap tangs on the sun gear
+- **Failure:** all three tangs broke off at the gear when pressed into the hat (Byron's print).
+- **Cause (simulated, 3D contact, E = 3 GPa):** 48-51 MPa across the layers at the base. The tang was a curved strip, so it was stiff and could not flex; the base was a square corner; the layers run straight across it.
+- **Now:** flat blade, 1.2 mm at the root to 0.8 mm at the hook, rooted 2 mm deeper at the gear's underside, smooth trumpet-shaped root 3.4 mm tall, hook overlap 0.4 mm (was 0.6), longer lead-in, 45 degree ramp under the hook.
+- **Result:** peak 16 MPa, 3 mm down the blade and not at the base; side force per tang 4.4 N (was 15.6 N). A hat bore 0.1 mm tight on radius raises the peak to about 20 MPa.
+- Not simulated: friction, repeated clicks, layer defects. The first print is the test.
