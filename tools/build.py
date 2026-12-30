@@ -44,8 +44,13 @@ PLATES = {
     "x2d_day5_shoulder": ["shoulder_upright", "joint_coupler_shoulder", "hub_shoulder", "retainer_shoulder"],
     "x2d_day5_arm_links": ["upper_arm", "upper_arm_eyelet"],                     # ADR-032; the forearm has its own plate: x2d_forearm (ADR-034)
     "x2d_day5_elbow_drive": ["joint_coupler_elbow", "hub_elbow", "retainer_elbow"],
-    "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow", "medallion_spacers"],
-    "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow", "medallion_shoulder", "medallion_elbow"],
+    "p2s_day5_guard_lids": ["guard_lid_shoulder", "guard_lid_elbow"],
+    "p2s_day5_brass_trim": ["guard_shoulder", "guard_elbow"],
+    "p2s_gauge_brass": ["gauge_sun"] * 2 + ["gauge_bezel"] * 2 + ["gauge_planet"] * 6,       # ADR-037: two joint gauges, one plate per colour
+    "p2s_gauge_copper": ["gauge_pipe"] * 2 + ["gauge_planet"] * 6,
+    "p2s_gauge_black": ["gauge_keeper"] * 2,
+    "p2s_gauge_red": ["gauge_pointer"] * 2,
+    "p2s_gauge_clear": ["gauge_lens"] * 2,
     "p2s_day5_forearm_hatch": ["forearm_hatch"],
     "x2d_day6_wrist_gripper": ["wrist_bracket", "gripper_base", "gripper_deck"],
     "p2s_day6_gripper": ["gripper_pinion", "gripper_rack_a", "gripper_rack_b", "gripper_finger_a", "gripper_finger_b"],
@@ -53,10 +58,12 @@ PLATES = {
 }
 
 # Print orientation: rotate so the best flat face sits on the bed.
-NO_FINISH = {"pod_lid", "pod_crown", "pod_duct", "fan_gauge", "forearm_hatch"}   # carry their own chamfers; snap and pin edges must stay as drawn
+NO_FINISH = {"pod_lid", "pod_crown", "pod_duct", "fan_gauge", "forearm_hatch",
+             *[f"gauge_{k}" for k in ("keeper", "sun", "planet", "pointer", "bezel", "lens", "pipe")]}   # carry their own chamfers; snap and pin edges must stay as drawn
 
 PRINT_ROT = {
     **{n: Rot(180, 0, 0) for n in ("pod_lid", "pod_crown", "pod_duct", "fan_gauge")},     # upside down: no supports (ADR-035)
+    **{f"gauge_{k}": Rot(180, 0, 0) for k in ("sun", "planet", "pointer", "bezel")},     # front face down (ADR-037)
     "forearm_hatch": Rot(180, 0, 0),   # inner face down, blister up: no supports (ADR-036)
     "spring_mast": Rot(90, 0, 0),      # on its side: teardrop bore points up, no supports
     "guard_shoulder": Rot(180, 0, 0),  # skirt top down, posts up (ADR-029: the lid is its own part)

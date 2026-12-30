@@ -241,7 +241,7 @@ def fmt(v) -> str:
 
 
 def rgba(name: str) -> str:
-    if any(k in name for k in ("guard", "medallion", "cover", "pinion")):
+    if any(k in name for k in ("guard", "gauge", "cover", "pinion")):
         return "0.78 0.6 0.25 1"
     if "servo" in name:
         return "0.12 0.13 0.15 1"

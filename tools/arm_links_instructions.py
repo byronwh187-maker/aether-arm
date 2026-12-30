@@ -108,11 +108,11 @@ def main():
         exploded(pdf, "ARM LINKS 2 - upper arm: every part and screw", [
             (a["upper_arm"], PURPLE, 1.0, (0, 0, 0)), (a["elbow_sled"], STEEL, 1.0, (0, 45, 0)), (a["elbow_servo"], GREY, 1.0, (0, 85, 0)),
             (a["shoulder_coupler"], BRASS, 1.0, (0, 70, 0)), (a["upper_arm_eyelet"], STEEL, 1.0, (0, -30, 0)),
-            (a["elbow_medallion"], BRASS, 1.0, (0, -60, 0)), (a["elbow_retainer"], "#D98B3A", 1.0, (0, -38, 0)),
+            *[(a[f"elbow_gauge_{q}"], BRASS if q != "keeper" else STEEL, 1.0, (0, -60, 0)) for q in ("keeper", "bezel", "pipe")], (a["elbow_retainer"], "#D98B3A", 1.0, (0, -38, 0)),
             *[(screw(10, (x, y_in - BX.clamp, z), "+y"), SCREW, 1.0, (0, -48, 0)) for x, z in ua_screws],
             *[(screw(10, (x, y_out - P.spring.eyelet.flange, z), "+y"), SCREW, 1.0, (0, -52, 0)) for x, z in ex],
             *[(screw(10, (x, y_out, z), "+y"), SCREW, 1.0, (0, -28, 0)) for x in sled_x for z in sled_z]],
-            [((0, y_in, el[2] - 90), "1", "Upper arm. Heat-set 2 M3 inserts for the spring post and 3 for the medallion, all in the flat outer face"),
+            [((0, y_in, el[2] - 90), "1", "Upper arm. Heat-set 2 M3 inserts for the spring post and 3 for the joint gauge, all in the flat outer face"),
              ((0, a["elbow_sled"].center().Y + 45, sled_z[0]), "2", "Motor sled, dropped into the bay from the inside"),
              ((sled_x[1], y_out - 28, sled_z[0]), "3", "2 x M3 x 10 through the slots into the sled. Leave loose until the gear mesh is set"),
              ((0, a["elbow_servo"].center().Y + 85, sled_z[0]), "4", "Elbow motor (ID 3). Plug both cables in from outside, through the window"),
@@ -120,7 +120,7 @@ def main():
              ((ua_screws[0][0], y_in - 60, ua_screws[0][1]), "6", "4 x M3 x 10 down the deep wells. Use a hex key with a shaft over 25 mm; the heads sit 10 mm down"),
              ((0, a["upper_arm_eyelet"].center().Y - 30, sh[2] + 40), "7", "NEW spring post, knot hole outward"),
              ((ex[1][0], y_out - 58, ex[1][1]), "8", "2 x M3 x 10 into the post's inserts"),
-             ((0, a["elbow_medallion"].center().Y - 60, el[2]), "9", "Medallion on 3 spacers, as before (top-hat retainer behind it)")],
+             ((0, a["elbow_gauge_bezel"].center().Y - 60, el[2]), "9", "Joint gauge over the top hat: see Joint_gauge_assembly.pdf (ADR-037)")],
             (-0.95, -1.0, 0.45), "al_ex_ua.png",
             [("ORDER", ["1. Inserts in first (adult: hot iron).",
                         "2. Build the elbow joint into the tower: Hub_joint_assembly.pdf. All parts are the same as before.",
@@ -147,14 +147,14 @@ def main():
              ((62, a["forearm_hatch"].center().Y + 30, el[2] - 3), "6", "Channel cover (brass PLA)"),
              ((hs[1][0], fy_out + 50, hs[1][1]), "7", "4 x M2 x 8 self-tapping. Snug only")],
             (0.55, 1.0, 0.45), "al_ex_fa.png",
-            [("ORDER", ["1. Lead W4 from the elbow motor through the tower slot and the hollow elbow joint.",
+            [("ORDER", ["1. Lead W4 out through the window under the elbow motor, up the gauge's steam pipe and through the hollow elbow joint. NOT through the tower slot: the top hat turns there and would trap it.",
                         "2. Pull it out through the forearm's round opening.",
                         "3. Bolt the forearm to the elbow coupler, level (zero pose).",
                         "4. Wrist motor into its bay with NO wires under it, 4 factory screws. Then push both plugs in from outside, through the window. The lead to the roll motor leaves at the tip.",
                         "5. Fold the spare W4 cable into the channel in flat zig-zags. Leave a 40 mm loop at the elbow.",
                         "6. Cover on last, no wire under its edge. Turn the elbow by hand through its range; nothing should tug."]),
-             ("REUSE", ["The printed elbow coupler, hub, top hat, guards, medallion and gripper parts all still fit.",
-                        "Not used any more: upper_arm_cover and forearm_cover."])])
+             ("REUSE", ["The printed elbow coupler, hub, top hat, guards and gripper parts all still fit.",
+                        "Not used any more: upper_arm_cover, forearm_cover and the two medallions."])])
 
         # ---- sheet 4: limits and checks
         fig, ax = sheet("ARM LINKS 4 - elbow limits, checks before power, and what to measure")

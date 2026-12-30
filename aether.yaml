@@ -284,6 +284,27 @@ medallion:             # brass end cap with our own gear motif (ADR-013)
   thickness: 3.0
   screw_circle_r: 21.5
 
+gauge:                 # ADR-037: joint gauge cover (shoulder, elbow). Top hat turns a sun gear and pointer; six planets spin behind a window
+  module: 1.0
+  sun: 28
+  planet: 12
+  orbit: 20.25           # 0.25 over the pitch distance: printed backlash
+  planet_angles: [-22, 22, 98, 142, 218, 262]    # clear of the three M3 posts at 60, 180, 300 and of each other
+  web: [3.0, 4.4]        # keeper web over the hat flange (which ends 2.4 off the plate)
+  gear: [4.7, 8.7]
+  disc: [9.1, 10.1]      # pointer disc: also keeps the planets on their pins
+  lens: [11.0, 11.8]     # clear window
+  top: 13.4
+  rim: [28.4, 30.4]      # stays inside the guard's screw heads (r 32.5)
+  lugs: [20, 73, 145, 215, 287, 340]     # M2 x 8; the first and last clamp the pipe
+  lug_r: 31.0
+  lens_r: 29.0
+  bezel_r: 33.8
+  view_r: 26.2
+  channel: 11.0          # wire channel at angle 0, bore to rim; the 3-pin plug is under 10 wide
+  pin_d: 4.0
+  plug: {r: 14.8, wall: 1.1, barb: 0.8, half: 5.5, spigot_r: 8.65}   # fingers click into the hat's three diamond windows
+
 pod:                   # rear electronics bay, printed in one piece with the base (ADR-017, ADR-018). Arm reaches +X, pod at -X.
   depth: 86.0            # outer, behind the base's rear wall; footprint grows 150 -> 236 mm
   wall: 3.0              # same as the base: one continuous perimeter wall

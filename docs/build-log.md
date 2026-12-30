@@ -142,3 +142,8 @@
 - Byron: no clear path for the servo wires; tapered web and the hatch screw posts take the space; a wire was pinched under the servo.
 - Cause: two hatch posts in the middle of the channel (about 5 mm each side, plug 8.9 to 9.9 mm wide); the ADR-034 sloped ceiling narrowed the top of the channel to 5 mm and hung a fin across it near the elbow; only 4.4 mm of height under the servo.
 - Fix: ADR-036. New `x2d_forearm.3mf` and `p2s_day5_forearm_hatch.3mf` (a pair). Sled wire exits enlarged too (`x2d_sleds.3mf`). Not printed yet.
+
+## 2026-12-29 Joint gauges designed (ADR-037)
+- Byron: the gear-shaped covers need updating for the top hats, with an interesting feature (LEDs or better).
+- New covers with a working gear train and angle dial, driven by the top hat. Print files `p2s_gauge_*`, sheets in Joint_gauge_assembly.pdf. Not printed yet.
+- Found on the way: W4 through the elbow tower slot would be trapped by the turning top hat. Rerouted through the gauge's pipe.

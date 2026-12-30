@@ -23,7 +23,7 @@ STYLE = {  # name suffix/prefix -> (colour, metalness, roughness, trim)
     "wheel80": ("#b8bec6", 0.8, 0.35, False), "pinion40": ("#d9b04a", 0.85, 0.3, False),
     "gripper_pinion": ("#d9b04a", 0.85, 0.3, False), "servo": ("#1d2026", 0.2, 0.6, False),
     "bearing": ("#9aa0a8", 0.9, 0.3, False), "guard": ("#b8862f", 0.75, 0.35, True),
-    "medallion": ("#d4af37", 0.85, 0.3, True), "cover": ("#c9a23a", 0.7, 0.4, True),
+    "gauge": ("#d4af37", 0.85, 0.3, True), "medallion": ("#d4af37", 0.85, 0.3, True), "cover": ("#c9a23a", 0.7, 0.4, True),
     "base_deck": ("#8a5a32", 0.4, 0.55, False), "gripper": ("#3a3d44", 0.1, 0.7, False),
     "pod_lid": ("#2b2e34", 0.15, 0.75, False), "pod_crown": ("#c9a23a", 0.75, 0.35, True),
     "pod_duct": ("#2b2e34", 0.15, 0.75, False), "pod_fan": ("#1d2026", 0.2, 0.6, False), "pi_stack": ("#2e7d4f", 0.1, 0.6, False),

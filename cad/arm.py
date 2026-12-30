@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import math
 
-from bd_warehouse.gear import SpurGear
 from build123d import (
     Align,
     Box,
@@ -38,6 +37,7 @@ from build123d import (
 
 from shapely.ops import unary_union
 
+from . import gauge
 from . import gripper as gp
 from . import organic as og
 from . import pod
@@ -65,7 +65,6 @@ Z_COUPLER_TOP = Z_GEAR_TOP + M.coupler_thickness
 Z_RET_FLOOR = Z_BEARING_TOP - B6.width - (H.retainer.floor + H.axle_length - B6.width + H.retainer.clamp_gap)  # ADR-027 cup floor underside
 Z_RETAINER = -H.retainer.gap                       # ADR-027 top hat: flange top face, just off the plate's back face
 RET_REACH = Z_BEARING_TOP - B6.width               # bearing underside above the plate's back face
-MED_SPACER = H.retainer.medallion_spacer           # medallions stand off the back face over the flange
 CD = G.center_distance
 SLED_W = SW + T.slip_fit + 2 * P.test_rig.sled_wall
 SLED_L = SL + T.slip_fit + 2 * P.test_rig.sled_wall
@@ -188,44 +187,6 @@ def gear_guard_lid() -> Part:
         g += Pos(x, y, Z_LID) * Cylinder(GD.lid_boss_r, GD.lid + GD.lid_boss_h, align=BOT)
         g -= Pos(x, y, Z_LID) * Cylinder(F.m3_clearance / 2, GD.lid + GD.lid_boss_h, align=BOT)
     return g
-
-
-def _med_spacers() -> Part:
-    """3 spacers under a medallion (ADR-027 top hat): they stand it off the back face over the retainer flange and leave
-    the gaps between them open for the cables."""
-    out = None
-    for x, y in _medallion_screws():
-        w = Pos(x, y, -MED_SPACER) * (Cylinder(H.retainer.spacer_od / 2, MED_SPACER, align=BOT) - Cylinder(F.m3_clearance / 2, MED_SPACER, align=BOT))
-        out = w if out is None else out + w
-    return out
-
-
-def medallion_spacer_set() -> Part:
-    """Six loose spacers (3 per medallion) on one print."""
-    out = None
-    for i in range(6):
-        w = Pos(10 * (i % 3), 10 * (i // 3), 0) * (Cylinder(H.retainer.spacer_od / 2, MED_SPACER, align=BOT) - Cylinder(F.m3_clearance / 2, MED_SPACER, align=BOT))
-        out = w if out is None else out + w
-    return out
-
-
-def medallion(cable_notch: bool = False) -> Part:
-    """Brass end cap with a gear motif of our own: toothed rim, six spoke windows, raised hub ring.
-    Covers the hollow joint bore on the back of a module plate (3 x M3 into inserts)."""
-    t = MD.thickness
-    m = Pos(0, 0, t / 2) * SpurGear(module=MD.module, tooth_count=MD.teeth, pressure_angle=20, thickness=t)
-    m += Cylinder(9, t + 1, align=BOT) - Cylinder(6, t + 1, align=BOT)
-    for i in range(6):
-        a0, a1 = math.radians(60 * i + 8), math.radians(60 * i + 52)
-        pts = [(10 * math.cos(a0 + (a1 - a0) * k / 4), 10 * math.sin(a0 + (a1 - a0) * k / 4)) for k in range(5)]
-        pts += [(17 * math.cos(a1 - (a1 - a0) * k / 4), 17 * math.sin(a1 - (a1 - a0) * k / 4)) for k in range(5)]
-        m -= Pos(0, 0, -1) * extrude(og.smooth(make_face(Polyline(*pts, close=True)), 0, 1.5), amount=t + 3)
-    for x, y in _medallion_screws():
-        m -= Pos(x, y, 0) * Cylinder(F.m3_clearance / 2, t, align=BOT)
-        m -= Pos(x, y, t - 1.5) * Cylinder(3.1, 1.5, align=BOT)
-    if cable_notch:
-        m -= Pos(21, 0, 0) * Box(18, 10, t + 2, align=BOT)
-    return m
 
 
 BASE_PLATTER_SCREWS = (90.0, 210.0, 330.0)   # midway between the 6 clamp counterbores
@@ -1042,8 +1003,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["shoulder_coupler"] = up * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["shoulder_guard"] = up * gear_guard()
     parts["shoulder_guard_lid"] = up * gear_guard_lid()
-    parts["shoulder_medallion"] = up * Pos(0, 0, -MED_SPACER) * Rot(180, 0, 0) * medallion(cable_notch=True)
-    parts["shoulder_med_spacers"] = up * _med_spacers()
+    parts.update({f"shoulder_gauge_{k}": up * Rot(180, 0, 0) * v for k, v in gauge.assembly().items()})      # ADR-037
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
     parts["spring_mast"] = Pos(0, P.spring.mast_y, z_plat) * spring_mast()
     parts["spring_cover"] = Pos(0, P.spring.mast_y, z_plat) * spring_cover()
@@ -1056,8 +1016,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["elbow_coupler"] = ua * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["elbow_guard"] = ua * gear_guard()
     parts["elbow_guard_lid"] = ua * gear_guard_lid()
-    parts["elbow_medallion"] = ua * Pos(0, 0, -MED_SPACER) * Rot(180, 0, 0) * medallion()
-    parts["elbow_med_spacers"] = ua * _med_spacers()
+    parts.update({f"elbow_gauge_{k}": ua * Rot(180, 0, 0) * v for k, v in gauge.assembly().items()})      # ADR-037
     parts["upper_arm_eyelet"] = ua * Pos(A.upper_arm - P.spring.arm_eyelet, 0, 0) * Rot(180, 0, 0) * upper_arm_eyelet()
     elbow_out = ua * Location((0, 0, Z_COUPLER_TOP))
 
@@ -1090,18 +1049,21 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 
 
 # ---------------- kinematics for the viewer and the simulator ----------------
+_G_FIX = ["keeper", "bezel", "lens", "pipe", *[f"planet{i}" for i in range(len(P.gauge.planet_angles))]]      # ADR-037: ride on the plate
+_G_TURN = ["sun", "pointer"]                                                                              # turn with the joint
+
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
     "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_crown", "pod_duct", "pod_fan", "pod_pi_stack",
              "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b", "base_servo_board",
              "base_rexshaft", "pan_stop",
              *[f"base_foot_{i + 1}" for i in range(6)]],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
-            "shoulder_sled", "shoulder_servo", "shoulder_guard", "shoulder_medallion", "spring_mast", "shoulder_rexshaft",
-            "base_retainer", "spring_cover", "shoulder_med_spacers", "shoulder_guard_lid"],
+            "shoulder_sled", "shoulder_servo", "shoulder_guard", "spring_mast", "shoulder_rexshaft",
+            "base_retainer", "spring_cover", "shoulder_guard_lid", *[f"shoulder_gauge_{k}" for k in _G_FIX]],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_eyelet", "elbow_bearing",
-              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_medallion", "elbow_rexshaft",
-              "shoulder_retainer", "elbow_med_spacers", "elbow_guard_lid"],
-    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_hatch", "wrist_pitch_servo"],
+              "elbow_sled", "elbow_servo", "elbow_guard", "elbow_rexshaft",
+              "shoulder_retainer", "elbow_guard_lid", *[f"shoulder_gauge_{k}" for k in _G_TURN], *[f"elbow_gauge_{k}" for k in _G_FIX]],
+    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_hatch", "wrist_pitch_servo", *[f"elbow_gauge_{k}" for k in _G_TURN]],
     "wrist": ["wrist_pitch_horn", "wrist_bracket", "wrist_roll_servo"],
     "hand": ["wrist_roll_horn", "gripper_base", "gripper_servo", "gripper_horn", "gripper_deck", "gripper_pinion", "gripper_cover"],
     "rack": ["gripper_rack_a", "gripper_finger_a"],
@@ -1184,14 +1146,13 @@ def all_parts() -> dict[str, Part]:
         "sled_base": servo_sled(), "sled_shoulder": servo_sled(), "sled_elbow": servo_sled(),
         "guard_shoulder": gear_guard(), "guard_elbow": gear_guard(),
         "guard_lid_shoulder": gear_guard_lid(), "guard_lid_elbow": gear_guard_lid(),
-        "medallion_shoulder": medallion(cable_notch=True), "medallion_elbow": medallion(),
+        **{f"gauge_{k}": v for k, v in gauge.all_parts().items()},
         "spring_mast": spring_mast(),
         "spring_cover": spring_cover(),
         "pan_stop": pan_stop(),
         "retainer_base": axle_retainer(RET_REACH),
         "retainer_shoulder": axle_retainer(RET_REACH),
         "retainer_elbow": axle_retainer(RET_REACH),
-        "medallion_spacers": medallion_spacer_set(),
         "wrist_bracket": gp.wrist_bracket(),
         "gripper_base": gp.gripper_base(),
         "gripper_deck": gp.gripper_deck(),
