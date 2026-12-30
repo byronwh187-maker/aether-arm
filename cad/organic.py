@@ -303,3 +303,101 @@ def place_tie_anchors(part: Part, xs, ys, z_floor: float, n: int = 2, min_gap: f
             if len(placed) >= n:
                 return part, placed
     return part, placed
+
+
+# ---------------- clean 2D profiles (ADR-032) ----------------
+# Chains of OCCT offsets leave micron-long edges that break meshing and fillets. Link profiles are therefore combined as
+# polygons and refitted with exact lines and arcs: few edges, no slivers.
+def poly(face):
+    """Shapely polygon of a build123d face or sketch (edges sampled to about 0.01 mm)."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+
+    def ring(w):
+        pts = []
+        for e in w.order_edges():
+            n = 1 if e.geom_type.name == "LINE" else max(8, int(e.length / 0.4))
+            pts += [((e @ (i / n)).X, (e @ (i / n)).Y) for i in range(n)]
+        return pts
+
+    return unary_union([Polygon(ring(f.outer_wire()), [ring(w) for w in f.inner_wires()]).buffer(0) for f in face.faces()])
+
+
+def rounded(p, concave: float = 0.0, convex: float = 0.0):
+    """Shapely version of smooth()."""
+    q = 48
+    if concave:
+        p = p.buffer(concave, quad_segs=q).buffer(-concave, quad_segs=q)
+    if convex:
+        p = p.buffer(-convex, quad_segs=q).buffer(convex, quad_segs=q)
+    return p
+
+
+def bar(p, q, width: float):
+    from shapely.geometry import LineString
+    return LineString([p, q]).buffer(width / 2)
+
+
+def _arc_fit(ring, tol: float) -> list:
+    """Closed polygon ring to a chain of lines and circular arcs within tol (greedy, longest piece first)."""
+    import numpy as np
+
+    n = max(60, int(ring.length / 0.25))
+    pts = np.array([ring.interpolate(i / n, normalized=True).coords[0] for i in range(n)])
+
+    def fit(i, j):
+        q = pts[np.arange(i, j + 1) % n]
+        a, b, m = q[0], q[-1], q[len(q) // 2]
+        d = b - a
+        ln = np.hypot(*d)
+        if ln < 1e-6:
+            return None
+        if np.abs((q[:, 0] - a[0]) * d[1] - (q[:, 1] - a[1]) * d[0]).max() / ln < tol:
+            return (a, b)
+        try:
+            c = np.linalg.solve(2 * np.array([m - a, b - a]), np.array([m @ m - a @ a, b @ b - a @ a]))
+        except np.linalg.LinAlgError:
+            return None
+        r = np.hypot(*(a - c))
+        return (a, m, b) if np.abs(np.hypot(*(q - c).T) - r).max() < tol else None
+
+    out, i = [], 0
+    while i < n:
+        j = min(i + 2, n)
+        best = fit(i, j) or (pts[i], pts[j % n])
+        step = 4
+        while j < n:
+            k = min(j + step, n)
+            f = fit(i, k) if k - i < 0.45 * n else None
+            if f:
+                best, j, step = f, k, min(2 * step, 40)
+            elif step > 1:
+                step = max(1, step // 2)
+            else:
+                break
+        out.append(best)
+        i = j
+    return out
+
+
+def arc_faces(p, tol: float = 0.01) -> list[Face]:
+    """Faces bounded by exact lines and arcs. (Interpolated splines looked cleaner but OCCT misreads the volume of
+    faces they bound by up to 10 %, which would corrupt the mass check.)"""
+    from build123d import ThreePointArc
+
+    out = []
+    for g in getattr(p, "geoms", [p]):
+        wires = []
+        for r in (g.exterior, *g.interiors):
+            wires.append(Wire([Line(tuple(q[0]), tuple(q[1])) if len(q) == 2 else ThreePointArc(*[tuple(v) for v in q])
+                               for q in _arc_fit(r, tol)]))
+        out.append(Face(wires[0], wires[1:]))
+    return out
+
+
+def prism(p, height: float, z0: float = 0.0) -> Part:
+    out = None
+    for f in arc_faces(p):
+        e = Pos(0, 0, z0) * extrude(f, amount=height if f.normal_at().Z > 0 else -height)
+        out = e if out is None else out + e
+    return out

@@ -31,6 +31,9 @@ OUT = ROOT / "out" / "sim"
 PH = P.physics
 G = 9.81
 KGCM = 0.0980665                      # N*m per kg*cm
+from aether.config import Config  # noqa: E402
+
+CFG = Config.load()          # elbow_floor: the software limit on folding (ADR-032)
 JOINTS = ["base_pan", "shoulder", "elbow", "wrist_pitch", "wrist_roll"]
 fails: list[str] = []
 
@@ -73,7 +76,10 @@ def dadr(m, name):
 
 def set_pose(m, d, pose: dict):
     for k, v in pose.items():
-        d.qpos[qadr(m, k)] = v / 1000 if k == "gripper" else math.radians(v)
+        if k == "gripper":      # opening - 50 mm; each jaw moves half of it (ADR-030)
+            d.qpos[qadr(m, k)] = d.qpos[qadr(m, "gripper_b")] = v / 2000
+        else:
+            d.qpos[qadr(m, k)] = math.radians(v)
 
 
 STRETCH = {"shoulder": -90, "elbow": 90, "wrist_pitch": 0}
@@ -186,7 +192,7 @@ def ik_down(m, d, pan, target_r, target_z, open_mm):
     for s in np.arange(-80, 40, 0.5):
         for e in np.arange(-90, 90, 0.5):
             w = -90 - s - e
-            if not -100 <= w <= 100:
+            if not -100 <= w <= 100 or e < CFG.elbow_min(float(s)):
                 continue
             d.qpos[:] = 0
             set_pose(m, d, {"base_pan": 0, "shoulder": s, "elbow": e, "wrist_pitch": w, "gripper": open_mm - 50})
@@ -214,7 +220,7 @@ def pick_scenario() -> tuple:
         R = d0.xmat[hand].reshape(3, 3)
         tip = d0.site_xpos[mujoco.mj_name2id(m0, mujoco.mjtObj.mjOBJ_SITE, "tip")]
         gy = R @ np.array([0.0, 1.0, 0.0])
-        centre = tip + gy * (-0.005)                       # single-acting jaw: box sits 5 mm toward the fixed jaw
+        centre = tip.copy()                                       # both jaws close on the roll axis (ADR-030)
         yaw = math.degrees(math.atan2(gy[1], gy[0])) - 90
         return centre, yaw
     c_pick, yaw = jaw_centre(-30)
@@ -227,6 +233,7 @@ def pick_scenario() -> tuple:
     return ((float(c_pick[0]), float(c_pick[1]), box_z), float(yaw)), seq, c_place
 
 
+MIN_MOVE_S = 0.6        # shortest arm move: a 78 mm lift in 0.34 s pushed the shoulder past its rating for 0.1 s (ADR-032)
 VMAX = {"base_pan": 60, "shoulder": 45, "elbow": 45, "wrist_pitch": 90, "wrist_roll": 90}
 
 
@@ -243,7 +250,7 @@ def pick_place() -> dict:
     log = {"t": [], "box_z": [], **{j: [] for j in JOINTS}, **{f"err_{j}": [] for j in JOINTS}}
     for pose, grip, hold in seq:
         tgt = {j: pose.get(j, 0.0) for j in JOINTS} | {"gripper": grip}
-        dur = max(abs(tgt[j] - cur[j]) / vmax[j] for j in JOINTS) + 0.05
+        dur = max(MIN_MOVE_S, max(abs(tgt[j] - cur[j]) / vmax[j] for j in JOINTS) + 0.05)
         start = dict(cur)
         t0 = d.time
         while d.time - t0 < dur + hold:
@@ -251,7 +258,7 @@ def pick_place() -> dict:
             s = 10 * s**3 - 15 * s**4 + 6 * s**5               # minimum-jerk blend
             for j in [*JOINTS, "gripper"]:
                 v = start[j] + (tgt[j] - start[j]) * s
-                d.ctrl[act[j]] = (v - 50) / 1000 if j == "gripper" else math.radians(v)
+                d.ctrl[act[j]] = (v - 50) / 2000 if j == "gripper" else math.radians(v)
             mujoco.mj_step(m, d)
             if int(d.time * 1000) % 10 == 0:
                 log["t"].append(d.time)
