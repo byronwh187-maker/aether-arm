@@ -157,3 +157,7 @@
 ## 2026-12-30 Gears scrapped, plain covers (ADR-038)
 - Byron: tangs too fragile in this print direction, idea scrapped. Wants a clean one-piece cover and easy access to the servo plugs; some cannot be reached once the servos are in.
 - New `p2s_joint_covers.3mf`; optional `x2d_shoulder_upright.3mf` with a plug window. The covers fit the parts already printed.
+
+## 2026-12-30 Shoulder upright resized before its reprint (ADR-039)
+- Byron asked for a look at bending stiffness and the flanges before reprinting. Sideways bending was the weak direction.
+- A-frame legs: 6 times stiffer sideways, 5 times in twist (calculated), 14% more plastic. `x2d_shoulder_upright.3mf` replaced; the version sent earlier the same day should not be printed.

@@ -160,6 +160,9 @@ base:
   upright_foot: {thickness: 8.0, inner_gusset: 6.0, inner_reach: 30.0, outer_reach: 28.0, key_clear: 7.0, lug_corner_r: 6.0}
                              # Dec 23 (ADR-026): shoulder upright root: 8 mm foot (6 under the sled), 6 mm inner gussets,
                              # in-plane outer webs from the plate edges onto the lugs (28 tall), a 7 mm clear column over each bolt
+  upright_legs:              # ADR-039: two deep legs, tower to foot (upright frame: x down from the shoulder axis, y sideways)
+    {width: 4.0, line_a: [[10.0, 23.0], [62.0, 36.0]], line_b: [[10.0, -23.5], [29.0, -41.8], [62.0, -44.6]], blend: 8.0, sled_gap: 1.0,
+     z_tower: 36.0, x_full: 16.0, top_rim: 6.0, rim_to: 8.0, web_reach: [11.0, 24.0]}
   pan_stop: {gap: 0.8, lip: 3.0, tube_r_in: 27.0, tube_r_out: 29.5, flange: 3.0, flange_r: 38.0, screw_r: 34.0, pilot: 2.6,
              screw_angles: [90, 210, 330]}   # ADR-027 ring under the deck: M3 x 6 up through the flange into deck pilots
   shoulder_height: 70.0      # shoulder axis above platter top

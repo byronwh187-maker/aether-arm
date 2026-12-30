@@ -56,7 +56,7 @@ PLATES = {
 
 # Print orientation: rotate so the best flat face sits on the bed.
 NO_FINISH = {"pod_lid", "pod_crown", "pod_duct", "fan_gauge", "forearm_hatch",
-             "cover_shoulder", "cover_elbow"}   # carry their own chamfers; snap and pin edges must stay as drawn
+             "cover_shoulder", "cover_elbow", "shoulder_upright"}   # carry their own chamfers; snap and pin edges must stay as drawn
 
 PRINT_ROT = {
     **{n: Rot(180, 0, 0) for n in ("pod_lid", "pod_crown", "pod_duct", "fan_gauge")},     # upside down: no supports (ADR-035)

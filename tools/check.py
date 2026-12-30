@@ -80,6 +80,27 @@ def check_lid():
             fails.append(f"{n} needs support: {bad[:3]}")
 
 
+def check_upright():
+    """ADR-039: the legs leave room for the motor sled to go in and for a hex key on every foot bolt, and print unsupported."""
+    from build123d import Align, Box, Cylinder, Pos, Rot
+
+    from tools.print_check import check
+    from tools.print_mesh import tri
+    u, ft = arm.shoulder_upright(), P.base.upright_foot
+    x0, x1, y0, y1 = arm.SLED_ENV
+    paths = {"sled going in": Pos(arm.CD, -arm.SOFF - 0.6, arm.LK.skin + 0.05) * Box(arm.SLED_W + 1, arm.SLED_L + 1.2 + 1, 80, align=(Align.CENTER, Align.CENTER, Align.MIN))}
+    for i, (x, y) in enumerate(arm.UPRIGHT_FOOT_BOLTS):
+        paths[f"key on foot bolt {i + 1}"] = Pos(arm.SH_H - ft.thickness - 38, x, arm.UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(3.0, 37.9, align=arm.BOT)
+    for n, q in paths.items():
+        c = u & q
+        if c and sum(v.volume for v in c.solids()) > 0.05:
+            fails.append(f"upright: in the way of the {n}")
+    bad = [r for r in check(tri(u)) if (r[1] != "bridge" and r[2] > 1.0) or r[2] > 8.0]
+    if bad:
+        fails.append(f"upright needs support: {bad[:2]}")
+    print("upright: sled and foot-bolt keys go in, no supports")
+
+
 def check_covers():
     """ADR-038: the joint covers clear the turning top hat, the bolts and the wires, and print without supports."""
     from build123d import Pos, Rot, SlotOverall
@@ -351,6 +372,7 @@ def main() -> int:
     check_links()
     check_lid()
     check_covers()
+    check_upright()
     if fails:
         print("FAIL\n  " + "\n  ".join(fails))
         return 1

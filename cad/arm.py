@@ -419,61 +419,69 @@ def _sled_keepout(z0: float) -> Part:
     return Pos((x0 + x1) / 2, (y0 + y1) / 2, z0) * Box(x1 - x0 - 4, y1 - y0 - 4, 60, align=BOT)
 
 
+UL = P.base.upright_legs
+
+
+def _upright_leg_lines():
+    """Centre lines of the two legs in plan, bearing tower to foot: straight, close outside the motor sled, landing near the bolts."""
+    from shapely.geometry import LineString
+    return [LineString([tuple(q) for q in line]) for line in (UL.line_a, UL.line_b)]
+
+
 def shoulder_upright() -> Part:
-    """Cantilever from the foot: outline flares toward the foot (moment root), flanged edge, curved gussets."""
-    t = LK.skin
-    fx0, fx1, fy0, fy1 = UPRIGHT_FOOT
-    centre = (fx0 + fx1) / 2
-
-    def depth(x):  # x = local distance from the shoulder axis toward the foot (root at SH_H)
-        return og.moment_depth(SH_H - x, SH_H, fx1 - fx0, 56, tip_moment=0.55)
-
-    outline = og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope() + guard_lobes()
-                        + og.beam_outline(0, SH_H, depth, lambda x: centre * x / SH_H), concave=10, convex=4)
-    part = module_features(og.plate(outline, t))
-    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: LK.rim_height * (0.6 + 0.4 * x / SH_H),
-                           (-40, SH_H + 1), keep_out=[_sled_keepout(t)])
-    # foot: at local x = SH_H (the platter), spanning local z from the back face to the front.
-    # Dec 23 (ADR-026): the foot is the root of the upright's bending, so it is 8 mm thick wherever the sled leaves
-    # room (6 mm under the sled), with thick quarter-ellipse gussets either side of the sled and a second pair of
-    # gussets running out to the ends of the bolt lugs. The 4 bolts stay clear of every web for the head and key.
-    FT = P.base.upright_foot
+    """ADR-039: an A-frame. The load comes in at the bearing tower and leaves through the four foot bolts; sideways bending
+    governs (the plate alone is thin that way), so two deep legs run straight from the tower to the foot beside the motor,
+    as tall as the space allows and blended into both with large radii. The plate between them carries the in-plane shear."""
+    from shapely.geometry import box
+    t, FT = LK.skin, P.base.upright_foot
+    fy0, fy1 = UPRIGHT_FOOT[2:]
     z_back, z_front = UPRIGHT_Y0 - fy1, UPRIGHT_Y0 - fy0          # world y -> local z = y0 - y
     lx0, lx1 = UPRIGHT_FOOT_LUGS
-    foot = Pos(SH_H - 3, (lx0 + lx1) / 2, (z_back + z_front) / 2) * Box(6, lx1 - lx0, z_front - z_back)
-    # the sled's real footprint (+1 mm): the foot stays 6 mm under it and no web grows into it
-    sy0, sy1 = -SOFF - SLED_L / 2 - 1.2 - 1.0, -SOFF + SLED_L / 2 + 1.0
-    sled_keep = Pos(CD, (sy0 + sy1) / 2, 0) * Box(SLED_W + 2, sy1 - sy0, 200, align=BOT)
-    extra = FT.thickness - 6
-    foot += (Pos(SH_H - 6 - extra / 2, (lx0 + lx1) / 2, (z_back + z_front) / 2) * Box(extra, lx1 - lx0, z_front - z_back)) - sled_keep
-
-    def gusset(y, thick, reach):
-        g = make_face(Polyline((SH_H - 3, t), (SH_H - 3, z_front - 2), *[
-            (SH_H - 3 - reach * (1 - math.cos(a)), t + (z_front - 2 - t) * (1 - math.sin(a)))
-            for a in [math.radians(k * 15) for k in range(1, 6)]], (SH_H - 3 - reach, t), close=True))
-        return Pos(0, y, 0) * extrude(Plane.XZ * g, amount=thick / 2, both=True)
-
-    # inner pair (either side of the sled, where the old 4 mm webs were), thicker and taller
-    for y in (fx0 + 2 - FT.inner_gusset / 2 + 3, fx1 - FT.inner_gusset / 2):   # left one sits just outboard of the sled end
-        foot += gusset(y, FT.inner_gusset, FT.inner_reach) - sled_keep
+    legs = _upright_leg_lines()
+    w = UL.width
+    # plate: tower, guard lobes, sled bay, out to the legs' outer faces
+    (ax, ay), (bx, by) = legs[0].coords[-1], legs[1].coords[-1]
+    web = Polyline((0, 24), *[(x, y + w / 2) for x, y in legs[0].coords], (SH_H - 1, ay + w / 2), (SH_H - 1, by - w / 2),
+                   *[(x, y - w / 2) for x, y in reversed(legs[1].coords)], (0, -24), close=True)
+    outline = og.smooth(Circle(M.tower_od / 2 + 4) + _sled_envelope() + guard_lobes() + make_face(web), concave=10, convex=3)
+    part = module_features(og.plate(outline, t))
+    part += og.tapered_rim(outline, LK.rim_width, t, lambda x: UL.top_rim, (-42, UL.rim_to), keep_out=[_sled_keepout(t)])
+    # legs, tower and foot as one plan shape, so every junction gets a real radius
+    foot = box(SH_H - FT.thickness, lx0, SH_H, lx1)
+    tower = _disc(0, 0, M.tower_od / 2 - 0.5)
+    plan = foot.union(tower)
+    for ln in legs:
+        plan = plan.union(ln.buffer(w / 2, cap_style="flat", join_style="round"))
+    plan = og.rounded(plan, concave=UL.blend)
+    sled = box(SLED_ENV[0] - 0.5, -SOFF - SLED_L / 2 - 1.2 - UL.sled_gap, SH_H - 6, -SOFF + SLED_L / 2 + UL.sled_gap)
+    plan = plan.difference(sled).difference(_disc(0, 0, M.tower_od / 2 - 1.5))
+    plan = plan.union(foot.difference(sled))
+    blk = og.prism(plan, UL.z_tower - 0.0)
+    zf = z_front
+    prof = make_face(Polyline((-60, -1), (SH_H + 1, -1), (SH_H + 1, zf), (SH_H - FT.thickness, zf), (UL.x_full, UL.z_tower), (-60, UL.z_tower), close=True))
+    blk &= extrude(Plane.XZ * prof, amount=200, both=True)
+    foot6 = Pos(SH_H - 3, (lx0 + lx1) / 2, (z_back + z_front) / 2) * Box(6, lx1 - lx0, z_front - z_back)
+    blk += foot6
     # round the lug corners in plan so the whole foot stays on the platter
-    plan = Plane.YZ * Pos((lx0 + lx1) / 2, (z_back + z_front) / 2) * RectangleRounded(lx1 - lx0, z_front - z_back, FT.lug_corner_r)
-    foot &= extrude(plan, amount=SH_H + 1)
-    # outer webs in the plate's own plane (local z 0..t, i.e. the plate thickness, behind the bolts): from the plate's
-    # side edges down and out onto the lugs, a concave quarter-ellipse hypotenuse. They tie the lugs into the plate.
+    corner = Plane.YZ * Pos((lx0 + lx1) / 2, (z_back + z_front) / 2) * RectangleRounded(lx1 - lx0, z_front - z_back, FT.lug_corner_r)
+    lugs = blk & (Pos(SH_H - FT.thickness, 0, 0) * Box(40, 200, 200, align=(Align.MIN, Align.CENTER, Align.CENTER)))
+    blk = (blk - Pos(SH_H - FT.thickness, 0, 0) * Box(40, 200, 200, align=(Align.MIN, Align.CENTER, Align.CENTER))) + (lugs & extrude(corner, amount=SH_H + 1))
+    # in-plane webs from the plate's edges down onto the lugs
     x_top = SH_H - FT.thickness
-    for edge, end in ((fx0 + 4.0, lx0 + 2.0), (fx1 - 4.0, lx1 - 2.0)):
-        hgt = FT.outer_reach
+    for edge, end, hgt in ((by - w / 2 + 1.0, lx0 + 2.0, UL.web_reach[1]), (ay + w / 2 - 2.5, lx1 - 2.0, UL.web_reach[0])):
         pts = [(x_top + 0.5, end), (x_top + 0.5, edge), (x_top - hgt, edge)]
-        pts += [(x_top - hgt * (1 - math.sin(a)), edge + (end - edge) * (1 - math.cos(a))) for a in [math.radians(k * 15) for k in range(1, 6)]]
-        foot += extrude(make_face(Polyline(*pts, close=True)), amount=t)
+        pts += [(x_top - hgt * (1 - math.sin(q)), edge + (end - edge) * (1 - math.cos(q))) for q in [math.radians(k * 9) for k in range(1, 10)]]
+        blk += extrude(make_face(Polyline(*pts, close=True)), amount=t)
+    part += blk
+    part -= Pos(SH_H, 0, 0) * Box(5, 300, 300, align=(Align.MIN, Align.CENTER, Align.CENTER))      # flat foot
+    part -= Pos(0, 0, -1) * Cylinder((B6.id + 4) / 2, 60, align=BOT)
     for x, y in UPRIGHT_FOOT_BOLTS:
-        foot -= Pos(SH_H - 3 - extra / 2, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, FT.thickness + 0.02)
-        # keep a clear column above each bolt for the head and a hex key (no web may grow into it)
-        foot -= Pos(SH_H - FT.thickness - 40, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(FT.key_clear / 2, 40, align=BOT)
-    # ADR-038: the same window as the upper arm's, behind the two plugs, so they go in with the motor already bolted down
-    window = Pos(CD, -SOFF, 0) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t)
-    return part + foot - window
+        part -= Pos(SH_H - FT.thickness / 2, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, FT.thickness + 0.02)
+        # keep a clear column above each bolt for the head and a hex key
+        part -= Pos(SH_H - FT.thickness - 40, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(FT.key_clear / 2, 40, align=BOT)
+    # ADR-038: window behind the motor's two plugs, so they go in with the motor already bolted down
+    part -= Pos(CD, -SOFF, 0) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t)
+    return part
 
 
 def _upright_location() -> Location:
