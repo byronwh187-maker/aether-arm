@@ -80,29 +80,32 @@ def check_lid():
             fails.append(f"{n} needs support: {bad[:3]}")
 
 
-def check_gauge():
-    """ADR-037: the joint gauges mesh, turn freely, fit the top hat and print without supports."""
-    from build123d import Pos, Rot
+def check_covers():
+    """ADR-038: the joint covers clear the turning top hat, the bolts and the wires, and print without supports."""
+    from build123d import Pos, Rot, SlotOverall
 
-    from cad import gauge
+    from cad import cover
     from cad.rig import axle_retainer
     from tools.print_check import check
     from tools.print_mesh import tri
     hat = Rot(180, 0, 0) * Pos(0, 0, arm.Z_RETAINER) * axle_retainer(arm.RET_REACH)
-    for ang in (0, 37, -81):
-        g = {**gauge.assembly(ang), "hat": Rot(0, 0, ang) * hat}
-        ns = list(g)
-        for i, a in enumerate(ns):
-            for b in ns[i + 1:]:
-                c = g[a] & g[b]
-                if c and sum(s.volume for s in c.solids()) > (1.0 if {a, b} == {"sun", "pointer"} else 0.05):   # sun/pointer: crush ribs
-                    fails.append(f"gauge: {a} hits {b} at {ang} deg")
-    for n, p in gauge.all_parts().items():
-        m = tri((Rot(180, 0, 0) if n in ("sun", "planet", "pointer", "bezel") else Rot(0, 0, 0)) * p)
-        bad = [r for r in check(m) if (r[1] != "bridge" and r[2] > 1.0) or r[2] > 8.0]
+    head = P.sled.bolt_head
+    SLIDE = (P.test_rig.slot_length - P.fasteners.m3_clearance) / 2                                   # how far a bolt slides
+    for n, p in cover.all_parts().items():
+        things = {"top hat": hat}
+        for s in (-1, 1):                                                  # sled bolts, anywhere along their slots
+            things[f"sled bolt {s}"] = Pos(arm.CD, arm.SOFF + s * arm.BOLT_DY, head[1] / 2) * cover.extrude(
+                SlotOverall(2 * SLIDE + head[0] + 1.6, head[0] + 1.6), amount=head[1] / 2, both=True)
+        for w, q in things.items():
+            c = p & q
+            if c and sum(v.volume for v in c.solids()) > 0.05:
+                fails.append(f"{n} hits the {w}")
+        bad = [r for r in check(tri(Rot(180, 0, 0) * p)) if r[1] != "bridge" or r[2] > 8.0]
         if bad:
-            fails.append(f"gauge {n} needs support: {bad[:2]}")
-    print("gauges: gears mesh and turn clear of the top hat, no supports")
+            fails.append(f"{n} needs support: {bad[:2]}")
+    if P.cover.height - P.cover.roof - P.hub.retainer.gap - P.hub.retainer.flange_t < 5.0:
+        fails.append("covers: under 5 mm for wires over the top hat")
+    print("covers: clear of the top hat and motor bolts, no supports")
 
 
 def check_gears():
@@ -347,7 +350,7 @@ def main() -> int:
     check_assembly_paths()
     check_links()
     check_lid()
-    check_gauge()
+    check_covers()
     if fails:
         print("FAIL\n  " + "\n  ".join(fails))
         return 1

@@ -21,7 +21,7 @@ COLORS = {  # brass, aluminum, servo black, printed purple/bronze
     "hub": "#7A5BC7", "clamp_ring": "#7A5BC7", "sled": "#9C6B3C", "base_plate": "#5E4A2F",
     "housing": "#3B3F46", "deck": "#9C6B3C", "platter": "#C9A23A", "upright": "#3B3F46",
     "upper_arm": "#3B3F46", "forearm": "#3B3F46", "forearm_hatch": "#C9A23A", "upper_arm_eyelet": "#C9A23A",
-    "guard": "#B8862F", "gauge": "#D4AF37", "spring_mast": "#3B3F46", "coupler": "#9C6B3C", "rack": "#C9A23A",
+    "guard": "#B8862F", "spring_mast": "#3B3F46", "coupler": "#9C6B3C", "rack": "#C9A23A",
     "pod_shell": "#3B3F46", "pod_lid": "#3B3F46", "pod_crown": "#C9A23A", "pod_duct": "#4A4F57", "pod_fan": "#1D2026", "pi_stack": "#2E7D4F", "battery": "#3A6EA5", "buck": "#4A4A4A",
     "inlet": "#B8BEC6", "estop": "#C0392B", "ina219": "#2B5FA8",
 }

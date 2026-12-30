@@ -37,7 +37,7 @@ from build123d import (
 
 from shapely.ops import unary_union
 
-from . import gauge
+from . import cover
 from . import gripper as gp
 from . import organic as og
 from . import pod
@@ -471,7 +471,9 @@ def shoulder_upright() -> Part:
         foot -= Pos(SH_H - 3 - extra / 2, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(F.m3_clearance / 2, FT.thickness + 0.02)
         # keep a clear column above each bolt for the head and a hex key (no web may grow into it)
         foot -= Pos(SH_H - FT.thickness - 40, x, UPRIGHT_Y0 - y) * Rot(0, 90, 0) * Cylinder(FT.key_clear / 2, 40, align=BOT)
-    return part + foot
+    # ADR-038: the same window as the upper arm's, behind the two plugs, so they go in with the motor already bolted down
+    window = Pos(CD, -SOFF, 0) * extrude(RectangleRounded(SLED_W - 10, 2 * BOLT_DY - 12, 5), amount=t)
+    return part + foot - window
 
 
 def _upright_location() -> Location:
@@ -1003,7 +1005,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["shoulder_coupler"] = up * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["shoulder_guard"] = up * gear_guard()
     parts["shoulder_guard_lid"] = up * gear_guard_lid()
-    parts.update({f"shoulder_gauge_{k}": up * Rot(180, 0, 0) * v for k, v in gauge.assembly().items()})      # ADR-037
+    parts["shoulder_cover"] = up * Rot(180, 0, 0) * cover.cover("shoulder")      # ADR-038
     z_plat = BASE.feet_height + Z_PLATTER + BASE.platter_thickness
     parts["spring_mast"] = Pos(0, P.spring.mast_y, z_plat) * spring_mast()
     parts["spring_cover"] = Pos(0, P.spring.mast_y, z_plat) * spring_cover()
@@ -1016,7 +1018,7 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
     parts["elbow_coupler"] = ua * Pos(0, 0, Z_COUPLER_BOT) * coupler()
     parts["elbow_guard"] = ua * gear_guard()
     parts["elbow_guard_lid"] = ua * gear_guard_lid()
-    parts.update({f"elbow_gauge_{k}": ua * Rot(180, 0, 0) * v for k, v in gauge.assembly().items()})      # ADR-037
+    parts["elbow_cover"] = ua * Rot(180, 0, 0) * cover.cover("elbow")
     parts["upper_arm_eyelet"] = ua * Pos(A.upper_arm - P.spring.arm_eyelet, 0, 0) * Rot(180, 0, 0) * upper_arm_eyelet()
     elbow_out = ua * Location((0, 0, Z_COUPLER_TOP))
 
@@ -1049,9 +1051,6 @@ def assembly(gripper_open: float = 50.0) -> dict[str, Part]:
 
 
 # ---------------- kinematics for the viewer and the simulator ----------------
-_G_FIX = ["keeper", "bezel", "lens", "pipe", *[f"planet{i}" for i in range(len(P.gauge.planet_angles))]]      # ADR-037: ride on the plate
-_G_TURN = ["sun", "pointer"]                                                                              # turn with the joint
-
 LINKS = {   # which assembly parts ride on which link (parent order: base > pan > upper > fore > wrist > hand > rack)
     "base": ["base_housing", "base_bearing", "base_sled", "base_servo", "base_deck", "pod_lid", "pod_crown", "pod_duct", "pod_fan", "pod_pi_stack",
              "pod_battery", "pod_buck", "pod_inlet", "pod_estop", "base_ina219_a", "base_ina219_b", "base_servo_board",
@@ -1059,11 +1058,11 @@ LINKS = {   # which assembly parts ride on which link (parent order: base > pan 
              *[f"base_foot_{i + 1}" for i in range(6)]],
     "pan": ["base_hub", "base_wheel80", "base_coupler", "platter", "shoulder_upright", "shoulder_bearing",
             "shoulder_sled", "shoulder_servo", "shoulder_guard", "spring_mast", "shoulder_rexshaft",
-            "base_retainer", "spring_cover", "shoulder_guard_lid", *[f"shoulder_gauge_{k}" for k in _G_FIX]],
+            "base_retainer", "spring_cover", "shoulder_guard_lid", "shoulder_cover"],
     "upper": ["shoulder_hub", "shoulder_wheel80", "shoulder_coupler", "upper_arm", "upper_arm_eyelet", "elbow_bearing",
               "elbow_sled", "elbow_servo", "elbow_guard", "elbow_rexshaft",
-              "shoulder_retainer", "elbow_guard_lid", *[f"shoulder_gauge_{k}" for k in _G_TURN], *[f"elbow_gauge_{k}" for k in _G_FIX]],
-    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_hatch", "wrist_pitch_servo", *[f"elbow_gauge_{k}" for k in _G_TURN]],
+              "shoulder_retainer", "elbow_guard_lid", "elbow_cover"],
+    "fore": ["elbow_hub", "elbow_wheel80", "elbow_coupler", "elbow_retainer", "forearm", "forearm_hatch", "wrist_pitch_servo"],
     "wrist": ["wrist_pitch_horn", "wrist_bracket", "wrist_roll_servo"],
     "hand": ["wrist_roll_horn", "gripper_base", "gripper_servo", "gripper_horn", "gripper_deck", "gripper_pinion", "gripper_cover"],
     "rack": ["gripper_rack_a", "gripper_finger_a"],
@@ -1146,7 +1145,7 @@ def all_parts() -> dict[str, Part]:
         "sled_base": servo_sled(), "sled_shoulder": servo_sled(), "sled_elbow": servo_sled(),
         "guard_shoulder": gear_guard(), "guard_elbow": gear_guard(),
         "guard_lid_shoulder": gear_guard_lid(), "guard_lid_elbow": gear_guard_lid(),
-        **{f"gauge_{k}": v for k, v in gauge.all_parts().items()},
+        **cover.all_parts(),
         "spring_mast": spring_mast(),
         "spring_cover": spring_cover(),
         "pan_stop": pan_stop(),

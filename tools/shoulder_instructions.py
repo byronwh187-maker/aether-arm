@@ -1,5 +1,5 @@
 """Shoulder attachment instructions: the whole arm with its sub-assemblies named, then exploded views with hardware
-callouts for (1) the upright onto the platter and mast, (2) guard, gauge and upper arm onto the shoulder, and a
+callouts for (1) the upright onto the platter and mast, (2) guard, cover and upper arm onto the shoulder, and a
 step-by-step page. Writes out/drawings/Shoulder_assembly.pdf.
 
 Fastener positions come from the hole faces of the real parts, so the pictures follow the CAD.
@@ -37,10 +37,10 @@ GROUPS = {
     "Platter and spring mast": ["platter", "spring_mast", "spring_cover"],
     "Shoulder (upright + joint)": ["shoulder_upright", "shoulder_bearing", "shoulder_hub", "shoulder_wheel80",
                                    "shoulder_coupler", "shoulder_sled", "shoulder_servo", "shoulder_rexshaft",
-                                   "shoulder_pinion40", "shoulder_guard", "shoulder_guard_lid", *[f"shoulder_gauge_{k}" for k in arm._G_FIX + arm._G_TURN]],
+                                   "shoulder_pinion40", "shoulder_guard", "shoulder_guard_lid", "shoulder_cover"],
     "Upper arm + elbow joint": ["upper_arm", "upper_arm_eyelet", "elbow_bearing", "elbow_hub", "elbow_wheel80",
                                 "elbow_coupler", "elbow_sled", "elbow_servo", "elbow_rexshaft", "elbow_pinion40",
-                                "elbow_guard", "elbow_guard_lid", *[f"elbow_gauge_{k}" for k in arm._G_FIX + arm._G_TURN]],
+                                "elbow_guard", "elbow_guard_lid", "elbow_cover"],
     "Forearm and wrist": ["forearm", "forearm_hatch", "wrist_bracket", "wrist_pitch_servo", "wrist_roll_servo"],
     "Gripper": ["gripper_base", "gripper_servo", "gripper_deck", "gripper_pinion", "gripper_cover", "gripper_rack_a", "gripper_rack_b",
                 "gripper_finger_a", "gripper_finger_b"],
@@ -83,7 +83,7 @@ def fasteners(a):
     sets["guard"] = [screw(12, (x, up.max.Y, z), "-y") for x, y, z in holes(a["shoulder_guard"], P.guard.post.screw_pilot / 2) if y > 0]
     ld = a["shoulder_guard_lid"].bounding_box()
     sets["lid"] = [screw(10, (x, ld.min.Y, z), "+y") for x, _, z in holes(a["shoulder_guard_lid"], F.m3_clearance / 2)]
-    sets["medallion"] = [screw(10, (x, up.max.Y + 5.4, z), "-y", csk=True) for x, _, z in holes(a["shoulder_gauge_keeper"], F.m3_clearance / 2)]
+    sets["medallion"] = [screw(10, (x, up.max.Y + 5.4, z), "-y", csk=True) for x, _, z in holes(a["shoulder_cover"], F.m3_clearance / 2)]
     return sets
 
 
@@ -208,7 +208,7 @@ def main():
     a = arm.assembly()
     SETS.update(fasteners(a))
     shoulder = GROUPS["Shoulder (upright + joint)"]
-    sh_body = [k for k in shoulder if k != "shoulder_guard_lid" and "_gauge_" not in k]
+    sh_body = [k for k in shoulder if k != "shoulder_guard_lid" and k != "shoulder_cover"]
     upper = GROUPS["Upper arm + elbow joint"]
     base_ctx = [k for k in GROUPS["Base and electronics bay"]]
     with PdfPages(OUT / "Shoulder_assembly.pdf") as pdf:
@@ -241,17 +241,17 @@ def main():
             "1": "Shoulder upright on the platter",
             "2": "Brass guard LID over the mesh, after the gear, coupler and mesh are set (the guard RING went on before the gear)",
             "3": "3 x M3 x 10 DOWN through the lid bosses into the ring's buttresses (thread straight in, snug)",
-            "4": "Joint gauge over the top hat, steam pipe pointing down (ADR-037, see Joint_gauge_assembly.pdf)",
-            "5": "3 x M3 x 10 countersunk through the gauge's black frame into the upright's back inserts",
+            "4": "Joint cover over the top hat and the motor plugs, wire notch down (ADR-038, see Joint_cover_assembly.pdf)",
+            "5": "3 x M3 x 10 countersunk through the cover into the upright's back inserts",
             "6": "Upper arm (with the elbow joint built in) onto the shoulder coupler face",
             "7": "4 x M3 x 10 down the upper arm's deep wells into the shoulder coupler's 4 inserts (ADR-032)",
         })
-        exploded_page(pdf, a, "STEP B - guard, gauge and upper arm onto the shoulder",
+        exploded_page(pdf, a, "STEP B - guard, cover and upper arm onto the shoulder",
                       {"up": (sh_body, (0, 0, 0), "#C9A23A"), "guard": (["shoulder_guard_lid"], (0, -60, 0), "#D8B24A"),
-                       "med": ([k for k in GROUPS["Shoulder (upright + joint)"] if "_gauge_" in k], (0, 55, 0), "#B8892F"), "ua": (upper, (0, -150, 0), "#7A5BC7")},
+                       "med": (["shoulder_cover"], (0, 55, 0), "#B8892F"), "ua": (upper, (0, -150, 0), "#7A5BC7")},
                       {"lid": ((0, -85, 0), "#151515"), "medallion": ((0, 85, 0), "#151515"), "upper": ((0, -190, 0), "#151515")},
                       {"1": ("part", ("up", "shoulder_upright")), "2": ("part", ("guard", "shoulder_guard_lid")),
-                       "3": ("set", "lid"), "4": ("part", ("med", "shoulder_gauge_bezel")), "5": ("set", "medallion"),
+                       "3": ("set", "lid"), "4": ("part", ("med", "shoulder_cover")), "5": ("set", "medallion"),
                        "6": ("part", ("ua", "upper_arm")), "7": ("set", "upper")},
                       (1.0, -0.55, 0.45), "sh_stepB.png",
                       ["The guard is two parts (ADR-029): the RING (posts + skirt, 3 M3 x 12 from the back) goes on BEFORE the gear, because the gear can't pass a closed lid; the LID goes on last, before the upper arm, which covers it.",

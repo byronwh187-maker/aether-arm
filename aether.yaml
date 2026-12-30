@@ -127,6 +127,7 @@ test_rig:              # gear-mesh test rig for break day 2
   slot_length: 12
 
 sled:                  # removable servo sled (rig, base, shoulder, elbow); Dec 22 redesign
+  bolt_head: [6.0, 3.6]      # M3 socket head plus washer, on the back of the plate
   boss_od: 9.0               # solid floor round the two bolt inserts
   cable_exit: [12.0, 4.0]     # width along the servo, and how far the exit rises above the servo bottom (-X wall, toward the tower)
   tie_shelf: [12.0, 4.0, 1.2, 2.0]    # zip-tie shelf outside the exit: length, reach, thickness, height of the tie gap under it
@@ -284,27 +285,22 @@ medallion:             # brass end cap with our own gear motif (ADR-013)
   thickness: 3.0
   screw_circle_r: 21.5
 
-gauge:                 # ADR-037: joint gauge cover (shoulder, elbow). Top hat turns a sun gear and pointer; six planets spin behind a window
-  module: 1.0
-  sun: 28
-  planet: 12
-  orbit: 20.25           # 0.25 over the pitch distance: printed backlash
-  planet_angles: [-22, 22, 98, 142, 218, 262]    # clear of the three M3 posts at 60, 180, 300 and of each other
-  web: [3.0, 4.4]        # keeper web over the hat flange (which ends 2.4 off the plate)
-  gear: [4.7, 8.7]
-  disc: [9.1, 10.1]      # pointer disc: also keeps the planets on their pins
-  lens: [11.0, 11.8]     # clear window
-  top: 13.4
-  rim: [28.4, 30.4]      # stays inside the guard's screw heads (r 32.5)
-  lugs: [20, 73, 145, 215, 287, 340]     # M2 x 8; the first and last clamp the pipe
-  lug_r: 31.0
-  lens_r: 29.0
-  bezel_r: 33.8
-  view_r: 26.2
-  channel: 11.0          # wire channel at angle 0, bore to rim; the 3-pin plug is under 10 wide
-  pin_d: 4.0
-  plug:                  # snap tangs into the hat's three diamond windows (rev. 2, Dec 30: rev. 1 broke at the base)
-    {half: 6.4, v_top: 4.5, blade_x: 12.9, root_x: 11.0, root_t: 1.2, tip_t: 0.8, root_r: 1.8, root_h: 3.4, root_ri: 0.8, barb_r: 15.4, lead: 3.2, spigot_r: 8.65}
+cover:                 # ADR-038: plain one-piece joint covers (shoulder, elbow) that double as access doors to the motor plugs
+  joint_r: 30.0          # inside the guard's screw heads (r 32.4)
+  bay: [30.0, 66.0, -14.5, 38.0]     # over the plug window and both sled bolts; the shoulder's stops short of the platter
+  bay_r: 14.0
+  elbow_tail: [74.0, 11.4, 12.0]     # over the upper arm's cable slot (ends at x 80)
+  height: 9.6
+  wall: 1.8
+  roof: 1.8
+  edge: 2.4              # 45 deg edge
+  screw_circle_r: 21.5   # the medallions' inserts
+  post_r: 4.4
+  notch: [16.0, 6.0, 2.5]            # shoulder: wire entry from below
+  notch_y: 11.4
+  groove: [4.6, 1.0, 0.5]
+  name_xy: [48.0, 11.0]
+  name_size: 7.0
 
 pod:                   # rear electronics bay, printed in one piece with the base (ADR-017, ADR-018). Arm reaches +X, pod at -X.
   depth: 86.0            # outer, behind the base's rear wall; footprint grows 150 -> 236 mm

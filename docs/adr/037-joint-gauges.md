@@ -1,6 +1,6 @@
 # ADR-037: Joint gauges replace the medallions
 
-Status: accepted, 2026-12-29. Not yet printed. Replaces the medallions of ADR-013 and their spacers (ADR-027).
+Status: superseded by ADR-038 on 2026-12-30 (the printed tangs were too fragile). Replaces the medallions of ADR-013 and their spacers (ADR-027).
 
 ## Found
 - The flat medallions only covered the top hats, on loose spacers.

@@ -361,7 +361,7 @@ def page_retention(pdf, a):
     cut = Pos(100, 0, 0) * Box(200, 600, 600)
     img1 = OUT / "tmp" / "ret_shoulder.png"
     p = joint_section(a, "shoulder", [("shoulder_upright", "#555a60", 1.0), ("shoulder_guard", "#D8B24A", 1.0),
-                                      ("shoulder_gauge_keeper", "#B8892F", 1.0), ("shoulder_gauge_sun", "#C9A23A", 1.0)],
+                                      ("shoulder_cover", "#B8892F", 1.0)],
                       img1, (1, 0, 0), (0, sh.Y + 8, sh.Z + 6), cut, size=(1300, 1100), zoom=1.05, crop=(120, 84, 82))
     rb = a["shoulder_retainer"].bounding_box()
     bb = a["shoulder_bearing"].bounding_box()

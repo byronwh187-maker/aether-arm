@@ -153,3 +153,7 @@
 - Byron: all the snap tangs broke right where they meet the gear when pressing it in; asked for a fillet or taper, flex in the middle, and a look at how the curved shape resists bending.
 - Simulation agrees: 48-51 MPa at the base. Rev. 2 (ADR-037): 16 MPa, spread along a flat tapered blade. New `p2s_gauge_sun.3mf` (2 + a spare). Not printed yet.
 - The first p2s_gauge_sun file (00:33) was withdrawn: root corners rubbed the planets by 0.3 mm. Corrected file sent the same night; full check passed first.
+
+## 2026-12-30 Gears scrapped, plain covers (ADR-038)
+- Byron: tangs too fragile in this print direction, idea scrapped. Wants a clean one-piece cover and easy access to the servo plugs; some cannot be reached once the servos are in.
+- New `p2s_joint_covers.3mf`; optional `x2d_shoulder_upright.3mf` with a plug window. The covers fit the parts already printed.
