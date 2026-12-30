@@ -147,3 +147,4 @@
 - Byron: the gear-shaped covers need updating for the top hats, with an interesting feature (LEDs or better).
 - New covers with a working gear train and angle dial, driven by the top hat. Print files `p2s_gauge_*`, sheets in Joint_gauge_assembly.pdf. Not printed yet.
 - Found on the way: W4 through the elbow tower slot would be trapped by the turning top hat. Rerouted through the gauge's pipe.
+- Byron liked the design. He is using green, not brass, as the accent colour (trouble with the brass/gold filament). Plate names still say brass.
