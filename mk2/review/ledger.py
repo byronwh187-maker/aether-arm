@@ -22,7 +22,7 @@ def sheet(name, title, note, heads, data, widths, top=4):
 # Inputs and summary
 S = sheet('Summary', 'Aether joint design ledger', 'Change a yellow cell and everything recalculates. Times and costs are estimates until we time a real build.',
     ['Input', 'Value'], [['Turning, $ per minute', R['turn']], ['Milling, $ per minute', R['mill']], ['Assembly, $ per minute', R['assemble']],
-    ['Joints built in five years', N], ['Direct cost before changes, at 3,000 a year', 1952]], [50, 16, 16, 16, 40])
+    ['Joints built in five years', N], ['Direct cost before changes, at 3,000 a year', 1955]], [50, 16, 16, 16, 40])
 for r in range(5, 10): S.cell(r, 2).fill = Y; S.cell(r, 2).number_format = '#,##0' if r == 8 else US0 if r == 9 else USD
 # Requirements
 up = {r[0]: r[1] for r in REQ}; feats = {}

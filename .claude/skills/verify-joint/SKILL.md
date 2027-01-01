@@ -19,7 +19,7 @@ Rules
 5. Brake holds 1.5 x worst arm moment at the output, power off, at its low-torque limit (V02).
 6. Remove any one screw on paper: the load still holds.
 7. Hard stop takes a full-speed hit at full load, screws included, and keeps the gear under 433 N·m (V11). Steady peak torque alone is not enough. Guard the stop so no finger fits.
-8. Brake opens only with the motor holding; supply loss closes it.
+8. Brake opens only with the motor holding; supply loss closes it. One safety relay cuts motor torque and brake power together.
 9. Manual brake release needs a tool and two hands; label says support the arm.
 10. Voltage rise when the arm is lowered stays inside drive and capacitor limits.
 11. Cables: no edge under 1 mm radius, twist per metre inside the cable maker's rating, strain relief, fuse at the supply.
@@ -61,9 +61,9 @@ Rules
 
 ## F. Hardware proof before "final"
 39. Three joints built and timed by someone who did not design them.
-40. Brake proof on every unit: 183 N·m at the output for 60 s, no slip.
+40. Brake proof on every unit: 225 N·m at the output for 60 s, no slip.
 41. Torque calibration up and down, 20 to 60 °C: error and hysteresis (V12).
-42. Heat run to steady temperature at 122 N·m average.
+42. Heat run to steady temperature at 150 N·m average.
 43. Overload to 433 N·m, tear down, inspect.
 44. Cable life, 1 million cycles (V15). Dust and water test (V14).
 45. Life: two joints at raised load to gear wear-out; fit a Weibull line.
