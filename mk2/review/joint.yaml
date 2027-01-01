@@ -3,24 +3,24 @@ rates: {turn: 0.80, mill: 0.97, assemble: 0.75}   # $ per minute
 volumes: [10, 300, 1500, 3000, 5000]              # joints sold 2027-2031, from the business model
 requirements:  # id | parent | level | text | target | proven by
   - "M1 | - | 0 | US robot builders can buy a safe, US-made joint that a mostly automated line can build | 3,000 a year | -"
-  - "S1 | M1 | 1 | Carries the arm's shoulder | 103 N·m hold, 122 moving | V01"
-  - "S2 | M1 | 1 | Never drops the load | brake holds 183 N·m with power off | V02"
+  - "S1 | M1 | 1 | Carries the arm's shoulder | 150 N·m hold, 181 moving: 7 kg at 950 mm | V01"
+  - "S2 | M1 | 1 | Never drops the load | brake holds 225 N·m with power off | V02"
   - "S3 | M1 | 1 | Knows its angle and its load | 0.01° repeat, touch within 5 N·m | V03"
   - "S4 | M1 | 1 | Lasts in factory use | 10,000 h between gear changes | V04"
   - "S5 | M1 | 1 | Cheap enough to sell | direct cost under $1,750 | V05"
   - "S6 | M1 | 1 | Built by robots with people supervising | 80% of assembly minutes robot-ready | V06"
   - "S7 | M1 | 1 | Can be repaired and traced | brake, drive, encoder swap under 30 min; serial number on every part that wears | V07"
-  - "J1 | S1 | 2 | Gear carries rated and peak torque | 178 rated, 433 peak | V01"
-  - "J2 | S1 | 2 | Motor supplies joint torque at speed | 1.6 N·m at the motor, 100°/s at the output | V08"
+  - "J1 | S1 | 2 | Gear carries rated and peak torque | average under 281, repeated peak under 433 | V01"
+  - "J2 | S1 | 2 | Motor supplies joint torque at speed | 2.4 N·m at the motor, 90°/s at the output | V08"
   - "J3 | S1 | 2 | Torque path bolts never slip | slip margin 1.5 at 433 N·m | V09"
-  - "J4 | S2 | 2 | Brake locks the motor shaft | 3 N·m, spring-closed, 24 V to open | V02"
+  - "J4 | S2 | 2 | Brake locks the motor shaft | 2.3 N·m or more at its weakest, spring-closed, 24 V to open | V02"
   - "J5 | S2 | 2 | Every part from brake to gear is mechanically locked | no press fit or glue alone | V10"
-  - "J6 | S2 | 2 | Joint stops before cables or arm are damaged | survives peak torque | V11"
+  - "J6 | S2 | 2 | Joint stops before cables or arm are damaged, and cannot trap a finger | absorbs a full-speed hit under 433 N·m | V11"
   - "J7 | S3 | 2 | Output and motor angles both measured | two encoders | V03"
   - "J8 | S3 | 2 | Output torque measured | 1% after calibration | V12"
-  - "J9 | S1 | 2 | Heat leaves through the housing | windings under 120 °C at 122 N·m average | V13"
+  - "J9 | S1 | 2 | Heat leaves through the housing | windings under 120 °C at 150 N·m average | V13"
   - "J10 | S4 | 2 | Bearings and seals hold grease in and dust out | IP54 | V14"
-  - "J11 | S7 | 2 | Cables pass through and survive motion | 18 mm hole, 1 million cycles | V15"
+  - "J11 | S7 | 2 | Cables pass through and survive motion | 18 mm hole, twist under 180° per metre, 1 million cycles | V15"
   - "J12 | S5 | 2 | Few parts, few tools, few setups | see part and tool counts | V05"
   - "J13 | S1 | 2 | Bolts to the arm on both ends | locating diameter plus bolt circle | V09"
 parts:  # id | name | qty | make/buy | must it be separate? (moves, material, service, no) | requirement | $ at 3,000 a year
@@ -97,14 +97,13 @@ steps_c:  # the same work after the adopted choices and the torque-sensor trial 
   - "6 | Hard stop, cable tube, clamps, connector, cover | 10 | 1 | 1 | 1 | 1"
   - "6 | Leak, spin and electrical check | 7 | 1 | 1 | 1 | 1"
 # Arm options. shoulder/elbow/wrist gear sizes; loads from a rough mass model, moving, N·m
-# payload kg | reach m | sizes | shoulder load | share of gear rating | joint sizes to make | arms needed to use 3,000 size-32 joints | read
+# Share is holding torque over the gear's 281 N·m average-torque limit.
+# payload kg | reach m | sizes | shoulder load | share of gear limit | joint sizes to make | arms needed to use 3,000 size-32 joints | read
 arms:
-  - "5 | 0.85 | 32, 32, 17 | 134 | 0.75 | 2 | 1000 | Most crowded class; imports cost about $7,000"
-  - "7 | 0.85 | 32, 32, 17 | 158 | 0.89 | 2 | 1000 | Same gears as 5 kg, 40% more payload; needs a stronger motor"
-  - "7 | 0.95 | 32, 32, 17 | 178 | 1.00 | 2 | 1000 | At the gear's limit: no margin"
-  - "10 | 1.00 | 40, 32, 17 | 230 | 0.67 | 3 | 3000 | Needs one new, larger joint; enters machine tending"
-  - "12 | 1.00 | 40, 32, 17 | 258 | 0.75 | 3 | 3000 | Same three joints as 10 kg"
-  - "18 | 1.30 | 50, 40, 25 | 534 | 0.87 | 3 | none | Uses no size-32 joint; faces Standard Bots head-on"
+  - "5 | 0.85 | 32, 32, 17 | 134 | 0.41 | 2 | 1000 | Most crowded class; imports cost about $7,000"
+  - "7 | 0.85 | 32, 32, 17 | 158 | 0.47 | 2 | 1000 | Same gears, 40% more payload"
+  - "7 | 0.95 | 32, 32, 17 | 181 | 0.54 | 2 | 1000 | CHOSEN: same payload and reach as Standard Bots' smallest arm"
+  - "10 | 0.85 | 32, 32, 17 | 194 | 0.58 | 2 | 1000 | The gear allows it; motor, flange and wrist need checking"
 # Design choices, each against Rev B. Negative saves.
 # id | choice | part $ | turn min | mill min | assembly min | one-time $ | equipment $ | weeks | effect on performance | decision
 moves:
